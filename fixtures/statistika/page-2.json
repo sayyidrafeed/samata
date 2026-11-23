@@ -1,0 +1,64 @@
+{
+  "primary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Tujuan Pembelajaran"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        353,
+        944
+      ],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Memilih bentuk penyajian yang sesuai dengan jenis data",
+          "Membaca tabel distribusi dan grafik batang",
+          "Mengenali grafik yang menyesatkan"
+        ]
+      }
+    }
+  ],
+  "secondary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Tujuan Pembelajaran"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        353,
+        944
+      ],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Memilih bentuk penyajian yang sesuai dengan jenis data",
+          "Membaca tabel distribusi dan grafik batang",
+          "Mengenali grafik yang menyesatkan"
+        ]
+      }
+    }
+  ]
+}

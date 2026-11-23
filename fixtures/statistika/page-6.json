@@ -1,0 +1,54 @@
+{
+  "primary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Catatan"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        285,
+        877
+      ],
+      "content": {
+        "kind": "paragraph",
+        "text": "Grafik batang cocok untuk membandingkan kategori. Hindari sumbu tegak yang tidak dimulai dari 0, karena selisih 5% bisa terlihat seperti 50%."
+      }
+    }
+  ],
+  "secondary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Catatan"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        285,
+        877
+      ],
+      "content": {
+        "kind": "paragraph",
+        "text": "Grafik batang cocok untuk membandingkan kategori. Hindari sumbu tegak yang tidak dimulai dari 0, karena selisih 5% bisa terlihat seperti 50%."
+      }
+    }
+  ]
+}

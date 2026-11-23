@@ -1,0 +1,86 @@
+{
+  "primary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Alur Penyajian Data"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        403,
+        939
+      ],
+      "content": {
+        "kind": "figure",
+        "figureType": "diagram",
+        "alt": "Diagram alur lima tahap penyajian data, dari mengumpulkan sampai menafsirkan.",
+        "longDescription": "Lima kotak berurutan dari kiri ke kanan, dihubungkan panah: Kumpulkan, Bersihkan, Ringkas, Visualisasikan, Tafsirkan. Setiap panah menunjukkan bahwa tahap berikutnya memakai hasil tahap sebelumnya.",
+        "data": null,
+        "unreadable": []
+      }
+    },
+    {
+      "bbox": [
+        458,
+        56,
+        563,
+        877
+      ],
+      "content": {
+        "kind": "paragraph",
+        "text": "Setiap tahap bergantung pada tahap sebelumnya. Data yang belum dibersihkan akan menghasilkan grafik yang keliru."
+      }
+    }
+  ],
+  "secondary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Alur Penyajian Data"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        403,
+        939
+      ],
+      "content": {
+        "kind": "figure",
+        "figureType": "diagram",
+        "alt": "Diagram alur lima tahap penyajian data, dari mengumpulkan sampai menafsirkan.",
+        "longDescription": "Lima kotak berurutan dari kiri ke kanan, dihubungkan panah: Kumpulkan, Bersihkan, Ringkas, Visualisasikan, Tafsirkan. Setiap panah menunjukkan bahwa tahap berikutnya memakai hasil tahap sebelumnya.",
+        "data": null,
+        "unreadable": []
+      }
+    },
+    {
+      "bbox": [
+        458,
+        56,
+        563,
+        877
+      ],
+      "content": {
+        "kind": "paragraph",
+        "text": "Setiap tahap bergantung pada tahap sebelumnya. Data yang belum dibersihkan akan menghasilkan grafik yang keliru."
+      }
+    }
+  ]
+}

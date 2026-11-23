@@ -1,0 +1,110 @@
+{
+  "primary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Jumlah Mahasiswa per Program Studi, 2026"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        488,
+        588
+      ],
+      "content": {
+        "kind": "table",
+        "caption": "Jumlah mahasiswa per program studi menurut jenis kelamin, 2026",
+        "table": {
+          "header": [
+            "Program Studi",
+            "Laki-laki",
+            "Perempuan",
+            "Total"
+          ],
+          "rows": [
+            [
+              "Informatika",
+              "412",
+              "187",
+              "599"
+            ],
+            [
+              "Sistem Informasi",
+              "268",
+              "381",
+              "569"
+            ],
+            [
+              "Sains Data",
+              "154",
+              "139",
+              "293"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "secondary": [
+    {
+      "bbox": [
+        78,
+        56,
+        142,
+        944
+      ],
+      "content": {
+        "kind": "heading",
+        "text": "Jumlah Mahasiswa per Program Studi, 2026"
+      }
+    },
+    {
+      "bbox": [
+        181,
+        56,
+        488,
+        588
+      ],
+      "content": {
+        "kind": "table",
+        "caption": "Jumlah mahasiswa per program studi, 2026",
+        "table": {
+          "header": [
+            "Program Studi",
+            "Laki-laki",
+            "Perempuan",
+            "Total"
+          ],
+          "rows": [
+            [
+              "Informatika",
+              "412",
+              "187",
+              "599"
+            ],
+            [
+              "Sistem Informasi",
+              "268",
+              "301",
+              "569"
+            ],
+            [
+              "Sains Data",
+              "154",
+              "139",
+              "293"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
