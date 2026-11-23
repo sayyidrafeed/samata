@@ -70,10 +70,30 @@ export async function failInterruptedDecks(db: Db) {
   );
 }
 
-export async function listDecks(db: Db): Promise<Deck[]> {
-  const rows = await db.rows<DeckRow>("select * from decks order by created_at desc");
+export type DeckProgress = { total: number; drafts: number; flagged: number; released: number };
 
-  return rows.map(toDeck);
+export async function listDecks(db: Db): Promise<(Deck & DeckProgress)[]> {
+  const rows = await db.rows<DeckRow & DeckProgress>(
+    `select d.*, count(e.id)::int as total,
+  (count(e.id) filter (where e.status = 'draft'))::int as drafts,
+  (count(e.id) filter (where e.status = 'draft' and jsonb_array_length(v.checks) > 0))::int as flagged,
+  (count(e.id) filter (where e.status = 'accepted'))::int as released
+from decks d
+left join elements e on e.deck_id = d.id
+left join lateral (
+  select checks from element_versions where element_id = e.id order by version desc limit 1
+) v on true
+group by d.id
+order by d.created_at desc`,
+  );
+
+  return rows.map((r) => ({
+    ...toDeck(r),
+    total: r.total,
+    drafts: r.drafts,
+    flagged: r.flagged,
+    released: r.released,
+  }));
 }
 
 // The student catalogue: ready decks with at least one element a lecturer has released.

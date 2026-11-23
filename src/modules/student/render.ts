@@ -92,7 +92,7 @@ export function renderStudentDeck(deck: Deck, elements: Element[], profile: Prof
     const released = onPage.filter((e) => e.status === "accepted");
     const held = onPage.filter((e) => e.status === "draft").length;
     const [first, ...rest] = released;
-    const title = first?.content.kind === "heading" ? first.content.text : `Slide ${page}`;
+    const title = first?.content.kind === "heading" ? first.content.text : null;
 
     const body = (first?.content.kind === "heading" ? rest : released)
       .map((e) => renderElement(e, profile))
@@ -102,11 +102,10 @@ export function renderStudentDeck(deck: Deck, elements: Element[], profile: Prof
       ? `<p class="pending" role="note">${held} bagian di slide ini masih menunggu verifikasi dosen.</p>`
       : "";
 
-    return `<section aria-labelledby="s${page}"><h2 id="s${page}">Slide ${page}: ${esc(title)}</h2>
+    return `<section aria-labelledby="s${page}"><h2 id="s${page}">${title ? `<span class="slide-no">Slide ${page}<span class="sr">:</span></span> ${esc(title)}` : `Slide ${page}`}</h2>
 ${body}
 ${pending}</section>`;
   });
 
-  return `<h1>${esc(deck.title)}</h1><p class="meta">${esc(deck.course)}. Semua isi yang tampil di sini sudah diperiksa dosen.</p>
-${sections.join("\n")}`;
+  return sections.join("\n");
 }

@@ -1,5 +1,6 @@
-import { bar, esc, page } from "../../platform/html.ts";
+import { bar, checkMark, esc, page } from "../../platform/html.ts";
 import { Content, type Check, type Deck, type Element } from "../../shared/domain.ts";
+import { flow } from "../decks/views.ts";
 import { renderElement } from "../student/render.ts";
 
 const modeBanner = (deck: Deck) =>
@@ -7,10 +8,14 @@ const modeBanner = (deck: Deck) =>
     ? `<p class="banner" role="note">Demo mode. No live model call ran: this deck's AI draft is a hand-written stand-in for model output, with one misread table cell and one value added that is not on the slide. The checks, review and release gate below run for real.</p>`
     : `<p class="stats">Converted by ${esc(deck.model)}.</p>`;
 
-function checkList(checks: Check[]) {
-  return checks.length
-    ? `<ul class="checks">${checks.map((c) => `<li>${esc(c.message)}</li>`).join("")}</ul>`
+function whyFlagged(checks: Check[], cells: number) {
+  if (!checks.length) return "";
+
+  const hint = cells
+    ? `<p class="hint">The highlighted cell is the value to compare with the slide.</p>`
     : "";
+
+  return `<div class="why"><p>Why this was flagged</p><ul class="checks">${checks.map((c) => `<li>${esc(c.message)}</li>`).join("")}</ul>${hint}</div>`;
 }
 
 const grid = (header: string[], rows: string[][]) =>
@@ -25,7 +30,7 @@ function editFields(c: Content) {
     case "paragraph":
       return area("text", "Text", c.text, 4);
     case "list":
-      return `${area("items", "Items, one per line", c.items.join("\n"), 5)}<label><input type="checkbox" name="ordered" ${c.ordered ? "checked" : ""} style="width:auto"> Numbered list</label>`;
+      return `${area("items", "Items, one per line", c.items.join("\n"), 5)}<label class="check"><input type="checkbox" name="ordered" ${c.ordered ? "checked" : ""}>Numbered list</label>`;
     case "table":
       return `<label>Caption<input name="caption" value="${esc(c.caption)}"></label>${area("grid", "Cells, one row per line, separated by |. First line is the header.", grid(c.table.header, c.table.rows), 6)}`;
     case "figure":
@@ -77,24 +82,29 @@ export function parseEdit(kind: Content["kind"], form: Record<string, string>): 
 
 function reviewItem(deck: Deck, el: Element) {
   const flagged = el.checks.flatMap((c) => c.cells ?? []);
-  const output = renderElement(el, "screen-reader", flagged).replace("<details>", "<details open>");
   const done = el.status !== "draft";
+  const state = done ? " done" : el.checks.length ? " flagged" : "";
+
+  // The slide crop already sits beside the output, and the student image route 404s for drafts.
+  const output = renderElement(el, "screen-reader", flagged)
+    .replace(/<img [^>]*>/, "")
+    .replace("<details>", "<details open>");
 
   const statusLine = done
-    ? `<p class="status ${el.status}">${el.status === "accepted" ? (el.author === "lecturer" ? "Edited and released" : "Accepted and released") : "Rejected, hidden from students"}</p>`
+    ? `<p class="status ${el.status}">${el.status === "accepted" ? `${checkMark}${el.author === "lecturer" ? "Edited and released to students" : "Accepted and released to students"}` : "Rejected, hidden from students"}</p>`
     : "";
 
   const actions = done
     ? ""
     : `<div class="actions">
-<form method="post" action="/elements/${el.id}/accept" class="timed"><input type="hidden" name="shownAt"><button class="primary">Accept</button></form>
+<form method="post" action="/elements/${el.id}/accept" class="timed"><input type="hidden" name="shownAt">${el.checks.length ? "<button>Accept as is</button>" : '<button class="primary">Accept</button>'}</form>
 <form method="post" action="/elements/${el.id}/reject" class="timed"><input type="hidden" name="shownAt"><button>Reject</button></form>
 </div>
-<details><summary>Edit before accepting</summary><form method="post" action="/elements/${el.id}/edit" class="edit timed"><input type="hidden" name="shownAt">${editFields(el.content)}<p><button class="primary">Save and accept</button></p></form></details>`;
+<details class="edit-box"><summary>Edit before accepting</summary><form method="post" action="/elements/${el.id}/edit" class="edit timed"><input type="hidden" name="shownAt">${editFields(el.content)}<button class="primary">Save and accept</button></form></details>`;
 
-  return `<article class="item${el.checks.length && !done ? " flagged" : ""}" id="${el.id}" aria-labelledby="${el.id}-h">
+  return `<article class="item${state}" id="${el.id}" aria-labelledby="${el.id}-h">
 <div class="source"><p class="label" id="${el.id}-h">Slide ${el.page}, ${el.content.kind}</p><img src="/review/decks/${deck.id}/crop/${el.id}.png" alt="Original ${el.content.kind} from slide ${el.page}"></div>
-<div class="output"><p class="label">Samata's version${el.author === "lecturer" ? ", edited by lecturer" : ", AI draft"}</p>${output}${checkList(el.checks)}${statusLine}${actions}</div>
+<div class="output"><p class="label">Samata's version${el.author === "lecturer" ? ", edited by lecturer" : ", AI draft"}</p>${whyFlagged(el.checks, flagged.length)}${output}${statusLine}${actions}</div>
 </article>`;
 }
 
@@ -103,14 +113,18 @@ function unfinishedPage(deck: Deck) {
 
   const message = processing
     ? `Converting ${deck.pageCount} slide${deck.pageCount === 1 ? "" : "s"}. This page reloads once the items are ready to review. <a href="/decks/${deck.id}/review">Check now</a>`
-    : `${esc(deck.error ?? "Conversion failed.")} <a href="/">Back to your decks</a>`;
+    : esc(deck.error ?? "Conversion failed.");
 
   return page(
     `${processing ? "Converting" : "Failed"}: ${deck.title}`,
-    `${bar(`<span>${esc(deck.title)}</span>`)}
-<main id="main">${modeBanner(deck)}
+    `${bar(`<span class="here">${esc(deck.title)}</span>`)}
+<main id="main" class="working">${processing ? modeBanner(deck) : ""}
 <h1>${processing ? "Converting your deck" : "Conversion failed"}</h1>
-<p role="status">${message}</p></main>${
+<p class="lead">${esc(deck.title)}, ${esc(deck.course)}</p>
+${flow(1, true, !processing)}
+${processing ? `<div class="meter busy" aria-hidden="true"><span></span></div>` : ""}
+<p role="status">${message}</p>
+${processing ? "" : `<p><a class="button primary" href="/">Back to your decks</a></p>`}</main>${
       processing
         ? `<script>
 setInterval(async () => {
@@ -121,6 +135,25 @@ setInterval(async () => {
         : ""
     }`,
   );
+}
+
+function progress(deck: Deck, elements: Element[], median: string) {
+  const drafts = elements.filter((e) => e.status === "draft");
+  const flagged = drafts.filter((e) => e.checks.length > 0).length;
+  const verified = elements.length - drafts.length;
+  const released = elements.filter((e) => e.status === "accepted").length;
+  const width = elements.length ? Math.round((verified / elements.length) * 100) : 0;
+
+  const next = drafts.length
+    ? `<ul class="tally"><li><a href="#flagged-h">${flagged} need a closer look</a></li><li><a href="#clean-h">${drafts.length - flagged} passed every check</a></li><li><a href="#done-h">${verified} verified</a></li></ul>`
+    : `<div class="complete"><p>${checkMark}Every item is verified. Students now see the ${released} you accepted.</p><a class="button primary" href="/decks/${deck.id}/student">Open the student view</a></div>`;
+
+  return `<div class="progress"><p class="stats"><strong>${verified} of ${elements.length} items verified</strong>${median}</p>
+<div class="meter" aria-hidden="true"><span style="width:${width}%"></span></div>${next}</div>`;
+}
+
+function queue(id: string, heading: string, intro: string, body: string) {
+  return `<section class="queue" aria-labelledby="${id}"><h2 id="${id}">${heading}</h2>${body ? `<p class="note">${intro}</p>${body}` : `<p class="empty">${intro}</p>`}</section>`;
 }
 
 export function reviewPage(
@@ -134,22 +167,47 @@ export function reviewPage(
   const flagged = drafts.filter((e) => e.checks.length > 0);
   const clean = drafts.filter((e) => e.checks.length === 0);
   const done = elements.filter((e) => e.status !== "draft");
+  const items = (list: Element[]) => list.map((e) => reviewItem(deck, e)).join("");
 
   const median =
     stats.median_seconds == null ? "" : `, median ${stats.median_seconds.toFixed(1)} s per item`;
 
+  const bulk = clean.length
+    ? `<form method="post" action="/decks/${deck.id}/accept-clean" class="bulk"><button class="primary">Accept all ${clean.length} items that passed every check</button></form>`
+    : "";
+
   return page(
     `Review: ${deck.title}`,
-    `${bar(`<span>${esc(deck.title)}</span><span class="stats">${done.length} of ${elements.length} items verified${median}</span><a href="/decks/${deck.id}/student">Student view</a>`)}
+    `${bar(`<span class="here">${esc(deck.title)}</span><a href="/decks/${deck.id}/student">Student view</a>`)}
 <main id="main">${modeBanner(deck)}
 <h1>Verify before students see it</h1>
-<p>Each item shows the original slide on the left and Samata's accessible version on the right. Students only ever receive items you accept.</p>
-<section aria-labelledby="flagged-h"><h2 id="flagged-h">Needs a closer look (${flagged.length})</h2>
-${flagged.length ? flagged.map((e) => reviewItem(deck, e)).join("") : "<p>Nothing flagged.</p>"}</section>
-<section aria-labelledby="clean-h"><h2 id="clean-h">Passed every check (${clean.length})</h2>
-${clean.length ? `<form method="post" action="/decks/${deck.id}/accept-clean"><button class="primary">Accept all ${clean.length} items that passed every check</button></form>` : ""}
-${clean.map((e) => reviewItem(deck, e)).join("")}</section>
-<section aria-labelledby="done-h"><h2 id="done-h">Verified (${done.length})</h2>${done.map((e) => reviewItem(deck, e)).join("")}</section>
+<p class="lead"><strong>${esc(deck.title)}</strong>, ${esc(deck.course)}. Each item puts the original slide beside Samata's accessible version. Students only ever receive items you accept.</p>
+${flow(drafts.length ? 3 : 5, true)}
+${progress(deck, elements, median)}
+${queue(
+  "flagged-h",
+  `Needs a closer look (${flagged.length})`,
+  flagged.length
+    ? "A check found something in these items that does not match the slide. Compare them with the slide, then fix and accept, or reject."
+    : "Nothing flagged is waiting for you.",
+  items(flagged),
+)}
+${queue(
+  "clean-h",
+  `Passed every check (${clean.length})`,
+  clean.length
+    ? "Every number and table cell in these items matches the slide. Skim them, then accept them together or one by one."
+    : "No unchecked items are waiting.",
+  bulk + items(clean),
+)}
+${queue(
+  "done-h",
+  `Verified (${done.length})`,
+  done.length
+    ? "Accepted items are on the student page now. Rejected items stay hidden."
+    : "Nothing verified yet. Items move here as you accept or reject them.",
+  items(done),
+)}
 </main>
 <script>
 const shownAt = Date.now();
