@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { generateText, tool } from "ai";
+import { generateText } from "ai";
 import { languageModel, type ModelRef } from "./llm.ts";
 import { PageExtraction, type ExtractedElement } from "./domain.ts";
 
@@ -37,17 +37,30 @@ const SECONDARY_PROMPT = `Independently extract every table and chart on this le
 For a table, give the full grid exactly as printed. For a chart, give its plotted values in "data". Copy every number exactly as written.
 Skip all other elements.`;
 
-const recordPage = (pass: Pass) =>
-  tool({
-    description:
-      pass === "primary"
-        ? "Record every element on the slide."
-        : "Record every table and chart on the slide.",
-    inputSchema: PageExtraction,
-  });
+const REPLY_FORMAT = `Reply with one JSON object and nothing else, shaped like this:
+{"elements": [ {"bbox": [ymin, xmin, ymax, xmax], "content": CONTENT}, ... ]}
+CONTENT is exactly one of:
+{"kind": "heading", "text": "..."}
+{"kind": "paragraph", "text": "..."}
+{"kind": "list", "ordered": false, "items": ["...", "..."]}
+{"kind": "table", "caption": "...", "table": {"header": ["...", "..."], "rows": [["...", "..."]]}}
+{"kind": "figure", "figureType": "chart" | "diagram" | "photo" | "decorative", "alt": "...", "longDescription": "...", "data": {"header": [...], "rows": [[...]]} or null, "unreadable": []}
+List each element once. A table is one "table" element, never one paragraph per row.`;
 
-// Structured output goes through one forced tool call: every provider we target supports tools,
-// while JSON-schema response formats are not universal (NetraRuntime's DeepSeek has none).
+// Parses the model's reply at the boundary; models sometimes wrap the JSON in a code fence.
+export function parsePageReply(reply: string): ExtractedElement[] {
+  const json = reply
+    .trim()
+    .replace(/^```(?:json)?\s*/, "")
+    .replace(/\s*```$/, "");
+
+  return PageExtraction.parse(JSON.parse(json)).elements;
+}
+
+const ATTEMPTS = 2;
+
+// Structured output as JSON in plain text, checked by Zod. A forced tool call with the union schema
+// made DeepSeek on NetraRuntime emit only the first two element kinds and loop until truncated.
 export function llmExtractor(models: { primary: ModelRef; check: ModelRef }, env: Env): Extractor {
   const clients = {
     primary: languageModel(models.primary, env),
@@ -61,33 +74,39 @@ export function llmExtractor(models: { primary: ModelRef; check: ModelRef }, env
         ? models.primary.label
         : `${models.primary.label}, check ${models.check.label}`,
     async extract(page, pass) {
-      const { toolCalls } = await generateText({
-        model: clients[pass],
-        temperature: 0,
-        tools: { record_page: recordPage(pass) },
-        toolChoice: { type: "tool", toolName: "record_page" },
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "image", image: await readFile(page.png), mediaType: "image/png" },
-              {
-                type: "text",
-                text: `${pass === "primary" ? PRIMARY_PROMPT : SECONDARY_PROMPT}\n\nText layer of this slide:\n${page.text}`,
-              },
-            ],
-          },
-        ],
+      const image = await readFile(page.png);
+      const prompt = `${pass === "primary" ? PRIMARY_PROMPT : SECONDARY_PROMPT}\n\n${REPLY_FORMAT}\n\nText layer of this slide:\n${page.text}`;
+      let lastError: unknown;
+
+      for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+        const { text, finishReason } = await generateText({
+          model: clients[pass],
+          temperature: 0.2,
+          maxOutputTokens: 4000,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "file", data: image, mediaType: "image/png" },
+                { type: "text", text: prompt },
+              ],
+            },
+          ],
+        });
+
+        try {
+          return parsePageReply(text);
+        } catch (error) {
+          lastError = error;
+          console.warn(
+            `page ${page.number} ${pass}: unusable reply (finish ${finishReason}), attempt ${attempt} of ${ATTEMPTS}`,
+          );
+        }
+      }
+
+      throw new Error(`Page ${page.number} (${pass} pass) gave no usable reply.`, {
+        cause: lastError,
       });
-
-      const call = toolCalls.find((c) => c.toolName === "record_page");
-
-      if (!call)
-        throw new Error(
-          `${models[pass === "primary" ? "primary" : "check"].label} returned no record_page call for page ${page.number}.`,
-        );
-
-      return PageExtraction.parse(call.input).elements;
     },
   };
 }

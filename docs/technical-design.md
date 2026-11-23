@@ -15,7 +15,7 @@ What Samata adds:
 
 ## System flow
 
-PDF upload → page render and text layer (poppler) → primary extraction (DeepSeek V4.1 Flash on NetraRuntime for the prototype, Gemini later; one forced tool call, bounding boxes) and a second extraction (a different provider when two are configured, otherwise the same model with a narrower prompt) → checks → review queue (flagged first, source crop beside output) → accept / edit / reject, versioned → release gate → student view (screen reader or simplified).
+PDF upload → page render and text layer (poppler) → primary extraction (DeepSeek V4.1 Flash on NetraRuntime for the prototype, Gemini later; JSON reply checked by Zod, bounding boxes) and a second extraction (a different provider when two are configured, otherwise the same model with a narrower prompt) → checks → review queue (flagged first, source crop beside output) → accept / edit / reject, versioned → release gate → student view (screen reader or simplified).
 
 ## Data model
 

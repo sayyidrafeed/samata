@@ -51,7 +51,7 @@ Code map: `src/domain.ts` (data shape), `src/checks.ts`, `src/render.ts` (releas
 ## Limitations
 
 - **Demo mode is simulated.** Without an API key, the sample deck's AI draft comes from `fixtures/statistika/`, hand-written to stand in for model output, with one misread table cell (301 as 381) and one value added that is not on the slide. It is not real model output, and the UI says so. The checks, review flow and release gate run for real on it.
-- **No live model run yet.** Neither the Netra nor the Gemini path has been called against the real API. Structured output goes through one forced tool call, because NetraRuntime's DeepSeek supports tools but no JSON response format. Whether DeepSeek's bounding boxes land on the right slide region is unproven; `bun run verify:llm` is the check.
+- **Netra has been tried, Gemini has not.** The model replies with JSON in plain text, which Zod checks; an unusable reply is retried once, then the deck is marked failed. A forced tool call was tried first and failed on DeepSeek: it only ever produced headings and paragraphs, and looped until its output was cut off. Bounding boxes from DeepSeek look plausible on the sample deck but have not been measured against real decks.
 - **With only Netra, the check pass is the same model** with a narrower prompt, so it catches fewer misreads than a second model family would. Set a second provider's key for a truly independent check.
 - Number checks need a PDF text layer. Slides without one are flagged as unchecked, so they never land in "passed every check".
 - Numbers are compared by digits, so 3,5 and 35 count as the same value.
