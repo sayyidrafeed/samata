@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { basicAuth } from "hono/basic-auth";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,8 +21,18 @@ import { storeFromEnv, type BlobStore } from "./storage.ts";
 import { DeckUpload, FormFields, Profile, ReviewAction } from "./domain.ts";
 import { homePage, parseEdit, reviewPage, studentPage } from "./views.ts";
 
+const PUBLIC_PATH = /^\/(healthz|decks\/\w+\/(student|crop\/[\w-]+\.png))$/;
+
 export function createApp(db: Db, store: BlobStore, live: Extractor | null) {
   const app = new Hono();
+
+  // A shared demo login for the lecturer side (and the model quota behind uploads). Students open
+  // their pages and released images without one.
+  const lecturerLogin = basicAuth({ username: "samata", password: "samata" });
+
+  app.use("*", (c, next) => (PUBLIC_PATH.test(c.req.path) ? next() : lecturerLogin(c, next)));
+
+  app.get("/healthz", (c) => c.text("ok"));
 
   app.get("/", async (c) => c.html(homePage(await listDecks(db), live !== null)));
 

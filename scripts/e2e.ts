@@ -34,17 +34,34 @@ const server = Bun.serve({ fetch: createApp(db, remoteLike, null).fetch, port: 0
 
 const base = server.url.origin;
 
-const post = (path: string, form: Record<string, string> = {}) =>
-  fetch(base + path, { method: "POST", body: new URLSearchParams(form), redirect: "manual" });
+const LOGIN = { username: "samata", password: "samata" };
 
-const text = async (path: string) => (await fetch(base + path)).text();
+const asLecturer = (url: string, init: RequestInit = {}) =>
+  fetch(url, {
+    ...init,
+    headers: { authorization: `Basic ${btoa(`${LOGIN.username}:${LOGIN.password}`)}` },
+  });
+
+const post = (path: string, form: Record<string, string> = {}) =>
+  asLecturer(base + path, { method: "POST", body: new URLSearchParams(form), redirect: "manual" });
+
+const text = async (path: string) => (await asLecturer(base + path)).text();
+
+// Students never log in: their pages are fetched without credentials.
+const studentText = async (path: string) => {
+  const res = await fetch(base + path);
+
+  assert.equal(res.status, 200, `${path} must open without a login`);
+
+  return res.text();
+};
 
 const DeckStateBody = z.object({ state: z.string() });
 
 async function untilSettled(deckId: string, origin = base) {
   for (let i = 0; i < 150; i++) {
     const { state } = DeckStateBody.parse(
-      await (await fetch(`${origin}/decks/${deckId}/state`)).json(),
+      await (await asLecturer(`${origin}/decks/${deckId}/state`)).json(),
     );
 
     if (state !== "processing") return state;
@@ -68,7 +85,19 @@ otherPdf.set(
   new File([Buffer.from("%PDF-1.4 not the sample")], "other.pdf", { type: "application/pdf" }),
 );
 
-const refused = await fetch(base + "/decks", { method: "POST", body: otherPdf });
+assert.equal((await fetch(base + "/")).status, 401);
+
+assert.equal((await fetch(base + "/decks/sample", { method: "POST" })).status, 401);
+
+assert.equal((await fetch(base + "/healthz")).status, 200);
+
+const wrong = await fetch(base + "/", { headers: { authorization: `Basic ${btoa("samata:x")}` } });
+
+assert.equal(wrong.status, 401);
+
+ok("lecturer side needs the login, health check does not", "401 without or with a wrong password");
+
+const refused = await asLecturer(base + "/decks", { method: "POST", body: otherPdf });
 
 assert.equal(refused.status, 422);
 
@@ -86,7 +115,13 @@ upload.set(
 );
 
 const startedAt = performance.now();
-const created = await fetch(base + "/decks", { method: "POST", body: upload, redirect: "manual" });
+
+const created = await asLecturer(base + "/decks", {
+  method: "POST",
+  body: upload,
+  redirect: "manual",
+});
+
 const answeredMs = performance.now() - startedAt;
 
 assert.equal(created.status, 303);
@@ -96,7 +131,7 @@ const deckId = reviewPath.split("/")[2]!;
 
 assert.match(await text(reviewPath), /Converting your deck/);
 
-assert.match(await text(`/decks/${deckId}/student`), /belum siap/);
+assert.match(await studentText(`/decks/${deckId}/student`), /belum siap/);
 
 assert.equal(await untilSettled(deckId), "ready");
 
@@ -128,7 +163,7 @@ assert.match(review, /Demo mode/);
 ok("planted errors flagged", "381 in the table (cell highlighted), 74,3 in the chart description");
 
 const studentPath = `/decks/${deckId}/student`;
-let student = await text(studentPath);
+let student = await studentText(studentPath);
 
 assert.doesNotMatch(student, /Informatika|381|Tujuan Pembelajaran/);
 
@@ -136,7 +171,7 @@ assert.match(student, /menunggu verifikasi dosen/);
 
 const draftCrop = /src="\/review(\/decks\/[\w]+\/crop\/[\w-]+\.png)"/.exec(review)![1]!;
 
-assert.equal((await fetch(base + "/review" + draftCrop)).status, 200);
+assert.equal((await asLecturer(base + "/review" + draftCrop)).status, 200);
 
 assert.equal((await fetch(base + draftCrop)).status, 404);
 
@@ -181,7 +216,7 @@ assert.match(review, /median 12\.\d s per item/);
 
 ok("lecturer fixes and accepts", "2 edits, bulk accept for clean items, review time recorded");
 
-student = await text(studentPath);
+student = await studentText(studentPath);
 
 assert.match(student, /<td>301<\/td>/);
 
@@ -189,16 +224,18 @@ assert.doesNotMatch(student, /381|74,3|menunggu verifikasi/);
 
 assert.match(student, /<th scope="col">Laki-laki<\/th>/);
 
-const simplified = await text(`${studentPath}?profile=simplified`);
+const simplified = await studentText(`${studentPath}?profile=simplified`);
 
 assert.match(simplified, /Perempuan: 301/);
+
+ok("students open their pages without a login", "student page and released images");
 
 ok("students get the verified version", "screen-reader table and simplified rows both carry 301");
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const browser = await chromium.launch();
-const tab = await browser.newPage();
-const fresh = await fetch(base + "/decks/sample", { method: "POST", redirect: "manual" });
+const tab = await browser.newPage({ httpCredentials: LOGIN });
+const fresh = await asLecturer(base + "/decks/sample", { method: "POST", redirect: "manual" });
 const draftReviewPath = fresh.headers.get("location")!;
 const freshId = draftReviewPath.split("/")[2]!;
 
@@ -284,7 +321,7 @@ const brokenBucket: BlobStore = {
 const broken = Bun.serve({ fetch: createApp(db, brokenBucket, null).fetch, port: 0 });
 
 const failedPath = (
-  await fetch(`${broken.url.origin}/decks/sample`, { method: "POST", redirect: "manual" })
+  await asLecturer(`${broken.url.origin}/decks/sample`, { method: "POST", redirect: "manual" })
 ).headers.get("location")!;
 
 const failedId = failedPath.split("/")[2]!;
@@ -293,7 +330,7 @@ assert.equal(await untilSettled(failedId, broken.url.origin), "failed");
 
 assert.match(await text(failedPath), /Conversion failed/);
 
-assert.match(await text(`/decks/${failedId}/student`), /belum siap/);
+assert.match(await studentText(`/decks/${failedId}/student`), /belum siap/);
 
 await broken.stop();
 
