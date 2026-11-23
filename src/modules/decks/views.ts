@@ -14,7 +14,7 @@ export function homePage(decks: Deck[], canUpload: boolean) {
 
   return page(
     "Samata",
-    `${bar('<span class="stats">Lecturer workspace</span>')}<main id="main">
+    `${bar('<span class="stats">Lecturer workspace</span><a href="/materi">Student catalogue</a>')}<main id="main">
 <h1>Course materials</h1>
 <p>Upload a lecture deck as PDF. Samata converts it once, checks the result against the slide, and holds every item until you accept it.</p>
 <form method="post" action="/decks/sample"><button class="primary">Load the sample deck (Statistika Dasar)</button></form>

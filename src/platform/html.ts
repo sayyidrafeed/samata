@@ -35,6 +35,7 @@ form.edit label { display: block; margin-top: 10px; font-weight: 600 }
 .student figure { margin: 12px 0 } .student figure img { max-width: 100%; border-radius: 6px; background: #fff }
 .student.simplified { font-size: 21px; line-height: 1.7 } .student.simplified li { margin: 8px 0 }
 .pending { color: var(--muted); font-style: italic }
+.catalog { padding-left: 20px } .catalog li { margin: 8px 0 } .catalog .stats { display: block; font-size: 15px }
 nav.profiles a[aria-current] { font-weight: 700; text-decoration: none; color: var(--ink) }
 `;
 

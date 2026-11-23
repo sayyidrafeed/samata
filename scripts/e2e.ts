@@ -176,7 +176,9 @@ assert.equal((await asLecturer(base + "/review" + draftCrop)).status, 200);
 
 assert.equal((await fetch(base + draftCrop)).status, 404);
 
-ok("nothing released before review", "student page and student image route hold every item");
+assert.doesNotMatch(await studentText("/materi"), new RegExp(deckId));
+
+ok("nothing released before review", "student page, image route and catalogue hold every item");
 
 const clean = await post(`/decks/${deckId}/accept-clean`);
 
@@ -229,7 +231,16 @@ const simplified = await studentText(`${studentPath}?profile=simplified`);
 
 assert.match(simplified, /Perempuan: 301/);
 
-ok("students open their pages without a login", "student page and released images");
+const catalog = await studentText("/materi?profile=simplified");
+
+assert.match(
+  catalog,
+  new RegExp(`href="/decks/${deckId}/student\\?profile=simplified">Penyajian Data`),
+);
+
+assert.match(catalog, /<h2>Statistika Dasar<\/h2>/);
+
+ok("students open their pages without a login", "catalogue, student page and released images");
 
 ok("students get the verified version", "screen-reader table and simplified rows both carry 301");
 
@@ -273,6 +284,7 @@ const figureCrop = /<img src="(\/decks\/[\w]+\/crop\/[\w-]+\.png)" alt="Diagram 
 assert.equal((await fetch(base + figureCrop)).status, 200);
 
 for (const path of [
+  "/materi",
   studentPath,
   `${studentPath}?profile=simplified`,
   reviewPath,

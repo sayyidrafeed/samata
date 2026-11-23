@@ -3,15 +3,23 @@ import type { Db } from "../../platform/db.ts";
 import type { BlobStore } from "../../platform/storage.ts";
 import { Profile } from "../../shared/domain.ts";
 import { blobKey } from "../conversion/pipeline.ts";
-import { deckElements, getDeck, getElement } from "../decks/repository.ts";
-import { studentPage } from "./views.ts";
+import { deckElements, getDeck, getElement, releasedDecks } from "../decks/repository.ts";
+import { catalogPage, studentPage } from "./views.ts";
 
 // Paths students open without the lecturer login; the auth layer reads this.
-export const STUDENT_PATH = /^\/decks\/\w+\/(student|crop\/[\w-]+\.png)$/;
+export const STUDENT_PATH = /^\/(materi|decks\/\w+\/(student|crop\/[\w-]+\.png))$/;
 
 export function studentRoutes(db: Db, store: BlobStore) {
   return (
     new Hono()
+      .get("/materi", async (c) =>
+        c.html(
+          catalogPage(
+            await releasedDecks(db),
+            Profile.catch("screen-reader").parse(c.req.query("profile")),
+          ),
+        ),
+      )
       .get("/decks/:id/student", async (c) => {
         const deck = await getDeck(db, c.req.param("id"));
 

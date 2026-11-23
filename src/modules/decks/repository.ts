@@ -76,6 +76,19 @@ export async function listDecks(db: Db): Promise<Deck[]> {
   return rows.map(toDeck);
 }
 
+// The student catalogue: ready decks with at least one element a lecturer has released.
+export async function releasedDecks(db: Db): Promise<(Deck & { released: number })[]> {
+  const rows = await db.rows<DeckRow & { released: number }>(
+    `select d.*, count(*)::int as released
+from decks d join elements e on e.deck_id = d.id and e.status = 'accepted'
+where d.state = 'ready'
+group by d.id
+order by d.course, d.created_at desc`,
+  );
+
+  return rows.map((r) => ({ ...toDeck(r), released: r.released }));
+}
+
 export async function getDeck(db: Db, id: string): Promise<Deck | null> {
   const rows = await db.rows<DeckRow>("select * from decks where id = $1", [id]);
 
