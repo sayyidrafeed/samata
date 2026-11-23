@@ -24,7 +24,7 @@ PDF upload → page render and text layer (poppler) → primary extraction (Deep
 - `element_versions`: append-only content and check results per version, authored by `ai` or `lecturer`.
 - `review_events`: every accept, edit and reject, with seconds spent on the item.
 
-The canonical element is a typed union (heading, paragraph, list, table, figure). One Zod schema defines it, validates the model's response, and is sent to the model as the tool's input schema, so the model contract and the database contract cannot drift apart.
+The canonical element is a typed union (heading, paragraph, list, table, figure). One Zod schema defines it and validates the model's JSON reply before anything is stored, so the model contract and the database contract cannot drift apart. (A forced tool call with this schema made DeepSeek emit only headings and paragraphs, so the model replies in plain JSON text instead.)
 
 ## Verification evidence (measured)
 

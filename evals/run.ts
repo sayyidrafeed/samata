@@ -264,14 +264,25 @@ function report(arm: Arm, rows: Row[]) {
   return lines.join("\n");
 }
 
-// How often the checks catch one changed number on a gold page, and how often they flag a correct page.
+// How often the checks catch one changed number on a gold page, and how often they flag a correct
+// page. A change counts as caught only when it changes that element's flags, so an element that was
+// already flagged (for example as unverifiable) does not score a free catch. "Text layer alone"
+// assumes the second extraction made the same mistake, so only the slide's own text can catch it.
 function detectorReport(pages: Page[]) {
   let planted = 0;
   let caught = 0;
-  let falseFlags = 0;
+  let caughtByText = 0;
+  let wrongFlags = 0;
+  let uncheckable = 0;
 
   for (const page of pages) {
-    if (checkPage(page.text, page.gold, page.gold).some((c) => c.length > 0)) falseFlags++;
+    const slide = { text: page.text, number: page.number };
+    const clean = checkPage(slide, page.gold, page.gold);
+    const codes = new Set(clean.flat().map((c) => c.code));
+
+    if (codes.has("unverifiable-numbers") || codes.has("no-text-layer")) uncheckable++;
+
+    if ([...codes].some((c) => c !== "unverifiable-numbers" && c !== "no-text-layer")) wrongFlags++;
 
     for (const [index, el] of page.gold.entries()) {
       const json = JSON.stringify(el.content);
@@ -290,7 +301,11 @@ function detectorReport(pages: Page[]) {
 
         planted++;
 
-        if (checkPage(page.text, mutated, page.gold)[index]!.length > 0) caught++;
+        const before = JSON.stringify(clean[index]);
+
+        if (JSON.stringify(checkPage(slide, mutated, page.gold)[index]) !== before) caught++;
+
+        if (JSON.stringify(checkPage(slide, mutated, mutated)[index]) !== before) caughtByText++;
       }
     }
   }
@@ -298,8 +313,9 @@ function detectorReport(pages: Page[]) {
   return [
     "### Checks as a detector",
     "",
-    `Planted one wrong number in a table cell: ${planted} times, caught ${caught} (${planted ? pct(caught / planted) : "n/a"}).`,
-    `Correct pages flagged anyway: ${falseFlags} of ${pages.length}.`,
+    `Planted one wrong number in a table or chart cell: ${planted} times. Caught with a correct second extraction: ${caught} (${planted ? pct(caught / planted) : "n/a"}). Caught by the text layer alone, when both extractions make the same mistake: ${caughtByText} (${planted ? pct(caughtByText / planted) : "n/a"}).`,
+    `Correct pages flagged as wrong anyway: ${wrongFlags} of ${pages.length}.`,
+    `Pages with numbers the checks could not see (image tables or no text layer, flagged for a manual look): ${uncheckable} of ${pages.length}.`,
   ].join("\n");
 }
 
