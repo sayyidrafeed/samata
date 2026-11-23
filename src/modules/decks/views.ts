@@ -60,7 +60,11 @@ function deckCard(d: Deck & DeckProgress) {
 ${meter}<div class="deck-foot"><p class="state">${detail}</p><div class="deck-actions">${student}${action}</div></div></li>`;
 }
 
-export function homePage(decks: (Deck & DeckProgress)[], canUpload: boolean) {
+export const MAX_PDF_MB = 50;
+
+export type UploadForm = { title?: string; course?: string; error: string };
+
+export function homePage(decks: (Deck & DeckProgress)[], canUpload: boolean, form?: UploadForm) {
   const list = decks.length
     ? `<ul class="decks">${decks.map(deckCard).join("")}</ul>`
     : `<p class="empty">No decks yet. Load the sample deck to walk through the whole flow, or upload your own PDF.</p>`;
@@ -82,10 +86,12 @@ ${
     ? ""
     : `<p class="banner" role="note">No model key is set (NETRA_API_KEY or GEMINI_API_KEY), so only the sample deck can be converted.</p>`
 }
-<form method="post" action="/decks" enctype="multipart/form-data">
-<label>Title <input name="title" required></label>
-<label>Course <input name="course" required></label>
-<label>PDF file <input type="file" name="pdf" accept="application/pdf" required></label>
+${form ? `<p class="field-error" id="upload-err" role="alert">${esc(form.error)}</p>` : ""}
+<form method="post" action="/decks" enctype="multipart/form-data"${form ? ` aria-describedby="upload-err"` : ""}>
+<label>Title <input name="title" required maxlength="200" value="${esc(form?.title ?? "")}"></label>
+<label>Course <input name="course" required maxlength="120" value="${esc(form?.course ?? "")}"></label>
+<label>PDF file <input type="file" name="pdf" accept="application/pdf,.pdf" required aria-describedby="pdf-hint"></label>
+<p class="hint" id="pdf-hint">A PDF export of the slides, up to ${MAX_PDF_MB} MB.</p>
 <button>Upload and convert</button></form></section>
 </div></main>`,
   );

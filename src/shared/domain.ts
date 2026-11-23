@@ -93,9 +93,10 @@ export type ReviewAction = z.infer<typeof ReviewAction>;
 export const FormFields = z.record(z.string(), z.string());
 
 export const DeckUpload = z.object({
-  title: z.string().trim().min(1),
-  course: z.string().trim().min(1),
-  pdf: z.instanceof(File).refine((f) => f.type === "application/pdf"),
+  title: z.string().trim().min(1).max(200),
+  course: z.string().trim().min(1).max(120),
+  // Browsers do not always send a type; the route checks the file really starts as a PDF.
+  pdf: z.instanceof(File).refine((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name)),
 });
 
 export const DECK_STATES = ["processing", "ready", "failed"] as const;

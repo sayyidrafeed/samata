@@ -70,8 +70,19 @@ The mark is two bars of equal length, an equals sign: *samata* means equality. I
 | `.switch` | Segmented control for the student reading profile |
 | `.catalog` | Student catalogue list |
 | `.empty` | Empty state, on the sunk tone |
+| `.hint` | A limit or format beside a field, tied to it with `aria-describedby` |
+| `.field-error`, `[aria-invalid=true]` | A refused value: the message sits under its field, names the problem and the fix, and keeps what was typed |
+| `.last` (`.error`) | One line in the review progress bar saying what the last decision did, or why an edit was not saved |
+| `errorPage()` | 404 and 500 pages in the language of the side the request came from |
 
 Tables: rows are split by a 1px line, the header by a 2px line, no zebra stripes and no header fill. A column whose every cell is a number gets `data-num` (set in `src/modules/student/render.ts`) and is right-aligned, header included.
+
+## States
+
+- **After a decision** the review page opens on the next waiting item (flagged first), moves focus to it, and says in the progress bar what was decided.
+- **A decision is made once.** Buttons disable on submit, and the server ignores a second post for an item that is no longer a draft.
+- **A refused edit** returns the page with the edit box open, the typed values kept, the invalid field focused and its message under it. Empty text, an empty list, a table without caption or rows, a row whose cell count differs from the header, and a figure without a description (unless decorative) are refused.
+- **A refused upload** (no title, not a PDF by its first bytes, over 50 MB, no model key) returns the home page with the message and the typed title and course.
 
 ## Accessibility rules
 

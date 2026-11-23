@@ -196,6 +196,24 @@ const chartId =
 
 const shownAt = String(Date.now() - 12_000);
 
+// A row with a missing cell is refused on its field, with what was typed kept; nothing is saved.
+const ragged = await post(`/elements/${tableId}/edit`, {
+  caption: "Jumlah mahasiswa",
+  grid: "Program Studi | Laki-laki | Perempuan | Total\nInformatika | 412 | 599",
+});
+
+assert.equal(ragged.status, 400);
+
+const refusedPage = await ragged.text();
+
+assert.match(refusedPage, /aria-invalid="true"/);
+
+assert.match(refusedPage, /Line 2 has 3 cells but the header has 4/);
+
+assert.match(refusedPage, /Informatika \| 412 \| 599/);
+
+ok("an incomplete edit is refused and kept", "ragged table row named, input preserved, status 400");
+
 await post(`/elements/${tableId}/edit`, {
   shownAt,
   caption: "Jumlah mahasiswa per program studi menurut jenis kelamin, 2026",
@@ -211,9 +229,18 @@ await post(`/elements/${chartId}/edit`, {
   grid: "Kelas | Rata-rata nilai UTS\nKelas A | 72,5\nKelas B | 68,0\nKelas C | 81,2\nKelas D | 75,4",
 });
 
+// A second post of a decision already made (double click, back and resubmit) changes nothing.
+const repeat = await post(`/elements/${tableId}/reject`, { shownAt });
+
+assert.equal(repeat.status, 303);
+
+assert.doesNotMatch(repeat.headers.get("location")!, /last=/);
+
 review = await text(reviewPath);
 
 assert.match(review, /Needs a closer look \(0\)/);
+
+assert.match(review, /Edited and released to students/);
 
 assert.match(review, /median 12\.\d s per item/);
 

@@ -46,6 +46,11 @@ main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px }
   margin: 0 0 24px; max-width: 92ch; font-size: .93rem; line-height: 1.45 }
 .banner { flex-wrap: wrap } .banner b { white-space: nowrap } .banner span { flex: 1 1 30ch }
 .note { color: var(--muted) }
+.hint { color: var(--muted); font-size: .92rem; margin: 6px 0 0 }
+.field-error { color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--radius-s); padding: 8px 12px; margin: 8px 0 0; font-size: .95rem; font-weight: 700 }
+[aria-invalid=true] { border-color: var(--warn-ink); outline: 1px solid var(--warn-ink) }
+.last { grid-column: 1 / -1; order: 5; margin: 0; display: flex; gap: 8px; align-items: center; color: var(--ok); font-weight: 700 }
+.last.error { color: var(--warn-ink) }
 
 .button, button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font: inherit; font-weight: 700;
   padding: 8px 18px; border-radius: var(--radius-s); border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); cursor: pointer;
@@ -115,14 +120,15 @@ summary { cursor: pointer; width: fit-content }
 .complete { grid-column: 1 / -1; order: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px }
 .complete p { margin: 0; color: var(--ok); font-weight: 700; display: flex; gap: 8px; align-items: center; flex: 1 1 280px }
 @media (max-width: 640px) { .progress { position: static; grid-template-columns: 1fr } .tally { justify-content: flex-start } }
-.queue > h2 { scroll-margin-top: 96px }
+.queue > h2 { scroll-margin-top: 150px }
 .queue > .note { margin: 0 0 14px; max-width: 70ch }
 .bulk { margin: 4px 0 16px }
 
 .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); background: var(--panel);
-  border: 1px solid var(--line); border-radius: var(--radius); margin: 12px 0; overflow: hidden; scroll-margin-top: 96px }
+  border: 1px solid var(--line); border-radius: var(--radius); margin: 12px 0; overflow: hidden; scroll-margin-top: 150px }
 @media (max-width: 760px) { .item { grid-template-columns: 1fr } }
-.item.flagged { border-color: var(--warn-line); box-shadow: inset 4px 0 0 var(--warn-line) }
+.item.flagged { border-color: var(--warn-line) }
+.item:target:not(:focus-visible) { border-color: var(--accent) } .item:focus { outline: none } .item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 .item.done { background: transparent }
 .item.done .source img { opacity: .8 }
 .source { background: var(--sunk); padding: 18px 20px }
@@ -197,6 +203,42 @@ export function page(title: string, body: string, lang = "en") {
 
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>${FONT}<link rel="icon" href="${ICON}"><style>${CSS}</style></head><body><a class="skip" href="#main">${skip}</a>${body}</body></html>`;
+}
+
+// One page for every missing or failed request, in the language of the side it was on.
+export function errorPage(status: 404 | 500, lang: "en" | "id") {
+  const copy = {
+    en: {
+      404: [
+        "Not found",
+        "This page or deck does not exist. It may have been removed, or the link is incomplete.",
+      ],
+      500: [
+        "Something went wrong",
+        "Samata could not finish this request. Nothing you decided was lost; go back and try again.",
+      ],
+      home: ["/", "Back to your decks"],
+    },
+    id: {
+      404: [
+        "Tidak ditemukan",
+        "Halaman atau materi ini tidak ada. Mungkin sudah dihapus, atau tautannya tidak lengkap.",
+      ],
+      500: [
+        "Terjadi kesalahan",
+        "Samata tidak dapat menyelesaikan permintaan ini. Coba lagi sebentar lagi.",
+      ],
+      home: ["/materi", "Kembali ke daftar materi"],
+    },
+  }[lang];
+
+  const [title, text] = copy[status];
+
+  return page(
+    title,
+    `<main id="main" class="working"><h1>${title}</h1><p class="lead">${text}</p><p><a class="button primary" href="${copy.home[0]}">${copy.home[1]}</a></p></main>`,
+    lang,
+  );
 }
 
 export const bar = (nav: string) =>

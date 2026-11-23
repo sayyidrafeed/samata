@@ -5,7 +5,7 @@ import { FormFields, ReviewAction } from "../../shared/domain.ts";
 import { blobKey } from "../conversion/pipeline.ts";
 import { deckElements, getDeck, getElement } from "../decks/repository.ts";
 import { review, reviewStats } from "./repository.ts";
-import { parseEdit, reviewPage } from "./views.ts";
+import { nextAnchor, parseEdit, reviewPage } from "./views.ts";
 
 export function reviewRoutes(db: Db, store: BlobStore) {
   return new Hono()
@@ -14,9 +14,10 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
       if (!deck) return c.notFound();
 
-      return c.html(
-        reviewPage(deck, await deckElements(db, deck.id), await reviewStats(db, deck.id)),
-      );
+      const elements = await deckElements(db, deck.id);
+      const last = elements.find((e) => e.id === c.req.query("last") && e.status !== "draft");
+
+      return c.html(reviewPage(deck, elements, await reviewStats(db, deck.id), { last }));
     })
     .get("/review/decks/:id{\\w+}/crop/:file{[\\w-]+\\.png}", async (c) => {
       const png = await store.get(
@@ -32,12 +33,15 @@ export function reviewRoutes(db: Db, store: BlobStore) {
         if (el.status === "draft" && el.checks.length === 0) await review(db, el, "accept", null);
       }
 
-      return c.redirect(`/decks/${id}/review`, 303);
+      return c.redirect(`/decks/${id}/review#progress`, 303);
     })
     .post("/elements/:id/:action{accept|reject|edit}", async (c) => {
       const el = await getElement(db, c.req.param("id"));
 
       if (!el) return c.notFound();
+
+      // A decision is made once. A repeated post (double click, back and resubmit) changes nothing.
+      if (el.status !== "draft") return c.redirect(`/decks/${el.deckId}/review#${el.id}`, 303);
 
       const parsed = FormFields.safeParse(await c.req.parseBody());
 
@@ -48,21 +52,28 @@ export function reviewRoutes(db: Db, store: BlobStore) {
       const shownAt = Number(form.shownAt);
       const seconds = shownAt > 0 ? (Date.now() - shownAt) / 1000 : null;
       const action = ReviewAction.parse(c.req.param("action"));
+      const before = await deckElements(db, el.deckId);
 
       if (action === "edit") {
-        let content;
+        const edit = parseEdit(el.content.kind, form);
 
-        try {
-          content = parseEdit(el.content.kind, form);
-        } catch {
-          return c.text("That edit is incomplete. Go back and fill in every field.", 400);
+        if (!("content" in edit)) {
+          const deck = (await getDeck(db, el.deckId))!;
+          const error = { id: el.id, form, ...edit };
+
+          return c.html(reviewPage(deck, before, await reviewStats(db, deck.id), { error }), 400);
         }
 
-        await review(db, el, "edit", seconds, content);
+        await review(db, el, "edit", seconds, edit.content);
       } else {
         await review(db, el, action, seconds);
       }
 
-      return c.redirect(`/decks/${el.deckId}/review`, 303);
+      const after = await deckElements(db, el.deckId);
+
+      return c.redirect(
+        `/decks/${el.deckId}/review?last=${el.id}#${nextAnchor(before, after, el.id)}`,
+        303,
+      );
     });
 }
