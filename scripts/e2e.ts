@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { z } from "zod";
-import { createDeck, failInterruptedDecks, getDeck, openDb } from "../src/db.ts";
-import { sampleDeckPdf } from "../src/extract.ts";
-import { createApp } from "../src/server.ts";
-import { fsStore, type BlobStore } from "../src/storage.ts";
+import { createDeck, failInterruptedDecks, getDeck } from "../src/modules/decks/repository.ts";
+import { openDb } from "../src/platform/db.ts";
+import { sampleDeckPdf } from "../src/modules/conversion/extract.ts";
+import { createApp } from "../src/app.ts";
+import { fsStore, type BlobStore } from "../src/platform/storage.ts";
 
 const dataDir = await mkdtemp(join(tmpdir(), "samata-e2e-"));
 

@@ -3,7 +3,7 @@
 // review flow can be shown without an API key. Bounding boxes are measured from the rendered slides.
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
-import { BBox, type Content, type ExtractedElement } from "../src/domain.ts";
+import { BBox, type Content, type ExtractedElement } from "../src/shared/domain.ts";
 
 const OUT = new URL("../fixtures/statistika/", import.meta.url);
 

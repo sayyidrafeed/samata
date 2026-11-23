@@ -46,7 +46,22 @@ CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the 
 4. **Verify.** The lecturer sees flagged items first, each beside a crop of the original slide region with the disputed cells highlighted. Accept, edit, or reject per item. Items that passed every check can be accepted in one action. Every decision is versioned and timed.
 5. **Release.** Students receive only accepted items. The same verified document renders as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout.
 
-Code map: `src/domain.ts` (data shape), `src/checks.ts`, `src/render.ts` (release gate and profiles), `src/llm.ts` (providers and model choice), `src/extract.ts` (model and fixture extractors), `src/storage.ts` (disk or S3-compatible blobs), `src/pipeline.ts`, `src/db.ts` (Postgres via PGlite), `src/views.ts`, `src/server.ts`.
+Code map (modular monolith, one folder per stage of the flow):
+
+```text
+src/
+  app.ts                  composes the modules behind the lecturer login
+  server.ts               process entry: env, database, storage, Bun.serve
+  shared/domain.ts        element, deck and review types and their Zod schemas
+  platform/               db (Postgres or PGlite), storage (disk or S3), html (page shell, escaping)
+  modules/
+    conversion/           llm providers, extractors and prompts, checks, the background pipeline
+    decks/                upload and deck list routes, deck and element repository
+    review/               lecturer review routes, review repository, review and edit views
+    student/              student routes, the release gate and profile rendering
+```
+
+Tests sit next to the code they cover (`*.test.ts`); `scripts/e2e.ts` drives the whole app.
 
 ## Limitations
 

@@ -6,7 +6,7 @@ data
 .husky
 .github
 docs
-test
+**/*.test.ts
 scripts
 tools
 *.md

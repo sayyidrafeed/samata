@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkPage, numbersIn } from "../src/checks.ts";
-import type { ExtractedElement } from "../src/domain.ts";
+import { checkPage, numbersIn } from "./checks.ts";
+import type { ExtractedElement } from "../../shared/domain.ts";
 
 function rng(seed: number) {
   return () => {

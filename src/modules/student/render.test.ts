@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderStudentDeck } from "../src/render.ts";
-import { PROFILES, type Content, type Deck, type Element, type Status } from "../src/domain.ts";
+import { renderStudentDeck } from "./render.ts";
+import {
+  PROFILES,
+  type Content,
+  type Deck,
+  type Element,
+  type Status,
+} from "../../shared/domain.ts";
 
 const deck: Deck = {
   id: "d1",

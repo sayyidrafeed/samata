@@ -4,10 +4,11 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPage } from "./checks.ts";
-import { createDeck, failDeck, finishDeck, type Db } from "./db.ts";
-import type { BBox, Deck } from "./domain.ts";
+import type { Db } from "../../platform/db.ts";
+import { createDeck, failDeck, finishDeck } from "../decks/repository.ts";
+import type { BBox, Deck } from "../../shared/domain.ts";
 import { fixtureExtractor, fixtureFor, type Extractor } from "./extract.ts";
-import type { BlobStore } from "./storage.ts";
+import type { BlobStore } from "../../platform/storage.ts";
 
 const DPI = 144;
 

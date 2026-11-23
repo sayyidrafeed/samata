@@ -1,6 +1,6 @@
-import type { DataTable, Deck, Element, Profile } from "./domain.ts";
+import type { DataTable, Deck, Element, Profile } from "../../shared/domain.ts";
 
-export const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+import { esc } from "../../platform/html.ts";
 
 // flagged holds [row, col] with row 0 as the header, as produced by diffTables.
 function table(t: DataTable, caption: string, flagged: [number, number][] = []) {

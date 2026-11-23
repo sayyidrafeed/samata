@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { generateText } from "ai";
 import { languageModel, type ModelRef } from "./llm.ts";
-import { PageExtraction, type ExtractedElement } from "./domain.ts";
+import { PageExtraction, type ExtractedElement } from "../../shared/domain.ts";
 
 export type Pass = "primary" | "secondary";
 
@@ -113,7 +113,7 @@ export function llmExtractor(models: { primary: ModelRef; check: ModelRef }, env
 
 // Hand-written stand-in extractions for known decks, keyed by the PDF's hash. Used when no API key is set.
 const FIXTURES = {
-  statistika: new URL("../fixtures/statistika/", import.meta.url),
+  statistika: new URL("../../../fixtures/statistika/", import.meta.url),
 };
 
 export async function fixtureFor(pdf: string): Promise<{ name: string; dir: URL } | null> {
@@ -144,4 +144,5 @@ export function fixtureExtractor(dir: URL): Extractor {
   };
 }
 
-export const sampleDeckPdf = new URL("../fixtures/statistika/deck.pdf", import.meta.url).pathname;
+export const sampleDeckPdf = new URL("../../../fixtures/statistika/deck.pdf", import.meta.url)
+  .pathname;

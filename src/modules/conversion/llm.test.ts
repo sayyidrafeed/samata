@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { modelsFromEnv, parseModelRef } from "../src/llm.ts";
+import { modelsFromEnv, parseModelRef } from "./llm.ts";
 
 test("no key and no LLM_MODEL means demo mode", () => {
   expect(modelsFromEnv({})).toBeNull();

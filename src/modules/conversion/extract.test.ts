@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { parsePageReply } from "../src/extract.ts";
+import { parsePageReply } from "./extract.ts";
 
 const reply = JSON.stringify({
   elements: [{ bbox: [70, 50, 150, 720], content: { kind: "heading", text: "Judul" } }],

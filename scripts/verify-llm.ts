@@ -3,11 +3,12 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deckElements, getDeck, openDb } from "../src/db.ts";
-import { llmExtractor, sampleDeckPdf } from "../src/extract.ts";
-import { modelsFromEnv } from "../src/llm.ts";
-import { ingest } from "../src/pipeline.ts";
-import { fsStore } from "../src/storage.ts";
+import { deckElements, getDeck } from "../src/modules/decks/repository.ts";
+import { openDb } from "../src/platform/db.ts";
+import { llmExtractor, sampleDeckPdf } from "../src/modules/conversion/extract.ts";
+import { modelsFromEnv } from "../src/modules/conversion/llm.ts";
+import { ingest } from "../src/modules/conversion/pipeline.ts";
+import { fsStore } from "../src/platform/storage.ts";
 
 const models = modelsFromEnv(process.env);
 

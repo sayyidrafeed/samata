@@ -1,4 +1,4 @@
-import type { Check, Content, DataTable, ExtractedElement } from "./domain.ts";
+import type { Check, Content, DataTable, ExtractedElement } from "../../shared/domain.ts";
 
 // Digits only: "1.250" and "1250" match, and so do "3,5" and "3.5" (Indonesian vs English decimals).
 // The cost is that 3.5 and 35 also collide; acceptable for a flagging aid, not a proof.
