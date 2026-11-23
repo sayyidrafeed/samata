@@ -1,0 +1,30 @@
+{
+  "elements": [
+    {
+      "bbox": [78, 56, 142, 944],
+      "content": {
+        "kind": "heading",
+        "text": "Rata-rata Nilai UTS per Kelas"
+      }
+    },
+    {
+      "bbox": [181, 56, 792, 650],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Grafik batang rata-rata nilai UTS empat kelas. Kelas C tertinggi, Kelas B terendah.",
+        "longDescription": "Grafik batang tegak dengan sumbu tegak bergaris 0, 25, 50, 75, dan 100. Kelas A 72,5, Kelas B 68,0, Kelas C 81,2, Kelas D 75,4.",
+        "data": {
+          "header": ["Kelas", "Rata-rata nilai UTS"],
+          "rows": [
+            ["Kelas A", "72,5"],
+            ["Kelas B", "68,0"],
+            ["Kelas C", "81,2"],
+            ["Kelas D", "75,4"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ]
+}

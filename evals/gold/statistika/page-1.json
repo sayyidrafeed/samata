@@ -1,0 +1,18 @@
+{
+  "elements": [
+    {
+      "bbox": [328, 56, 414, 944],
+      "content": {
+        "kind": "heading",
+        "text": "Penyajian Data: Tabel dan Grafik"
+      }
+    },
+    {
+      "bbox": [439, 56, 491, 877],
+      "content": {
+        "kind": "paragraph",
+        "text": "Statistika Dasar, Pertemuan 3"
+      }
+    }
+  ]
+}

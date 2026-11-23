@@ -1,0 +1,5 @@
+{
+  "pdf": "fixtures/statistika/deck.pdf",
+  "course": "Statistika Dasar",
+  "source": "synthetic sample deck; gold written by hand from the slide source, boxes measured from the render"
+}

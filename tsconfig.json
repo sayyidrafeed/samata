@@ -12,5 +12,5 @@
     "lib": ["es2024", "dom"],
     "types": ["bun"]
   },
-  "include": ["src", "scripts"]
+  "include": ["src", "scripts", "evals"]
 }
