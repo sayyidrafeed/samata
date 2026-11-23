@@ -201,7 +201,13 @@ const boxes = await page.$$eval(".slide", (els) =>
     const s = slide.getBoundingClientRect();
 
     return [...slide.querySelectorAll("[data-el]")].map((el) => {
-      const r = el.getBoundingClientRect();
+      // Text boxes hug the glyphs (a range over the contents), not the full-width block, as a model draws them.
+      const range = document.createRange();
+
+      range.selectNodeContents(el);
+
+      const r =
+        el instanceof SVGElement ? el.getBoundingClientRect() : range.getBoundingClientRect();
 
       return {
         key: el.getAttribute("data-el")!,

@@ -1,14 +1,14 @@
 {
   "elements": [
     {
-      "bbox": [78, 56, 142, 944],
+      "bbox": [78, 56, 142, 708],
       "content": {
         "kind": "heading",
         "text": "Jumlah Mahasiswa per Program Studi, 2026"
       }
     },
     {
-      "bbox": [181, 56, 488, 588],
+      "bbox": [181, 57, 487, 587],
       "content": {
         "kind": "table",
         "caption": "Jumlah mahasiswa per program studi menurut jenis kelamin, 2026",

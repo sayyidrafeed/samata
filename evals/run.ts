@@ -48,7 +48,12 @@ type Row = {
 };
 
 async function loadPages(): Promise<{ pages: Page[]; pdfs: Map<string, string> }> {
-  const decks = args.deck ? [args.deck] : await readdir(join(EVALS, "gold"));
+  const decks = args.deck
+    ? [args.deck]
+    : (await readdir(join(EVALS, "gold"), { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+        .map((entry) => entry.name);
+
   const pages: Page[] = [];
   const pdfs = new Map<string, string>();
 

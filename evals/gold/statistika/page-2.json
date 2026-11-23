@@ -1,14 +1,14 @@
 {
   "elements": [
     {
-      "bbox": [78, 56, 142, 944],
+      "bbox": [78, 56, 142, 368],
       "content": {
         "kind": "heading",
         "text": "Tujuan Pembelajaran"
       }
     },
     {
-      "bbox": [181, 56, 353, 944],
+      "bbox": [181, 113, 353, 944],
       "content": {
         "kind": "list",
         "ordered": false,

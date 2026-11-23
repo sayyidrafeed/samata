@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "bbox": [78, 56, 142, 944],
+      "bbox": [78, 56, 142, 350],
       "content": {
         "kind": "heading",
         "text": "Alur Penyajian Data"
@@ -19,7 +19,7 @@
       }
     },
     {
-      "bbox": [458, 56, 563, 877],
+      "bbox": [463, 56, 557, 825],
       "content": {
         "kind": "paragraph",
         "text": "Setiap tahap bergantung pada tahap sebelumnya. Data yang belum dibersihkan akan menghasilkan grafik yang keliru."
