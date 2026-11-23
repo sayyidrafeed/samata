@@ -1,0 +1,65 @@
+# Samata
+
+Samata turns a lecture slide deck into one accessible document that a lecturer verifies before any student sees it. Each AI-converted element sits beside the slide region it came from, and mechanical checks flag numbers and table cells that do not match the source. Students then read the verified document in the profile they need: screen reader or simplified.
+
+STACK 2026, Case 1: Smarter Campus and Learning. Team Antek Antek Vitek.
+
+## Run it
+
+Needs [Bun](https://bun.sh) 1.4 or later and poppler (`brew install poppler`, or `apt install poppler-utils`).
+
+```sh
+bun install          # also installs the git hooks
+bun start            # http://localhost:3000
+```
+
+Open the page and press **Load the sample deck**. With no model key the app runs in demo mode (see Limitations). To convert your own PDFs, copy `.env.example` to `.env` and set a key:
+
+- `NETRA_API_KEY`: DeepSeek V4.1 Flash on NetraRuntime (the prototype default).
+- `GEMINI_API_KEY`: Gemini.
+- `LLM_MODEL` / `LLM_CHECK_MODEL`: pick models explicitly as `<provider>:<model>`, e.g. `netra:deepseek/deepseek-v4.1-flash`.
+
+By default the first provider with a key converts, and the check pass uses a different provider when a second key is set. With Netra alone both passes use the same model (see Limitations).
+
+Source PDFs, page renders and crops go to disk under `DATA_DIR/blobs` (default `data/`), or to any S3-compatible bucket when `S3_BUCKET` is set: Cloudflare R2, Google Cloud Storage interop, MinIO. The bucket stays private; the app serves every image through the release gate. The database (PGlite) always lives in `DATA_DIR`.
+
+## Verify it
+
+```sh
+bun run check        # format, lint (oxlint + anti-slop), typecheck, unit tests incl. seeded randomized ones (pre-commit hook)
+bun run e2e          # end-to-end run with axe-core (pre-push hook)
+bun run verify:llm   # live: the sample deck through the configured models (spends quota, never in hooks or CI)
+```
+
+The end-to-end script uploads the sample PDF through the upload form, checks that the two planted errors are flagged, that students see nothing (text or slide images) before review, that the lecturer's fixes are what students receive, and that both student profiles and the review page (with items still pending and after review) have zero axe-core violations, plus dark-mode contrast. It never calls a model, whatever keys are set. Automated checks cover only part of accessibility; screen-reader testing with real users is still to do. It needs a Chromium for Playwright (`bunx playwright install chromium-headless-shell`).
+
+## Deploy
+
+CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the image to `ghcr.io/<owner>/<repo>` (`:main` and `:sha-<commit>`) and calls `DEPLOY_WEBHOOK_URL` if that secret exists (e.g. a Dokploy redeploy). Run the image with a volume on `/app/data` and the env from `.env.example`. One instance only: PGlite is a single-process database.
+
+## How it works
+
+1. **Ingest.** poppler renders each page to PNG and reads its PDF text layer.
+2. **Convert once.** The model reads the page image plus text layer and returns a canonical list of elements (heading, paragraph, list, table, figure) with bounding boxes, following the NCAM/DIAGRAM Center rules for describing images: decide if decorative, a short description, a long description, the data behind any chart, and unreadable values listed instead of guessed.
+3. **Check.** A second, independent extraction (a different model when two providers are configured) reads the tables and charts again. Samata flags any number in the output that is not on the slide, any number on the slide that no element mentions, and any table cell where the two extractions disagree.
+4. **Verify.** The lecturer sees flagged items first, each beside a crop of the original slide region with the disputed cells highlighted. Accept, edit, or reject per item. Items that passed every check can be accepted in one action. Every decision is versioned and timed.
+5. **Release.** Students receive only accepted items. The same verified document renders as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout.
+
+Code map: `src/domain.ts` (data shape), `src/checks.ts`, `src/render.ts` (release gate and profiles), `src/llm.ts` (providers and model choice), `src/extract.ts` (model and fixture extractors), `src/storage.ts` (disk or S3-compatible blobs), `src/pipeline.ts`, `src/db.ts` (Postgres via PGlite), `src/views.ts`, `src/server.ts`.
+
+## Limitations
+
+- **Demo mode is simulated.** Without an API key, the sample deck's AI draft comes from `fixtures/statistika/`, hand-written to stand in for model output, with one misread table cell (301 as 381) and one value added that is not on the slide. It is not real model output, and the UI says so. The checks, review flow and release gate run for real on it.
+- **No live model run yet.** Neither the Netra nor the Gemini path has been called against the real API. Structured output goes through one forced tool call, because NetraRuntime's DeepSeek supports tools but no JSON response format. Whether DeepSeek's bounding boxes land on the right slide region is unproven; `bun run verify:llm` is the check.
+- **With only Netra, the check pass is the same model** with a narrower prompt, so it catches fewer misreads than a second model family would. Set a second provider's key for a truly independent check.
+- Number checks need a PDF text layer. Slides without one are flagged as unchecked, so they never land in "passed every check".
+- Numbers are compared by digits, so 3,5 and 35 count as the same value.
+- No LMS integration yet. Upload is a standalone page; Moodle is planned.
+- No accounts or roles yet. The lecturer pages are open to anyone with the URL, so in this prototype a student could accept or reject items. The release gate holds against the student pages only. Roles come with LMS integration.
+- Lecturer edits are trusted and not re-checked.
+
+## Third-party resources and AI assistance
+
+Libraries: Bun, Hono, PGlite, Zod, Vercel AI SDK, poppler, Playwright, axe-core, oxlint and oxfmt with vendored anti-slop rules (MIT, `tools/oxlint/anti-slop`). Description rules adapted from the NCAM/DIAGRAM Center image description guidelines.
+
+AI assistance: Claude (Anthropic) helped research prior work and wrote most of this prototype's code under the team's direction. DeepSeek (via NetraRuntime) or Gemini models do the slide conversion at runtime.
