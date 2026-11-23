@@ -52,6 +52,8 @@ export type PageExtraction = z.infer<typeof PageExtraction>;
 
 export type CheckCode =
   | "invented-number"
+  | "unverifiable-numbers"
+  | "row-mismatch"
   | "missing-numbers"
   | "table-shape"
   | "table-cell"

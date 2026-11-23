@@ -63,6 +63,40 @@ export function diffTables(a: DataTable, b: DataTable): Check | null {
   };
 }
 
+// The text layer keeps a table row on one line, so a cell whose number is not on the line that
+// holds the rest of its row is wrong even when that number appears elsewhere on the slide.
+export function rowMismatches(table: DataTable, sourceText: string): Check | null {
+  const lines = sourceText.split("\n").map(numbersIn);
+  const mismatched: [number, number][] = [];
+
+  for (const [r, row] of table.rows.entries()) {
+    const values = row.flatMap((cell, c) => [...numbersIn(cell).keys()].map((n) => ({ n, c })));
+
+    if (values.length < 2) continue;
+
+    const best = lines.reduce(
+      (top, line) => {
+        const hits = values.filter((v) => line.has(v.n)).length;
+
+        return hits > top.hits ? { line, hits } : top;
+      },
+      { line: new Map<string, string>(), hits: 0 },
+    );
+
+    if (best.hits * 2 < values.length) continue;
+
+    for (const v of values) if (!best.line.has(v.n)) mismatched.push([r + 1, v.c]);
+  }
+
+  if (mismatched.length === 0) return null;
+
+  return {
+    code: "row-mismatch",
+    message: `${mismatched.length} cell(s) do not match the slide's row they sit in.`,
+    cells: mismatched,
+  };
+}
+
 function tableOf(c: Content): DataTable | null {
   if (c.kind === "table") return c.table;
 
@@ -74,10 +108,11 @@ function tableOf(c: Content): DataTable | null {
 // Checks one page: every element against the page's own PDF text layer, and each table or chart
 // against the matching element of an independent second extraction (matched by reading order).
 export function checkPage(
-  sourceText: string,
+  page: { text: string; number: number },
   primary: ExtractedElement[],
   secondary: ExtractedElement[],
 ): Check[][] {
+  const sourceText = page.text;
   const source = numbersIn(sourceText);
   const hasTextLayer = sourceText.trim().length > 0;
   const secondaryTables = secondary.flatMap((e) => tableOf(e.content) ?? []);
@@ -92,11 +127,19 @@ export function checkPage(
         message: "This slide has no text layer, so numbers could not be checked against it.",
       });
     } else {
-      const invented = [...numbersIn(textOf(el.content))].flatMap(([n, written]) =>
-        source.has(n) ? [] : [written],
-      );
+      const own = [...numbersIn(textOf(el.content))];
+      const invented = own.flatMap(([n, written]) => (source.has(n) ? [] : [written]));
 
-      if (invented.length > 0) {
+      // Most of several numbers missing from the text layer means the table or chart is almost
+      // always a pasted image (a few small values like 2 match by chance), so "invented" would be
+      // wrong; the honest flag is that the values could not be checked.
+      if (own.length >= 3 && invented.length >= own.length * 0.8) {
+        checks.push({
+          code: "unverifiable-numbers",
+          message:
+            "Most of these numbers are not in the slide's text layer (it is probably a pasted image), so they could not be checked. Compare every value with the slide.",
+        });
+      } else if (invented.length > 0) {
         checks.push({
           code: "invented-number",
           message: `Not found on the source slide: ${invented.join(", ")}.`,
@@ -105,6 +148,15 @@ export function checkPage(
     }
 
     const table = tableOf(el.content);
+    const unverifiable = checks.some((c) => c.code === "unverifiable-numbers");
+
+    // Only real tables: a chart's values sit above its bars, not on one line per data row.
+    const rows =
+      el.content.kind === "table" && hasTextLayer && !unverifiable
+        ? rowMismatches(el.content.table, sourceText)
+        : null;
+
+    if (rows) checks.push(rows);
 
     if (table) {
       const other = secondaryTables[tableIndex++];
@@ -131,7 +183,11 @@ export function checkPage(
 
   if (hasTextLayer && primary.length > 0) {
     const covered = numbersIn(primary.map((e) => textOf(e.content)).join("\n"));
-    const missing = [...source].flatMap(([n, written]) => (covered.has(n) ? [] : [written]));
+
+    // The slide's own number in the corner is on the text layer but is not content.
+    const missing = [...source].flatMap(([n, written]) =>
+      covered.has(n) || n === String(page.number) ? [] : [written],
+    );
 
     if (missing.length > 0) {
       // A dropped value most likely belongs to a table or chart, so show it there.

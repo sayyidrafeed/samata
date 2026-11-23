@@ -124,7 +124,7 @@ async function convert(db: Db, store: BlobStore, pdf: string, deck: Deck, extrac
         extractor.extract({ number: page, png, text }, "secondary"),
       ]);
 
-      const checks = checkPage(text, primary, secondary);
+      const checks = checkPage({ text, number: page }, primary, secondary);
       const size = await pageSizePx(pdf, page);
 
       for (const [ord, el] of primary.entries()) {

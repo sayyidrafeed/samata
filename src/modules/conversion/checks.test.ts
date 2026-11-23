@@ -49,7 +49,7 @@ const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
 test("a faithful conversion raises no flags", () => {
   for (const seed of SEEDS) {
     const s = slide(seed);
-    const checks = checkPage(s.source, [s.element()], [s.element()]);
+    const checks = checkPage({ text: s.source, number: 1 }, [s.element()], [s.element()]);
     assert.deepEqual(checks, [[]], `seed ${seed}`);
   }
 });
@@ -64,7 +64,7 @@ test("every changed number is flagged as invented and as a cell mismatch at its 
     body[row]![col] = wrong;
 
     const [checks] = checkPage(
-      s.source,
+      { text: s.source, number: 1 },
       [s.element({ header: s.header, rows: body })],
       [s.element()],
     );
@@ -86,7 +86,7 @@ test("every dropped number is reported as missing", () => {
     body[row]![col] = "";
 
     const [checks] = checkPage(
-      s.source,
+      { text: s.source, number: 1 },
       [s.element({ header: s.header, rows: body })],
       [s.element()],
     );
@@ -99,7 +99,7 @@ test("every dropped number is reported as missing", () => {
 test("a second extraction with a different shape flags the whole table", () => {
   const s = slide(7);
   const shorter = { header: s.header, rows: s.body.slice(1) };
-  const [checks] = checkPage(s.source, [s.element()], [s.element(shorter)]);
+  const [checks] = checkPage({ text: s.source, number: 1 }, [s.element()], [s.element(shorter)]);
   assert.ok(checks!.some((c) => c.code === "table-shape"));
 });
 
@@ -112,9 +112,68 @@ test("Indonesian and English number formats are treated as the same value", () =
 
 test("pages without a text layer are flagged as unchecked, never as passing", () => {
   const s = slide(3);
-  const [checks] = checkPage("", [s.element()], [s.element()]);
+  const [checks] = checkPage({ text: "", number: 1 }, [s.element()], [s.element()]);
   assert.deepEqual(
     checks!.map((c) => c.code),
     ["no-text-layer"],
   );
+});
+
+test("a table pasted as an image is flagged as unchecked, not as invented numbers", () => {
+  for (const seed of SEEDS) {
+    const s = slide(seed);
+
+    const [checks] = checkPage(
+      { text: s.header.join(" "), number: 1 },
+      [s.element()],
+      [s.element()],
+    );
+
+    assert.deepEqual(
+      checks!.map((c) => c.code),
+      ["unverifiable-numbers"],
+      `seed ${seed}`,
+    );
+  }
+});
+
+test("the slide's own number in the corner is not reported as dropped, other numbers still are", () => {
+  const s = slide(5);
+  const [kept] = checkPage({ text: `${s.source}\n14`, number: 14 }, [s.element()], [s.element()]);
+  assert.deepEqual(kept, []);
+
+  const [dropped] = checkPage(
+    { text: `${s.source}\n15`, number: 14 },
+    [s.element()],
+    [s.element()],
+  );
+
+  assert.deepEqual(
+    dropped!.map((c) => c.code),
+    ["missing-numbers"],
+  );
+});
+
+test("a value moved into the wrong row is caught even though it appears elsewhere on the slide", () => {
+  const table = {
+    header: ["Kelas", "Frekuensi"],
+    rows: [
+      ["10", "2"],
+      ["20", "8"],
+      ["30", "5"],
+    ],
+  };
+
+  const source = "Kelas Frekuensi\n10   2\n20   8\n30   5";
+  const swapped = { ...table, rows: [["10", "8"], ...table.rows.slice(1)] };
+
+  const element = (t: typeof table): ExtractedElement => ({
+    bbox: [100, 100, 900, 900],
+    content: { kind: "table", caption: "Tabel", table: t },
+  });
+
+  const [checks] = checkPage({ text: source, number: 1 }, [element(swapped)], [element(swapped)]);
+  const row = checks!.find((c) => c.code === "row-mismatch");
+
+  assert.deepEqual(row?.cells, [[1, 1]]);
 });
