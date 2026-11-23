@@ -1,0 +1,67 @@
+{
+  "elements": [
+    {
+      "bbox": [66, 106, 122, 882],
+      "content": {
+        "kind": "heading",
+        "text": "Bentuk tabel dist frek kumulatif"
+      }
+    },
+    {
+      "bbox": [179, 192, 541, 791],
+      "content": {
+        "kind": "table",
+        "caption": "Tabel distribusi frekuensi kumulatif",
+        "table": {
+          "header": ["Nilai Data", "Frekuensi", "Frekuensi Kumulatif"],
+          "rows": [
+            ["a-b", "f1", "f1"],
+            ["c-d", "f2", "f1+f2"],
+            ["e-f", "f3", "f1+f2+f3"],
+            ["g-h", "f4", "f1+f2+f3+f4"],
+            ["i-j", "f5", "f1+f2+f3+f4+f5"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [593, 92, 977, 486],
+      "content": {
+        "kind": "table",
+        "caption": "Tabel distribusi frekuensi kumulatif kurang dari",
+        "table": {
+          "header": ["Nilai Data", "Frekuensi Kumulatif"],
+          "rows": [
+            ["Krg dr a", "0"],
+            ["Krg dr c", "f1"],
+            ["Krg dr e", "f1+f2"],
+            ["Krg dr g", "f1+f2+f3"],
+            ["Krg dr i", "f1+f2+f3+f4"],
+            ["Krg dr k", "f1+f2+f3+f4+f5"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [601, 517, 999, 999],
+      "content": {
+        "kind": "table",
+        "caption": "Tabel distribusi frekuensi kumulatif atau lebih",
+        "table": {
+          "header": ["Nilai Data", "Frekuensi Kumulatif"],
+          "rows": [
+            ["a atau lbh", "f5+f4+f3+f2+f1"],
+            ["c atau lbh", "f5+f4+f3+f2"],
+            ["e atau lbh", "f5+f4+f3"],
+            ["g atau lbh", "f5+f4"],
+            ["i atau lbh", "f5"],
+            ["k atau lbh", "0"]
+          ]
+        }
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

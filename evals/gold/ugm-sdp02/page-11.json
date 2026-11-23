@@ -1,0 +1,48 @@
+{
+  "elements": [
+    {
+      "bbox": [73, 77, 206, 882],
+      "content": {
+        "kind": "heading",
+        "text": "Catatan Keterlambatan Kedatangan Bus di Suatu Perhentian Selama 30 Jadwal Kedatangan Terakhir"
+      }
+    },
+    {
+      "bbox": [302, 67, 451, 917],
+      "content": {
+        "kind": "table",
+        "caption": "Keterlambatan kedatangan bus, kedatangan ke-1 sampai 10",
+        "table": {
+          "header": ["Kedatangan ke-", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+          "rows": [["Keterlambatan (menit)", "9", "7", "3", "4", "2", "5", "3", "7", "2", "6"]]
+        }
+      }
+    },
+    {
+      "bbox": [502, 67, 649, 917],
+      "content": {
+        "kind": "table",
+        "caption": "Keterlambatan kedatangan bus, kedatangan ke-11 sampai 20",
+        "table": {
+          "header": ["Kedatangan ke-", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
+          "rows": [["Keterlambatan (menit)", "5", "3", "10", "1", "10", "3", "3", "2", "5", "1"]]
+        }
+      }
+    },
+    {
+      "bbox": [701, 67, 848, 917],
+      "content": {
+        "kind": "table",
+        "caption": "Keterlambatan kedatangan bus, kedatangan ke-21 sampai 30",
+        "table": {
+          "header": ["Kedatangan ke-", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"],
+          "rows": [["Keterlambatan (menit)", "4", "6", "4", "3", "5", "6", "3", "5", "3", "4"]]
+        }
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Tiga grid terpisah (dipisah spasi) dilabel sebagai tiga tabel."
+  }
+}

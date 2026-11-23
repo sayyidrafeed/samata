@@ -1,0 +1,28 @@
+{
+  "elements": [
+    {
+      "bbox": [92, 247, 161, 751],
+      "content": {
+        "kind": "heading",
+        "text": "Jenis Grafik/Gambar"
+      }
+    },
+    {
+      "bbox": [255, 62, 646, 699],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Grafik garis (line chart),",
+          "Grafik Batangan (bar chart),",
+          "Grafik lingkaran (pie chart),",
+          "Grafik gambar (Pictogram chart)",
+          "Diagram Pencar (Scatter diagram)"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

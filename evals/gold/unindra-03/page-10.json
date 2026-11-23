@@ -1,0 +1,34 @@
+{
+  "elements": [
+    {
+      "bbox": [90, 210, 171, 790],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh mencari modus"
+      }
+    },
+    {
+      "bbox": [242, 60, 310, 521],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Data tidak terkelompok"]
+      }
+    },
+    {
+      "bbox": [356, 133, 764, 858],
+      "content": {
+        "kind": "figure",
+        "figureType": "diagram",
+        "alt": "Dua contoh data tidak terkelompok: data pertama memiliki modus 60, data kedua tidak memiliki modus.",
+        "longDescription": "Gambar berisi dua kolom data yang dipisahkan garis tegak. Kolom kiri: 20, 80, 75, 60, 50, 85, 45, 60, 90; kedua angka 60 dilingkari merah, dengan keterangan Modus = 60. Kolom kanan: 20, 80, 75, 60, 50, 85, 45, 65, 90, dengan keterangan Modus = tidak ada. Latar belakang berupa logo samar.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Example data is a pasted image; source footer skipped."
+  }
+}

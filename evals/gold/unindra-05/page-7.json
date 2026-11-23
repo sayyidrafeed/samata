@@ -1,0 +1,27 @@
+{
+  "elements": [
+    {
+      "bbox": [120, 60, 189, 503],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Normal baku (standar)"]
+      }
+    },
+    {
+      "bbox": [269, 260, 749, 751],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Kurva normal baku berbentuk lonceng simetris di sekitar 0 dengan sumbu bertanda -3 sampai 3.",
+        "longDescription": "Gambar hasil pindaian berjudul \"Gambar V.3: Kurve Normal Baku\". Kurva lonceng di atas sumbu mendatar bertanda -3, -2, -1, 0, 1, 2, 3. Di setiap tanda ada garis tegak dari sumbu ke kurva; garis di 0 paling tinggi di puncak kurva, lalu makin pendek ke arah -3 dan 3. Kurva simetris terhadap 0.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Label sumbu dan judul gambar ada di dalam gambar pindaian."
+  }
+}

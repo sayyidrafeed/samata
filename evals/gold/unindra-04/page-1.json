@@ -1,0 +1,45 @@
+{
+  "elements": [
+    {
+      "bbox": [95, 66, 163, 934],
+      "content": {
+        "kind": "heading",
+        "text": "Ukuran dispersi → ukuran cenderung menyebar"
+      }
+    },
+    {
+      "bbox": [242, 60, 299, 197],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Range"]
+      }
+    },
+    {
+      "bbox": [369, 160, 406, 632],
+      "content": {
+        "kind": "paragraph",
+        "text": "Range = Nilai Maksimum – Nilai Minimum"
+      }
+    },
+    {
+      "bbox": [541, 60, 600, 363],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Deviasi rata-rata"]
+      }
+    },
+    {
+      "bbox": [642, 213, 754, 556],
+      "content": {
+        "kind": "paragraph",
+        "text": "DS = Σ|xi − x̄| / n"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Panah judul (Wingdings) dan simbol rumus DS tidak ada di text layer; text layer juga memuat kata judul tersembunyi yang tidak tampil. Rumus dari objek persamaan (teks vektor); simbol seperti Σ, √, garis atas dan operator hilang dari text layer, ditranskripsi dari gambar. Pangkat ditulis dengan ²."
+  }
+}

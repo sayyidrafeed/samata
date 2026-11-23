@@ -1,0 +1,57 @@
+{
+  "elements": [
+    {
+      "bbox": [91, 66, 159, 934],
+      "content": {
+        "kind": "heading",
+        "text": "Ukuran dispersi → ukuran cenderung menyebar"
+      }
+    },
+    {
+      "bbox": [242, 60, 360, 860],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Standar deviasi penyebaran data berdasarkan akar dari variansi; menunjukkan keragaman kelompok data"
+        ]
+      }
+    },
+    {
+      "bbox": [396, 99, 539, 496],
+      "content": {
+        "kind": "paragraph",
+        "text": "untuk data tersebar\ns = √[Σ(xi − x̄)² / (n − 1)] = √[(nΣxi² − (Σxi)²) / (n(n − 1))]"
+      }
+    },
+    {
+      "bbox": [559, 120, 589, 381],
+      "content": {
+        "kind": "paragraph",
+        "text": "untuk data berkelompok"
+      }
+    },
+    {
+      "bbox": [598, 78, 754, 567],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "tanda kelas s = √[Σfi(xi − x̄)² / (n − 1)] = √[(nΣfixi² − (Σfixi)²) / (n(n − 1))]"
+        ]
+      }
+    },
+    {
+      "bbox": [598, 628, 850, 894],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["standar deviasi duga s = p√[Σfid²/n − (Σfid/n)²], d = (xi − x̄)/p, x̄ = AM"]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Rumus dari objek persamaan (teks vektor); simbol seperti Σ, √, garis atas dan operator hilang dari text layer, ditranskripsi dari gambar. Pangkat ditulis dengan ²."
+  }
+}

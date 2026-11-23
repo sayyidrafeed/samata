@@ -1,0 +1,15 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 127, 710, 608],
+      "content": {
+        "kind": "paragraph",
+        "text": "c. P10 = ………… ?\nP10 = 10/100 n\nP10 = 10/100 28\nP10 = 2,8 (kelas interval ke 2)\nmaka P10 = b + p [(10/100 n − F) / f Q1]\n= 2,65 + 0,2 [(2,8 − 2 5) / 3]\n= 2,65 + 0,05\n= 2,70"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Teks hidup bercampur pecahan raster kecil (10/100, kurung siku) dalam satu baris, jadi satu paragraf utuh; pecahan raster ditranskripsi dari gambar. Tertulis '2 5' (bukan 2,5) seperti di slide; tanda ` liar dilewati."
+  }
+}

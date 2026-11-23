@@ -1,0 +1,41 @@
+{
+  "elements": [
+    {
+      "bbox": [100, 115, 157, 883],
+      "content": {
+        "kind": "heading",
+        "text": "Catatan tentang batas atas dan bawah"
+      }
+    },
+    {
+      "bbox": [255, 62, 533, 888],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Batas bawah (bb) = ujung bwh – ketelitian data yang digunakan",
+          "Batas atas (ba) = ujung atas + ketelitian data yg digunakan"
+        ]
+      }
+    },
+    {
+      "bbox": [601, 42, 950, 924],
+      "content": {
+        "kind": "table",
+        "caption": "Ketelitian data yang digunakan",
+        "table": {
+          "header": ["Data", "Ketelitian yang digunakan"],
+          "rows": [
+            ["Bil bulat", "0,5"],
+            ["Bil satu desimal", "0,05"],
+            ["Bil dua desimal", "0,005"],
+            ["dst", ""]
+          ]
+        }
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

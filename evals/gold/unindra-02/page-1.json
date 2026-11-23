@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "bbox": [469, 299, 521, 705],
+      "content": {
+        "kind": "heading",
+        "text": "PENYAJIAN DATA"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

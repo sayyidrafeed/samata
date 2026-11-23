@@ -1,0 +1,36 @@
+{
+  "elements": [
+    {
+      "bbox": [56, 356, 130, 644],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh soal:"
+      }
+    },
+    {
+      "bbox": [194, 60, 490, 879],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Dari 100 responden didapat harga rata-rata untuk anget motivasi kerja = 75 dengan simpangan baku = 4 ditanyakan:"
+        ]
+      }
+    },
+    {
+      "bbox": [516, 60, 803, 872],
+      "content": {
+        "kind": "list",
+        "ordered": true,
+        "items": [
+          "Berapa jumlah responden yang mendapat nilai 80 ke atas?",
+          "Berapa nilai responden yang dapat dikualifikasikan 10 % dari nilai tertinggi?"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "\"ditanyakan:\" menjorok di bawah butir tanpa penanda, jadi ikut butir tersebut."
+  }
+}

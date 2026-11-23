@@ -1,0 +1,53 @@
+{
+  "elements": [
+    {
+      "bbox": [63, 90, 194, 910],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh menghitung koefisien kemiringan dan ukuran keruncingan"
+      }
+    },
+    {
+      "bbox": [268, 67, 630, 383],
+      "content": {
+        "kind": "table",
+        "caption": "Tabel distribusi frekuensi data berkelompok",
+        "table": {
+          "header": ["Kelas interval", "Tanda kelas (xi)", "fi"],
+          "rows": [
+            ["13-15", "14", "5"],
+            ["16-18", "17", "6"],
+            ["19-21", "20", "7"],
+            ["22-24", "23", "2"],
+            ["jumlah", "", "20"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [256, 456, 666, 874],
+      "content": {
+        "kind": "paragraph",
+        "text": "K1 = 12,5 + 3 (5 - 0)/5 = 15,5\nK2 = 15,5 + 3 (10 - 5)/6 = 18\nK3 = 18,5 + 3 (15 - 11)/7 = 20,21\nP10 = 12,5 + 3 (2 - 0)/5 = 13,7\nP90 = 18,5 + 3 (18 - 11)/7 = 21,5"
+      }
+    },
+    {
+      "bbox": [712, 92, 914, 522],
+      "content": {
+        "kind": "paragraph",
+        "text": "KK = (20,21 - 2(18) + 15,5) / (20,21 − 15,5) = −0,29 / 4,71 = −0,06\nK = (1/2 (20,21 − 15,5)) / (21,5 − 13,7) = 2,355 / 7,8 = 0,30"
+      }
+    },
+    {
+      "bbox": [764, 678, 845, 806],
+      "content": {
+        "kind": "paragraph",
+        "text": "Model Distribusi ?"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Gelembung pikiran dekoratif dilewati, teksnya dijadikan paragraf. Rumus dari objek persamaan (teks vektor); simbol seperti Σ, √, garis atas dan operator hilang dari text layer, ditranskripsi dari gambar. Pangkat ditulis dengan ²."
+  }
+}

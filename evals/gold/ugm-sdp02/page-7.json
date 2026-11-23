@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 550],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh Data Nilai Ujian"
+      }
+    },
+    {
+      "bbox": [312, 82, 833, 223],
+      "content": {
+        "kind": "paragraph",
+        "text": "Kuantifikasi data kualitatif dilakukan dengan cara memberikan nilai atau “score” kepada setiap kelompok data (dalam hal ini nilai ujian): A=4, B=3, C=2, D=1, E=0."
+      }
+    },
+    {
+      "bbox": [305, 280, 875, 944],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Diagram batang score nilai ujian Statistika dan Probabilitas per mahasiswa; sebagian besar mahasiswa mendapat score 3 atau 4, sedangkan Anabel dan Itika mendapat 0.",
+        "longDescription": "Judul: Nilai Ujian Statistika dan Probabilitas. Sumbu horizontal: nama mahasiswa (Anabel sampai Ozone). Sumbu vertikal: Score nilai ujian, skala 0 sampai 4. Score: Anabel 0, Barbado 2, Cironde 2, Domuri 4, Eslandu 3, Filteru 3, Gindrulu 4, Hanowi 4, Itika 0, Jivenda 3, Kalitan 2, Limit 4, Maxim 1, Nopol 3, Ozone 4.",
+        "data": {
+          "header": ["Nama Mahasiswa", "Score nilai ujian"],
+          "rows": [
+            ["Anabel", "0"],
+            ["Barbado", "2"],
+            ["Cironde", "2"],
+            ["Domuri", "4"],
+            ["Eslandu", "3"],
+            ["Filteru", "3"],
+            ["Gindrulu", "4"],
+            ["Hanowi", "4"],
+            ["Itika", "0"],
+            ["Jivenda", "3"],
+            ["Kalitan", "2"],
+            ["Limit", "4"],
+            ["Maxim", "1"],
+            ["Nopol", "3"],
+            ["Ozone", "4"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Nama mahasiswa pada sumbu horizontal grafik (label miring) tidak ada di text layer."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 278],
+      "content": {
+        "kind": "heading",
+        "text": "Histogram"
+      }
+    },
+    {
+      "bbox": [289, 88, 869, 944],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Histogram frekuensi relatif keterlambatan kedatangan bus dengan poligon frekuensi; puncak di keterlambatan 3 menit dan nol di 8 menit.",
+        "longDescription": "Judul: Keterlambatan Kedatangan Bus di Suatu Perhentian Selama 30 Jadwal Kedatangan Terakhir. Sumbu horizontal: Keterlambatan (menit), 1 sampai 10. Sumbu vertikal: Frekuensi (relatif), skala 0 sampai 0.3 dengan interval 0.05. Batang menempel dengan garis poligon frekuensi melalui titik tengah tiap batang; tanpa label data. Batang tertinggi di 3 menit (di atas 0.25), diikuti 5 menit dan 4 menit; batang 8 menit bernilai 0; bentuk distribusi sama dengan histogram frekuensi absolut.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Data null: frekuensi relatif tidak jatuh tepat di gridline."
+  }
+}

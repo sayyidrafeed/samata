@@ -1,0 +1,29 @@
+{
+  "elements": [
+    {
+      "bbox": [96, 101, 163, 899],
+      "content": {
+        "kind": "heading",
+        "text": "Persentil untuk data tidak berkelompok"
+      }
+    },
+    {
+      "bbox": [277, 94, 367, 437],
+      "content": {
+        "kind": "paragraph",
+        "text": "Pi = i/100 (n + 1), i = 1, 2, ..., 99"
+      }
+    },
+    {
+      "bbox": [507, 60, 737, 486],
+      "content": {
+        "kind": "paragraph",
+        "text": "dengan\nPi : letak persentil ke i\nn : banyaknya data"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formula is vector text; = and parentheses unmapped."
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "elements": [
+    {
+      "bbox": [99, 76, 158, 924],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh menghitung variansi data berkelompok"
+      }
+    },
+    {
+      "bbox": [268, 67, 630, 749],
+      "content": {
+        "kind": "table",
+        "caption": "Tabel distribusi frekuensi data berkelompok untuk menghitung variansi",
+        "table": {
+          "header": ["Kelas interval", "Tanda kelas (xi)", "fi", "d", "fid", "fid²"],
+          "rows": [
+            ["13-15", "14", "5", "-1", "-5", "5"],
+            ["16-18", "17", "6", "0", "0", "0"],
+            ["19-21", "20", "7", "1", "7", "7"],
+            ["22-24", "23", "2", "2", "4", "8"],
+            ["jumlah", "", "20", "", "6", "20"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [297, 786, 326, 880],
+      "content": {
+        "kind": "paragraph",
+        "text": "x̄ = AM = 17"
+      }
+    },
+    {
+      "bbox": [696, 220, 888, 636],
+      "content": {
+        "kind": "paragraph",
+        "text": "s² = 9(20)/20 − 9(6)²/(20)² = 9 − 0,81 = 8,19\ns = √8,19 = 2,86"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Sel tabel ada di text layer; header fid² dan rumus berasal dari objek persamaan dengan simbol hilang. Rumus dari objek persamaan (teks vektor); simbol seperti Σ, √, garis atas dan operator hilang dari text layer, ditranskripsi dari gambar. Pangkat ditulis dengan ²."
+  }
+}

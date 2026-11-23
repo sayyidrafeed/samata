@@ -1,0 +1,35 @@
+{
+  "elements": [
+    {
+      "bbox": [120, 60, 189, 254],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Gambar:"]
+      }
+    },
+    {
+      "bbox": [227, 98, 584, 801],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Tiga kurva yang membandingkan bentuk mesokurtik, leptokurtik dan platikurtik: makin runcing atau makin datar puncaknya.",
+        "longDescription": "Gambar dalam bingkai berisi tiga grafik berdampingan, masing-masing dengan sumbu tegak dan mendatar tanpa angka. Kiri, \"Mesokurtic Curve\": kurva lonceng dengan tinggi sedang. Tengah, \"Leptokurtic Curve\": kurva sempit dan tinggi dengan puncak runcing. Kanan, \"Platykurtic Curve\": kurva lebar dan sangat datar.",
+        "data": null,
+        "unreadable": []
+      }
+    },
+    {
+      "bbox": [632, 60, 867, 836],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Koefisien kurtosis diberi lambang a4 yang dicari dengan rumus: a4 = (m4/m2²)"]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Label kurva ada di dalam gambar. m pangkat 2 indeks 2 ditulis m2²."
+  }
+}

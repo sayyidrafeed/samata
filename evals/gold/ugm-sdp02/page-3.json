@@ -1,0 +1,28 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 830],
+      "content": {
+        "kind": "heading",
+        "text": "Pengorganisasian dan Penyajian Data"
+      }
+    },
+    {
+      "bbox": [276, 77, 609, 921],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Tabel",
+          "Di dalam tabel, setiap raw score sejenis dikelompokkan.",
+          "Pengelompokkan tsb kemudian dirangkum ke dalam suatu tabel yang ringkas.",
+          "Grafik",
+          "Penyajian data secara grafis untuk menunjukkan pola dan trend"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

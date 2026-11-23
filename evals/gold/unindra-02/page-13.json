@@ -1,0 +1,59 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 297, 165, 703],
+      "content": {
+        "kind": "heading",
+        "text": "Langkah-langkah"
+      }
+    },
+    {
+      "bbox": [255, 62, 306, 411],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Tentukan rentang"]
+      }
+    },
+    {
+      "bbox": [351, 233, 372, 810],
+      "content": {
+        "kind": "paragraph",
+        "text": "RENTANG: NILAI DATA TERBESAR – NILAI DATA TERKECIL"
+      }
+    },
+    {
+      "bbox": [425, 62, 476, 555],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Tentukan banyak kelas (k)"]
+      }
+    },
+    {
+      "bbox": [530, 110, 609, 640],
+      "content": {
+        "kind": "paragraph",
+        "text": "ATURAN STURGES: k = 1 + (3,3)(log n)"
+      }
+    },
+    {
+      "bbox": [681, 62, 732, 574],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Tentukan panjang kelas (p)"]
+      }
+    },
+    {
+      "bbox": [804, 442, 833, 601],
+      "content": {
+        "kind": "paragraph",
+        "text": "p = RENTANG/k"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

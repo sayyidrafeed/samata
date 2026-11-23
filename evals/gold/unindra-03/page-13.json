@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "bbox": [41, 195, 220, 805],
+      "content": {
+        "kind": "heading",
+        "text": "Median untuk data tidak terkelompok"
+      }
+    },
+    {
+      "bbox": [242, 60, 310, 513],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Jika banyak data genap"]
+      }
+    },
+    {
+      "bbox": [346, 202, 462, 666],
+      "content": {
+        "kind": "paragraph",
+        "text": "Me = (nilai data ke-(n/2) + nilai data ke-((n+2)/2)) / 2"
+      }
+    },
+    {
+      "bbox": [583, 60, 652, 498],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Jika banyak data ganjil"]
+      }
+    },
+    {
+      "bbox": [750, 185, 850, 558],
+      "content": {
+        "kind": "paragraph",
+        "text": "Me = nilai data ke-((n+1)/2)"
+      }
+    },
+    {
+      "bbox": [931, 249, 964, 759],
+      "content": {
+        "kind": "paragraph",
+        "text": "Data harus diurutkan dulu dari terkecil ke terbesar"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formulas are vector text; brackets and plus signs are unmapped glyphs."
+  }
+}

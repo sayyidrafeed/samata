@@ -1,0 +1,29 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 830],
+      "content": {
+        "kind": "heading",
+        "text": "Pengorganisasian dan Penyajian Data"
+      }
+    },
+    {
+      "bbox": [276, 77, 759, 937],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Contoh",
+          "Seseorang mencatat keterlambatan kedatangan bus setiap jadwal kedatangan di suatu tempat.",
+          "Angka keterlambatan dibulatkan ke dalam satuan menit.",
+          "Data keterlambatan selama 30 jadwal kedatangan terakhir dicatat dalam suatu tabel.",
+          "Tabel raw scores",
+          "Tabel frekuensi"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

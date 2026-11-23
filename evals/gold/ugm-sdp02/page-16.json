@@ -1,0 +1,39 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 278],
+      "content": {
+        "kind": "heading",
+        "text": "Histogram"
+      }
+    },
+    {
+      "bbox": [289, 88, 867, 944],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Histogram dan poligon frekuensi keterlambatan kedatangan bus; puncak di keterlambatan 3 menit dan titik terendah di 8 menit.",
+        "longDescription": "Judul: Keterlambatan Kedatangan Bus di Suatu Perhentian Selama 30 Jadwal Kedatangan Terakhir. Sumbu horizontal: Keterlambatan (menit), 1 sampai 10. Sumbu vertikal: Frekuensi, skala 0 sampai 9. Histogram batang menempel dengan garis poligon frekuensi yang menghubungkan titik tengah tiap batang; tidak ada label data, nilai terbaca dari gridline bilangan bulat: 1 menit 2, 2 menit 3, 3 menit 8, 4 menit 4, 5 menit 5, 6 menit 3, 7 menit 2, 8 menit 0, 9 menit 1, 10 menit 2.",
+        "data": {
+          "header": ["Keterlambatan (menit)", "Frekuensi"],
+          "rows": [
+            ["1", "2"],
+            ["2", "3"],
+            ["3", "8"],
+            ["4", "4"],
+            ["5", "5"],
+            ["6", "3"],
+            ["7", "2"],
+            ["8", "0"],
+            ["9", "1"],
+            ["10", "2"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

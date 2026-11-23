@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 550],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh Data Nilai Ujian"
+      }
+    },
+    {
+      "bbox": [309, 82, 776, 222],
+      "content": {
+        "kind": "paragraph",
+        "text": "Data kualitatif dapat pula disajikan dalam bentuk grafik tanpa melakukan kuantifikasi data dulu. Ini memerlukan trik dalam memplotkan data pada perintah/ langkah pembuatan grafik pada MSExcel."
+      }
+    },
+    {
+      "bbox": [304, 268, 877, 944],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Diagram batang nilai ujian Statistika dan Probabilitas per mahasiswa dengan sumbu nilai huruf A sampai E; nilai A paling banyak, sedangkan Anabel dan Itika mendapat E.",
+        "longDescription": "Judul: Nilai Ujian Statistika dan Probabilitas. Sumbu horizontal: nama mahasiswa (Anabel sampai Ozone). Sumbu vertikal: nilai huruf E (bawah), D, C, B, A (atas). Nilai: Anabel E, Barbado C, Cironde C, Domuri A, Eslandu B, Filteru B, Gindrulu A, Hanowi A, Itika E, Jivenda B, Kalitan C, Limit A, Maxim D, Nopol B, Ozone A.",
+        "data": {
+          "header": ["Nama Mahasiswa", "Nilai"],
+          "rows": [
+            ["Anabel", "E"],
+            ["Barbado", "C"],
+            ["Cironde", "C"],
+            ["Domuri", "A"],
+            ["Eslandu", "B"],
+            ["Filteru", "B"],
+            ["Gindrulu", "A"],
+            ["Hanowi", "A"],
+            ["Itika", "E"],
+            ["Jivenda", "B"],
+            ["Kalitan", "C"],
+            ["Limit", "A"],
+            ["Maxim", "D"],
+            ["Nopol", "B"],
+            ["Ozone", "A"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Nama mahasiswa pada sumbu horizontal grafik (label miring) tidak ada di text layer."
+  }
+}

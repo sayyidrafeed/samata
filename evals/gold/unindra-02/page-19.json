@@ -1,0 +1,31 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 69, 151, 931],
+      "content": {
+        "kind": "heading",
+        "text": "Macam-macam tabel dist frekuensi"
+      }
+    },
+    {
+      "bbox": [235, 51, 892, 951],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Tabel distribusi frekuensi relatif",
+          "Tabel distribusi frekuensi kumulatif",
+          "Tabel dist frek kum “kurang dari”",
+          "Tabel dist frek kum “ atau lebih”",
+          "Tabel distribusi relatif kumulatif",
+          "Tabel dist frek rel kum “kurang dari”",
+          "Tabel dist frek rel kum “ atau lebih”"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "SmartArt block list (3 category boxes with sub-bullets) flattened into one list."
+  }
+}

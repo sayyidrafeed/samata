@@ -1,0 +1,22 @@
+{
+  "elements": [
+    {
+      "bbox": [615, 268, 836, 886],
+      "content": {
+        "kind": "heading",
+        "text": "PENGORGANISASIAN DAN PENYAJIAN DATA"
+      }
+    },
+    {
+      "bbox": [893, 268, 965, 677],
+      "content": {
+        "kind": "paragraph",
+        "text": "Statistika dan Probabilitas"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Kop UGM (logo + nama fakultas) dilewati sebagai branding; subjudul mata kuliah dimasukkan sebagai paragraf."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 169, 151, 830],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh tabel dist frekuensi"
+      }
+    },
+    {
+      "bbox": [221, 83, 601, 384],
+      "content": {
+        "kind": "table",
+        "caption": "Bentuk umum tabel distribusi frekuensi",
+        "table": {
+          "header": ["KELOMPOK", "FREKUENSI"],
+          "rows": [
+            ["Kelompok ke-1", "f1"],
+            ["Kelompok ke-2", "f2"],
+            ["Kelompok ke-3", "f3"],
+            ["Kelompok ke-i", "fi"],
+            ["Kelompok ke-k", "fk"],
+            ["", "k n = Σ fi i=1"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [276, 524, 577, 826],
+      "content": {
+        "kind": "table",
+        "caption": "Frekuensi menurut pendidikan",
+        "table": {
+          "header": ["Pendidikan", "Frekuensi"],
+          "rows": [
+            ["S1", "62"],
+            ["S2", "19"],
+            ["S3", "9"],
+            ["", "90"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [792, 245, 894, 628],
+      "content": {
+        "kind": "paragraph",
+        "text": "k n = Σ fi = f1 + f2 + f3 +….. + fi + …… + fk i=1"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Sigma limits (k above, i=1 below) written in text-layer order."
+  }
+}

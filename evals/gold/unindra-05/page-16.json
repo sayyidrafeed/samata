@@ -1,0 +1,36 @@
+{
+  "elements": [
+    {
+      "bbox": [110, 60, 249, 864],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Pengujian normalitas data dapat dilakukan dengan cara:"]
+      }
+    },
+    {
+      "bbox": [275, 60, 676, 600],
+      "content": {
+        "kind": "list",
+        "ordered": true,
+        "items": [
+          "Kertas peluang normal",
+          "Koefisien kurtosis",
+          "Koefisien kurtosis persentil",
+          "Uji chi-kuadrat",
+          "Lillieford"
+        ]
+      }
+    },
+    {
+      "bbox": [702, 60, 832, 857],
+      "content": {
+        "kind": "paragraph",
+        "text": "Dari kelima cara, maka cara no 1 yang paling mudah digunakan."
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

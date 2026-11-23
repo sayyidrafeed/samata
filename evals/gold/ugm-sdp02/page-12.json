@@ -1,0 +1,33 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 306],
+      "content": {
+        "kind": "heading",
+        "text": "Scatter Plot"
+      }
+    },
+    {
+      "bbox": [316, 82, 602, 220],
+      "content": {
+        "kind": "paragraph",
+        "text": "Scatter plot dipakai untuk menunjukkan atau memberikan informasi mengenai pola sebaran data."
+      }
+    },
+    {
+      "bbox": [302, 278, 868, 942],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Scatter plot keterlambatan kedatangan bus selama 30 jadwal kedatangan terakhir; keterlambatan menyebar tanpa pola yang jelas, dengan keterlambatan tertinggi 10 menit.",
+        "longDescription": "Judul: Keterlambatan Kedatangan Bus di Suatu Perhentian Selama 30 Jadwal Kedatangan Terakhir. Sumbu horizontal: Jadwal kedatangan ke-, skala 0 sampai 30. Sumbu vertikal: Keterlambatan (menit), skala 0 sampai 12. Satu titik per jadwal kedatangan; titik-titik tersebar acak tanpa tren naik atau turun, sebagian besar berada di bawah garis 8 menit, dengan titik tertinggi di garis 10 menit dan titik terendah di antara garis 0 dan 2.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Data scatter null: nilai ganjil jatuh di antara gridline berlabel genap, jadi tidak 'tepat terbaca'."
+  }
+}

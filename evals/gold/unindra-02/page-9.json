@@ -1,0 +1,27 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 261, 151, 739],
+      "content": {
+        "kind": "heading",
+        "text": "Distribusi Frekuensi"
+      }
+    },
+    {
+      "bbox": [255, 62, 697, 732],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Bentuk pengelompokan data untuk menggambarkan distribusi data",
+          "Dapat dinyatakan dalam",
+          "bentuk tabel distribusi frekuensi",
+          "histogram atau poligon frekuensi"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

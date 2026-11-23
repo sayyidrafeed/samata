@@ -1,0 +1,56 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 191, 165, 808],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh poligon frekuensi"
+      }
+    },
+    {
+      "bbox": [231, 75, 516, 624],
+      "content": {
+        "kind": "table",
+        "caption": "Distribusi frekuensi dan frekuensi relatif nilai ujian",
+        "table": {
+          "header": ["Batas Bawah", "Batas Atas", "Titik Tengah", "Frekuensi", "Frekuensi Relatif"],
+          "rows": [
+            ["30", "39", "34.5", "2", "0.020"],
+            ["40", "49", "44.5", "3", "0.030"],
+            ["50", "59", "54.5", "11", "0.110"],
+            ["60", "69", "64.5", "20", "0.200"],
+            ["70", "79", "74.5", "32", "0.320"],
+            ["80", "89", "84.5", "25", "0.250"],
+            ["90", "99", "94.5", "7", "0.070"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [575, 40, 901, 488],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Poligon frekuensi nilai ujian: frekuensi naik dari titik tengah 34.5 ke puncak di 74.5 lalu turun sampai 94.5.",
+        "longDescription": "Grafik garis biru. Sumbu x \"Nilai Ujian\" dengan titik tengah kelas 34.5, 44.5, 54.5, 64.5, 74.5, 84.5 dan 94.5. Sumbu y \"Frekuensi\" dari 0 sampai 35 dengan selang 5. Garis mulai rendah di 34.5 dan 44.5, naik tajam ke puncak di 74.5 (di atas 30), lalu turun di 84.5 dan turun tajam ke 94.5. Nilai tiap titik tidak dicetak pada grafik.",
+        "data": null,
+        "unreadable": []
+      }
+    },
+    {
+      "bbox": [575, 524, 899, 967],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Poligon frekuensi relatif nilai ujian: frekuensi relatif naik dari titik tengah 34.5 ke puncak di 74.5 lalu turun sampai 94.5.",
+        "longDescription": "Grafik garis merah. Sumbu x \"Nilai Ujian\" dengan titik tengah kelas 34.5, 44.5, 54.5, 64.5, 74.5, 84.5 dan 94.5. Sumbu y \"Frekuensi Relatif\" dari 0.000 sampai 0.350 dengan selang 0.050. Bentuknya sama dengan poligon frekuensi: rendah di awal, puncak di 74.5 (di atas 0.300), lalu turun sampai 94.5. Nilai tiap titik tidak dicetak pada grafik.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Table and both charts are images; source band skipped. Chart values not printed, data null."
+  }
+}

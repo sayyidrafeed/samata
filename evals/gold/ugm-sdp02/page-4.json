@@ -1,0 +1,30 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 830],
+      "content": {
+        "kind": "heading",
+        "text": "Pengorganisasian dan Penyajian Data"
+      }
+    },
+    {
+      "bbox": [276, 77, 704, 911],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Contoh",
+          "Nilai ujian mata kuliah Statistika dan Probabilitas yang diperoleh mahasiswa",
+          "jumlah mahasiswa 15 orang",
+          "nilai ujian A, B, C, D, E",
+          "Tabel dan grafik",
+          "nilai per mahasiswa",
+          "frekuensi kejadian per nilai ujian"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

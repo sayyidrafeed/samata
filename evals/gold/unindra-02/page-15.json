@@ -1,0 +1,37 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 188, 165, 812],
+      "content": {
+        "kind": "heading",
+        "text": "Lanjutan langkah-langkah"
+      }
+    },
+    {
+      "bbox": [255, 62, 377, 835],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Tentukan nilai ujung bawah kelas interval pertama"]
+      }
+    },
+    {
+      "bbox": [454, 138, 546, 842],
+      "content": {
+        "kind": "paragraph",
+        "text": "Boleh mengambil nilai data terkecil atau nilai data yang lebih kecil dari nilai data terkecil"
+      }
+    },
+    {
+      "bbox": [668, 62, 708, 920],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Masukkan semua data ke dalam interval kelas"]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

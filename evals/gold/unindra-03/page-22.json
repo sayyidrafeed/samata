@@ -1,0 +1,29 @@
+{
+  "elements": [
+    {
+      "bbox": [86, 216, 160, 785],
+      "content": {
+        "kind": "heading",
+        "text": "Kuartil data berkelompok"
+      }
+    },
+    {
+      "bbox": [253, 165, 408, 474],
+      "content": {
+        "kind": "paragraph",
+        "text": "Ki = Bb + p [((i/4)n − F) / fKi], i = 1, 2, 3"
+      }
+    },
+    {
+      "bbox": [463, 60, 839, 923],
+      "content": {
+        "kind": "paragraph",
+        "text": "dengan\nKi : letak kuartil ke i\nBb : batas bawah kelas interval yang mengandung Ki\nfK : frekuensi kelas interval yang mengandung Ki\nF : frekuensi kumulatif sebelum kelas interval yang mengandung Ki\np : panjang kelas interval"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formula is vector text; operators and brackets unmapped."
+  }
+}

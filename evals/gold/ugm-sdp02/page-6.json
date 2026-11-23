@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 550],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh Data Nilai Ujian"
+      }
+    },
+    {
+      "bbox": [289, 66, 795, 414],
+      "content": {
+        "kind": "table",
+        "caption": "Jumlah mahasiswa per nilai ujian",
+        "table": {
+          "header": ["Nilai", "Jumlah mahasiswa"],
+          "rows": [
+            ["A", "5"],
+            ["B", "4"],
+            ["C", "3"],
+            ["D", "1"],
+            ["E", "2"],
+            ["Jumlah", "15"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [262, 460, 900, 956],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Diagram batang distribusi nilai ujian: nilai A diperoleh paling banyak mahasiswa (5) dan nilai D paling sedikit (1).",
+        "longDescription": "Judul: Distribusi Nilai Ujian. Sumbu horizontal: nilai A, B, C, D, E. Sumbu vertikal: Jumlah mahasiswa, skala 0 sampai 6. Tinggi batang: A 5, B 4, C 3, D 1, E 2. Jumlah mahasiswa menurun dari A ke D, lalu naik sedikit di E.",
+        "data": {
+          "header": ["Nilai", "Jumlah mahasiswa"],
+          "rows": [
+            ["A", "5"],
+            ["B", "4"],
+            ["C", "3"],
+            ["D", "1"],
+            ["E", "2"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

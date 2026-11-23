@@ -1,0 +1,26 @@
+{
+  "elements": [
+    {
+      "bbox": [63, 73, 194, 927],
+      "content": {
+        "kind": "heading",
+        "text": "Kriteria untuk mengetahui model distribusi dari koefisien kemiringan"
+      }
+    },
+    {
+      "bbox": [236, 60, 695, 900],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Jika koefisien kemiringan < nol, maka bentuk distribusinya negatif",
+          "Jika koefisien kemiringan = nol, maka bentuk distribusinya simetrik",
+          "Jika koefisien kemiringan >nol, maka bentuk distribusinya positif"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "bbox": [119, 60, 359, 702],
+      "content": {
+        "kind": "paragraph",
+        "text": "P10 = persentil kesepuluh\nP90 = persentil ke-90\nP90 – P10 = rentang 10 – 90 persentil"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

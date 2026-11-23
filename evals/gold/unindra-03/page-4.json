@@ -1,0 +1,30 @@
+{
+  "elements": [
+    {
+      "bbox": [90, 126, 171, 873],
+      "content": {
+        "kind": "heading",
+        "text": "Rata-rata hitung data tersebar"
+      }
+    },
+    {
+      "bbox": [242, 60, 310, 687],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Data tersebar (tdk berkelompok)"]
+      }
+    },
+    {
+      "bbox": [345, 465, 522, 590],
+      "content": {
+        "kind": "paragraph",
+        "text": "x̄ = Σ xi / n, dengan i = 1 sampai n"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formula is vector text; Σ and the bar over x are unmapped glyphs in the text layer."
+  }
+}

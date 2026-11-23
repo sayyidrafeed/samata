@@ -1,0 +1,48 @@
+{
+  "elements": [
+    {
+      "bbox": [93, 216, 167, 784],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh mencari Persentil"
+      }
+    },
+    {
+      "bbox": [256, 76, 686, 399],
+      "content": {
+        "kind": "table",
+        "caption": "Distribusi frekuensi dan frekuensi kumulatif",
+        "table": {
+          "header": ["Interval", "f", "f.kum"],
+          "rows": [
+            ["30 – 39", "2", "2"],
+            ["40 – 49", "3", "5"],
+            ["50 – 59", "11", "16"],
+            ["60 – 69", "20", "36"],
+            ["70 – 79", "32", "68"],
+            ["80 – 89", "25", "93"],
+            ["90 - 99", "7", "100"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [262, 459, 685, 877],
+      "content": {
+        "kind": "paragraph",
+        "text": "Pi = Bb + p [((i/100)n − F) / fPi], i = 1, 2, ..., 99\nP96 = 89,5 + 10 [((96/100)100 − 93) / 7]\nP96 = 89,5 + 4,29 = 93,79"
+      }
+    },
+    {
+      "bbox": [769, 98, 821, 856],
+      "content": {
+        "kind": "paragraph",
+        "text": "Kelas yang memuat persentil ke 96 adalah 93,79"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formulas are vector text; operators and brackets unmapped. Row 90 - 99 highlighted."
+  }
+}

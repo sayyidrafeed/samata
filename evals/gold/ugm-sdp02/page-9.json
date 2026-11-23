@@ -1,0 +1,29 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 550],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh Data Nilai Ujian"
+      }
+    },
+    {
+      "bbox": [276, 77, 669, 774],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Tabel dan grafik untuk penyajian data",
+          "Jelas, mudah dibaca, tidak menimbulkan salah baca",
+          "Efisien, hanya menyajikan data atau informasi yang diperlukan",
+          "Tampilan tidak berlebihan (tidak perlu warna-warni)",
+          "Ukuran proporsional (grafik, judul, font)",
+          "Duplikasi informasi (judul, legenda, sumbu) dihindari"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

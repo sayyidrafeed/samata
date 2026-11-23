@@ -1,0 +1,23 @@
+{
+  "elements": [
+    {
+      "bbox": [91, 66, 159, 934],
+      "content": {
+        "kind": "heading",
+        "text": "Ukuran dispersi → ukuran cenderung menyebar"
+      }
+    },
+    {
+      "bbox": [242, 60, 481, 255],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Kuartil", "Desil", "Persentil"]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Arrow in the title is a Wingdings glyph."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 830],
+      "content": {
+        "kind": "heading",
+        "text": "Pengorganisasian dan Penyajian Data"
+      }
+    },
+    {
+      "bbox": [270, 77, 875, 907],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Koleksi data statistika perlu disusun (diorganisir) dan disajikan (divisualisasikan) sedemikian hingga dapat “dibaca” dengan jelas dan mudah",
+          "Salah satu pengorganisasian data dan penyajian data statistika adalah dengan:",
+          "tabel",
+          "grafik",
+          "Sifat data",
+          "kuantitatif: data dapat dinyatakan dengan angka",
+          "kualitatif"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

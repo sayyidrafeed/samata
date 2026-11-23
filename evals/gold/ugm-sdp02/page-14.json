@@ -1,0 +1,39 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 270],
+      "content": {
+        "kind": "heading",
+        "text": "Bar Chart"
+      }
+    },
+    {
+      "bbox": [289, 88, 867, 944],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Diagram batang frekuensi keterlambatan kedatangan bus; keterlambatan 3 menit paling sering terjadi (8 kali) dan 8 menit tidak pernah terjadi.",
+        "longDescription": "Judul: Keterlambatan Kedatangan Bus di Suatu Perhentian Selama 30 Jadwal Kedatangan Terakhir. Sumbu horizontal: Keterlambatan (menit), 1 sampai 10. Sumbu vertikal: Frekuensi, skala 0 sampai 9. Label data di atas batang: 1 menit 2, 2 menit 3, 3 menit 8, 4 menit 4, 5 menit 5, 6 menit 3, 7 menit 2, 8 menit 0, 9 menit 1, 10 menit 2. Frekuensi memuncak di 3 menit lalu menurun ke arah keterlambatan yang lebih panjang.",
+        "data": {
+          "header": ["Keterlambatan (menit)", "Frekuensi"],
+          "rows": [
+            ["1", "2"],
+            ["2", "3"],
+            ["3", "8"],
+            ["4", "4"],
+            ["5", "5"],
+            ["6", "3"],
+            ["7", "2"],
+            ["8", "0"],
+            ["9", "1"],
+            ["10", "2"]
+          ]
+        },
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

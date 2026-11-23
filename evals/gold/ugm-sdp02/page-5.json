@@ -1,0 +1,47 @@
+{
+  "elements": [
+    {
+      "bbox": [111, 77, 204, 550],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh Data Nilai Ujian"
+      }
+    },
+    {
+      "bbox": [289, 74, 884, 438],
+      "content": {
+        "kind": "table",
+        "caption": "Contoh data nilai ujian per mahasiswa",
+        "table": {
+          "header": ["No.", "Nama Mahasiswa", "Nilai"],
+          "rows": [
+            ["1", "Anabel", "E"],
+            ["2", "Barbado", "C"],
+            ["3", "Cironde", "C"],
+            ["…", "…", "…"],
+            ["…", "…", "…"],
+            ["…", "…", "…"],
+            ["13", "Maxim", "D"],
+            ["14", "Nopol", "B"],
+            ["15", "Ozone", "A"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [303, 479, 607, 880],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Data pada tabel di samping ini data kuantitatif atau kualitatif?",
+          "Tabel lengkap dapat dibaca dengan mengklik tautan di bawah ini:",
+          "Contoh nilai ujian.xlsx"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

@@ -34,7 +34,8 @@ With few pages the intervals are wide: at 20 pages each page moves a mean by abo
 
 1. `bun evals/prepare.ts path/to/deck.pdf <name> "<course>"` renders pages and text layers into `evals/.work/<name>/`.
 2. Write `evals/gold/<name>/page-<n>.json` as `{"elements": [{"bbox": [...], "content": {...}}]}`, the same shape the model returns. Copy numbers and table cells from the text layer, not from memory. Boxes are `[ymin, xmin, ymax, xmax]` on 0 to 1000.
-3. Have a person check a sample (at least a quarter of the pages) and record agreement. Gold drafted with AI help says so in the proposal.
+3. Real decks without a stated licence stay out of git (`evals/gold/*/deck.pdf` is ignored); `deck.json` keeps the download URL, so fetch the PDF there and run step 1 again on a new machine.
+4. Have a person check a sample (at least a quarter of the pages) and record agreement. Gold drafted with AI help says so in the proposal.
 
 ## Rules
 

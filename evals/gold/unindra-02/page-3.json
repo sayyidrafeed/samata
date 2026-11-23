@@ -1,0 +1,22 @@
+{
+  "elements": [
+    {
+      "bbox": [97, 256, 165, 742],
+      "content": {
+        "kind": "heading",
+        "text": "Cara Penyajian Data"
+      }
+    },
+    {
+      "bbox": [255, 62, 389, 366],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": ["Tabel", "Gambar/Grafik"]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "elements": [
+    {
+      "bbox": [129, 60, 331, 893],
+      "content": {
+        "kind": "paragraph",
+        "text": "Jika x mempunyai bentuk ∞ < x < ∞ maka disebut variabel acak x berdistribusi normal. Dan rumus di atas dapat digambarkan sbb:"
+      }
+    },
+    {
+      "bbox": [389, 288, 705, 690],
+      "content": {
+        "kind": "figure",
+        "figureType": "chart",
+        "alt": "Kurva normal berbentuk lonceng yang simetris terhadap garis tegak di tengahnya.",
+        "longDescription": "Gambar hasil pindaian berjudul \"Gambar V.1: Kurve Normal\". Sebuah kurva berbentuk lonceng di atas garis mendatar, dengan puncak di tengah dan sebuah garis tegak dari puncak ke sumbu. Kedua sisi kurva menurun sama rata ke kiri dan ke kanan mendekati sumbu. Tidak ada angka atau label sumbu.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Judul gambar ada di dalam gambar pindaian, tidak di text layer."
+  }
+}

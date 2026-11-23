@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "bbox": [93, 259, 167, 741],
+      "content": {
+        "kind": "heading",
+        "text": "Contoh mencari Desil"
+      }
+    },
+    {
+      "bbox": [256, 67, 857, 199],
+      "content": {
+        "kind": "table",
+        "caption": "Data setelah diurutkan",
+        "table": {
+          "header": ["Setelah diurutkan"],
+          "rows": [["20"], ["40"], ["50"], ["60"], ["60"], ["75"], ["80"], ["85"], ["90"], ["96"]]
+        }
+      }
+    },
+    {
+      "bbox": [267, 327, 461, 649],
+      "content": {
+        "kind": "paragraph",
+        "text": "Di = i/10 (n + 1), i = 1, 2, ..., 9\nD6 = 6/10 (10 + 1) = 6,6"
+      }
+    },
+    {
+      "bbox": [501, 260, 801, 921],
+      "content": {
+        "kind": "paragraph",
+        "text": "Artinya D6 terletak antara data ke 6 dan data ke 7\nNilai D6\n= nilai data ke 6 + 0,6(data ke 7 - data ke 6)\n= 75 + 0,6(80 -75)\n= 75 + 0,6 x 5 = 75 + 3 = 78"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Formulas are vector text; = and parentheses unmapped."
+  }
+}

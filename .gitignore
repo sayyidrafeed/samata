@@ -5,3 +5,4 @@ data/
 evals/.cache/
 evals/.work/
 evals/results/
+evals/gold/*/deck.pdf

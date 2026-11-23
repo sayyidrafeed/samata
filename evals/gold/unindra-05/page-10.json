@@ -1,0 +1,15 @@
+{
+  "elements": [
+    {
+      "bbox": [638, 60, 826, 908],
+      "content": {
+        "kind": "paragraph",
+        "text": "Jika z bukan bilangan bulat, maka luas daerahnya dicari dengan menggunakan tabel kurva normal baku."
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full",
+    "comment": "Bagian atas slide kosong; tidak ada objek gambar di PDF."
+  }
+}

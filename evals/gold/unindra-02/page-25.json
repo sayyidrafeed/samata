@@ -1,0 +1,25 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 102, 165, 899],
+      "content": {
+        "kind": "heading",
+        "text": "Histogram dan poligon frekuensi"
+      }
+    },
+    {
+      "bbox": [255, 62, 760, 845],
+      "content": {
+        "kind": "list",
+        "ordered": false,
+        "items": [
+          "Histogram mrpk bentuk diagram batng yg digunakan untuk menggambarkan dist frekuensi",
+          "Poligon (kurva) frekuensi mrpk bentuk diagram garis yg digunakan utk menggambarkan dist frekuensi"
+        ]
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "full"
+  }
+}

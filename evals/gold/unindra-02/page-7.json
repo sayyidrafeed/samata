@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "bbox": [94, 327, 165, 674],
+      "content": {
+        "kind": "heading",
+        "text": "Grafik gambar"
+      }
+    },
+    {
+      "bbox": [297, 53, 556, 458],
+      "content": {
+        "kind": "table",
+        "caption": "Jumlah penduduk Indonesia dari tahun 1979 s/d 1987 (dalam jutaan)",
+        "table": {
+          "header": ["Tahun (1)", "Jumlah (2)"],
+          "rows": [
+            ["1979", "143,2"],
+            ["1980", "146,8"],
+            ["1981", "150,6"],
+            ["1982", "154,4"],
+            ["1983", "158,1"],
+            ["1984", "161,6"],
+            ["1985", "164,0"]
+          ]
+        }
+      }
+    },
+    {
+      "bbox": [694, 155, 715, 196],
+      "content": {
+        "kind": "paragraph",
+        "text": "1:10"
+      }
+    },
+    {
+      "bbox": [579, 367, 904, 952],
+      "content": {
+        "kind": "figure",
+        "figureType": "diagram",
+        "alt": "Grafik gambar (piktogram) jumlah penduduk Indonesia tahun 1979 sampai 1985 dengan skala 1:10, jumlah ikon orang bertambah dari tahun ke tahun.",
+        "longDescription": "Piktogram berisi baris untuk tahun 1979, 1980, 1981, 1982, 1983, 1984 dan 1985. Setiap baris berisi deretan ikon orang yang mewakili jumlah penduduk dari tabel di atasnya, dengan skala 1:10 yang ditunjukkan oleh panah dari tabel ke grafik. Baris 1979 paling pendek, baris 1980 dan 1981 lebih panjang, dan baris 1982 sampai 1985 paling panjang, menunjukkan jumlah penduduk yang terus naik.",
+        "data": null,
+        "unreadable": []
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Table, its title and the pictogram are images; only heading and 1:10 are in the text layer."
+  }
+}

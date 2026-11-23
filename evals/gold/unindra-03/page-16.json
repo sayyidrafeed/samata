@@ -1,0 +1,36 @@
+{
+  "elements": [
+    {
+      "bbox": [90, 178, 171, 822],
+      "content": {
+        "kind": "heading",
+        "text": "Median data terkelompok"
+      }
+    },
+    {
+      "bbox": [236, 82, 369, 430],
+      "content": {
+        "kind": "paragraph",
+        "text": "Me = Bb + p ((n/2 − F) / fm)"
+      }
+    },
+    {
+      "bbox": [407, 82, 718, 813],
+      "content": {
+        "kind": "paragraph",
+        "text": "dengan\nBb : batas bawah kelas interval yang mengandung Me\nfm : frekuensi kelas interval yang mengandung Me\nF : frekuensi kumulatif sebelum kelas interval yang mengandung Me\np : panjang kelas interval"
+      }
+    },
+    {
+      "bbox": [805, 102, 879, 872],
+      "content": {
+        "kind": "paragraph",
+        "text": "Letak Me harus paling sedikit mencapai frekuensi setengah dari jumlah data seluruhnya"
+      }
+    }
+  ],
+  "notes": {
+    "textLayer": "partial",
+    "comment": "Fraction formula is vector text; minus sign and brackets unmapped."
+  }
+}
