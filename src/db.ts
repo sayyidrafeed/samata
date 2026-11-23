@@ -1,3 +1,4 @@
+import { SQL } from "bun";
 import { mkdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import type {
@@ -48,14 +49,64 @@ create table if not exists review_events (
 );
 `;
 
-export type Db = PGlite;
+// jsonb values go in as objects: each driver serializes them (a pre-stringified value would land as a JSON string in Postgres).
+type Param = string | number | null | BBox | Content | Check[];
 
-export async function openDb(dataDir?: string): Promise<Db> {
-  if (dataDir) await mkdir(dataDir, { recursive: true });
-  const db = new PGlite(dataDir);
-  await db.exec(SCHEMA);
+type Rows = <T>(text: string, params?: Param[]) => Promise<T[]>;
 
-  return db;
+export type Db = {
+  rows: Rows;
+  transaction(work: (tx: { rows: Rows }) => Promise<void>): Promise<void>;
+  close(): Promise<void>;
+};
+
+function pgliteDb(pg: PGlite): Db {
+  const rows: Rows = async <T>(text: string, params?: Param[]) =>
+    (await pg.query<T>(text, params)).rows;
+
+  return {
+    rows,
+    transaction: async (work) => {
+      await pg.transaction((tx) =>
+        work({
+          rows: async <T>(text: string, params?: Param[]) => (await tx.query<T>(text, params)).rows,
+        }),
+      );
+    },
+    close: () => pg.close(),
+  };
+}
+
+function postgresDb(sql: SQL): Db {
+  const rows: Rows = (text, params) => sql.unsafe(text, params);
+
+  return {
+    rows,
+    transaction: async (work) => {
+      await sql.begin((tx) => work({ rows: (text, params) => tx.unsafe(text, params) }));
+    },
+    close: () => sql.close(),
+  };
+}
+
+// A postgres:// URL connects to a server (production); anything else is a PGlite folder, and no
+// target is an in-memory PGlite (tests).
+export async function openDb(target?: string): Promise<Db> {
+  if (target && /^postgres(ql)?:\/\//.test(target)) {
+    const sql = new SQL(target);
+
+    await sql.unsafe(SCHEMA);
+
+    return postgresDb(sql);
+  }
+
+  if (target) await mkdir(target, { recursive: true });
+
+  const pg = new PGlite(target);
+
+  await pg.exec(SCHEMA);
+
+  return pgliteDb(pg);
 }
 
 type DeckRow = {
@@ -89,32 +140,32 @@ export async function insertDeck(
   }[],
 ) {
   await db.transaction(async (tx) => {
-    await tx.query(
+    await tx.rows(
       "insert into decks (id, title, course, page_count, mode, model) values ($1, $2, $3, $4, $5, $6)",
       [deck.id, deck.title, deck.course, deck.pageCount, deck.mode, deck.model],
     );
 
     for (const el of elements) {
-      await tx.query(
+      await tx.rows(
         "insert into elements (id, deck_id, page, ord, bbox) values ($1, $2, $3, $4, $5)",
-        [el.id, deck.id, el.page, el.ord, JSON.stringify(el.bbox)],
+        [el.id, deck.id, el.page, el.ord, el.bbox],
       );
-      await tx.query(
+      await tx.rows(
         "insert into element_versions (element_id, version, author, content, checks) values ($1, 1, 'ai', $2, $3)",
-        [el.id, JSON.stringify(el.content), JSON.stringify(el.checks)],
+        [el.id, el.content, el.checks],
       );
     }
   });
 }
 
 export async function listDecks(db: Db): Promise<Deck[]> {
-  const { rows } = await db.query<DeckRow>("select * from decks order by created_at desc");
+  const rows = await db.rows<DeckRow>("select * from decks order by created_at desc");
 
   return rows.map(toDeck);
 }
 
 export async function getDeck(db: Db, id: string): Promise<Deck | null> {
-  const { rows } = await db.query<DeckRow>("select * from decks where id = $1", [id]);
+  const rows = await db.rows<DeckRow>("select * from decks where id = $1", [id]);
 
   return rows[0] ? toDeck(rows[0]) : null;
 }
@@ -153,7 +204,7 @@ const toElement = (r: ElementRow): Element => ({
 });
 
 export async function deckElements(db: Db, deckId: string): Promise<Element[]> {
-  const { rows } = await db.query<ElementRow>(
+  const rows = await db.rows<ElementRow>(
     `${ELEMENTS} where e.deck_id = $1 order by e.page, e.ord`,
     [deckId],
   );
@@ -162,7 +213,7 @@ export async function deckElements(db: Db, deckId: string): Promise<Element[]> {
 }
 
 export async function getElement(db: Db, id: string): Promise<Element | null> {
-  const { rows } = await db.query<ElementRow>(`${ELEMENTS} where e.id = $1`, [id]);
+  const rows = await db.rows<ElementRow>(`${ELEMENTS} where e.id = $1`, [id]);
 
   return rows[0] ? toElement(rows[0]) : null;
 }
@@ -179,17 +230,17 @@ export async function review(
 
     if (action === "edit") {
       version = el.version + 1;
-      await tx.query(
+      await tx.rows(
         "insert into element_versions (element_id, version, author, content, checks) values ($1, $2, 'lecturer', $3, '[]')",
-        [el.id, version, JSON.stringify(edited)],
+        [el.id, version, edited ?? null],
       );
     }
 
-    await tx.query("update elements set status = $2 where id = $1", [
+    await tx.rows("update elements set status = $2 where id = $1", [
       el.id,
       action === "reject" ? "rejected" : "accepted",
     ]);
-    await tx.query(
+    await tx.rows(
       "insert into review_events (element_id, action, version, seconds_on_item) values ($1, $2, $3, $4)",
       [el.id, action, version, secondsOnItem],
     );
@@ -197,7 +248,7 @@ export async function review(
 }
 
 export async function reviewStats(db: Db, deckId: string) {
-  const { rows } = await db.query<{ reviewed: number; median_seconds: number | null }>(
+  const rows = await db.rows<{ reviewed: number; median_seconds: number | null }>(
     `select count(*)::int as reviewed,
             percentile_cont(0.5) within group (order by r.seconds_on_item) as median_seconds
      from review_events r join elements e on e.id = r.element_id

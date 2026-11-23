@@ -12,8 +12,9 @@ import { fsStore } from "../src/storage.ts";
 
 const dataDir = await mkdtemp(join(tmpdir(), "samata-e2e-"));
 
-// On disk in a folder that does not exist yet, as on a fresh install.
-const db = await openDb(join(dataDir, "pg"));
+// E2E_DATABASE_URL runs the same flow on a real Postgres server, and that database must be empty.
+// Otherwise PGlite on disk in a folder that does not exist yet, as on a fresh install.
+const db = await openDb(process.env.E2E_DATABASE_URL ?? join(dataDir, "pg"));
 
 // No live extractor: the run must not depend on, or spend, any model key that happens to be set.
 const server = Bun.serve({

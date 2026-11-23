@@ -155,7 +155,7 @@ if (import.meta.main) {
   const server = Bun.serve({
     port: Number(process.env.PORT ?? 3000),
     fetch: createApp(
-      await openDb(join(dataDir, "pg")),
+      await openDb(process.env.DATABASE_URL ?? join(dataDir, "pg")),
       store,
       models && llmExtractor(models, process.env),
     ).fetch,
