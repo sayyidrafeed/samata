@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    "tools/oxlint/anti-slop/**",
+    "docs/**",
+    "*.md",
+    "bun.lock",
+    "fixtures/**"
+  ]
+}
