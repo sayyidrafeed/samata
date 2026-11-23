@@ -21,13 +21,14 @@ Open the page and press **Load the sample deck**. With no model key the app runs
 
 By default the first provider with a key converts, and the check pass uses a different provider when a second key is set. With Netra alone both passes use the same model (see Limitations).
 
-Source PDFs, page renders and crops go to disk under `DATA_DIR/blobs` (default `data/`), or to any S3-compatible bucket when `S3_BUCKET` is set: Cloudflare R2, Google Cloud Storage interop, MinIO. The bucket stays private; the app serves every image through the release gate. The database (PGlite) always lives in `DATA_DIR`.
+Source PDFs, page renders and crops go to disk under `DATA_DIR/blobs` (default `data/`), or to any S3-compatible bucket when `S3_BUCKET` is set: Cloudflare R2, Google Cloud Storage interop, MinIO. The bucket stays private; the app serves every image through the release gate. The database is the Postgres server in `DATABASE_URL` when set (production), otherwise PGlite (Postgres in-process) under `DATA_DIR/pg`, so local runs need no database server.
 
 ## Verify it
 
 ```sh
 bun run check        # format, lint (oxlint + anti-slop), typecheck, unit tests incl. seeded randomized ones (pre-commit hook)
-bun run e2e          # end-to-end run with axe-core (pre-push hook)
+bun run e2e          # end-to-end run with axe-core on PGlite (pre-push hook)
+E2E_DATABASE_URL=postgres://... bun run e2e   # the same run on a real, empty Postgres database
 bun run verify:llm   # live: the sample deck through the configured models (spends quota, never in hooks or CI)
 ```
 
@@ -35,7 +36,7 @@ The end-to-end script uploads the sample PDF through the upload form, checks tha
 
 ## Deploy
 
-CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the image to `ghcr.io/<owner>/<repo>` (`:main` and `:sha-<commit>`) and calls `DEPLOY_WEBHOOK_URL` if that secret exists (e.g. a Dokploy redeploy). Run the image with a volume on `/app/data` and the env from `.env.example`. One instance only: PGlite is a single-process database.
+CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the image to `ghcr.io/<owner>/<repo>` (`:main` and `:sha-<commit>`) and calls `DEPLOY_WEBHOOK_URL` if that secret exists (e.g. a Dokploy redeploy). In production set `DATABASE_URL` (Postgres 19) and the `S3_*` variables (R2); the container then keeps no state and needs no volume.
 
 ## How it works
 

@@ -1,6 +1,6 @@
 # Samata technical design notes (for the semifinal proposal)
 
-Draft material for the proposal's Proposed Solution, Technical Design, Development Plan and Validation sections. Numbers marked "measured" come from `bun run check` and `bun run e2e` on the sample deck. Everything else is a plan.
+Draft material for the proposal's Proposed Solution, Technical Design, Development Plan and Validation sections. Numbers marked "measured" come from `bun run check` and `bun run e2e` (on PGlite and on Postgres 19) on the sample deck. Everything else is a plan.
 
 ## Positioning against existing tools
 
