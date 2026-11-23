@@ -10,7 +10,7 @@ const [pdf, name, course] = process.argv.slice(2);
 if (!pdf || !name || !course)
   throw new Error('Usage: bun evals/prepare.ts <deck.pdf> <name> "<course>"');
 
-const root = new URL("..", import.meta.url).pathname;
+const root = join(import.meta.dir, "..");
 const gold = join(root, "evals", "gold", name);
 const work = join(root, "evals", ".work", name);
 

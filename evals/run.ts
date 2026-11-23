@@ -13,7 +13,7 @@ import { modelsFromEnv } from "../src/modules/conversion/llm.ts";
 import { Content, PageExtraction, type ExtractedElement } from "../src/shared/domain.ts";
 import { gradePage, METRICS, type PageScore } from "./graders.ts";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = join(import.meta.dir, "..");
 const EVALS = join(ROOT, "evals");
 const WORK = join(EVALS, ".work");
 const CACHE = join(EVALS, ".cache");

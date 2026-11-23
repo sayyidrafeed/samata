@@ -2,6 +2,7 @@
 // The fixture content is hand-written to mimic model output, with two planted problems, so the
 // review flow can be shown without an API key. Bounding boxes are measured from the rendered slides.
 import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { BBox, type Content, type ExtractedElement } from "../src/shared/domain.ts";
 
@@ -218,7 +219,7 @@ const boxes = await page.$$eval(".slide", (els) =>
 );
 
 await page.pdf({
-  path: new URL("deck.pdf", OUT).pathname,
+  path: fileURLToPath(new URL("deck.pdf", OUT)),
   width: `${W}px`,
   height: `${H}px`,
   printBackground: true,
@@ -252,4 +253,4 @@ for (const [i, measured] of boxes.entries()) {
   );
 }
 
-console.log(`wrote ${boxes.length} slides to ${OUT.pathname}`);
+console.log(`wrote ${boxes.length} slides to ${fileURLToPath(OUT)}`);

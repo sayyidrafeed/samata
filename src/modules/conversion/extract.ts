@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { generateText } from "ai";
 import { languageModel, type ModelRef } from "./llm.ts";
 import { PageExtraction, type ExtractedElement } from "../../shared/domain.ts";
@@ -144,5 +145,6 @@ export function fixtureExtractor(dir: URL): Extractor {
   };
 }
 
-export const sampleDeckPdf = new URL("../../../fixtures/statistika/deck.pdf", import.meta.url)
-  .pathname;
+export const sampleDeckPdf = fileURLToPath(
+  new URL("../../../fixtures/statistika/deck.pdf", import.meta.url),
+);
