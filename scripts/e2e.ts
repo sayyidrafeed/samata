@@ -1,0 +1,212 @@
+// End-to-end proof over real HTTP: sample deck in, flags shown, gate holds, review releases, axe passes.
+import assert from "node:assert/strict";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+import { chromium } from "playwright-core";
+import { openDb } from "../src/db.ts";
+import { sampleDeckPdf } from "../src/extract.ts";
+import { createApp } from "../src/server.ts";
+import { fsStore } from "../src/storage.ts";
+
+const dataDir = await mkdtemp(join(tmpdir(), "samata-e2e-"));
+
+// On disk in a folder that does not exist yet, as on a fresh install.
+const db = await openDb(join(dataDir, "pg"));
+
+// No live extractor: the run must not depend on, or spend, any model key that happens to be set.
+const server = Bun.serve({
+  fetch: createApp(db, fsStore(join(dataDir, "blobs")), null).fetch,
+  port: 0,
+});
+
+const base = server.url.origin;
+
+const post = (path: string, form: Record<string, string> = {}) =>
+  fetch(base + path, { method: "POST", body: new URLSearchParams(form), redirect: "manual" });
+
+const text = async (path: string) => (await fetch(base + path)).text();
+const results: [string, string][] = [];
+const ok = (name: string, detail = "") => results.push([name, detail]);
+
+const otherPdf = new FormData();
+
+otherPdf.set("title", "x");
+
+otherPdf.set("course", "y");
+
+otherPdf.set(
+  "pdf",
+  new File([Buffer.from("%PDF-1.4 not the sample")], "other.pdf", { type: "application/pdf" }),
+);
+
+const refused = await fetch(base + "/decks", { method: "POST", body: otherPdf });
+
+assert.equal(refused.status, 422);
+
+ok("unknown PDF without an API key is refused, not faked", "422");
+
+const upload = new FormData();
+
+upload.set("title", "Penyajian Data: Tabel dan Grafik");
+
+upload.set("course", "Statistika Dasar");
+
+upload.set(
+  "pdf",
+  new File([await readFile(sampleDeckPdf)], "deck.pdf", { type: "application/pdf" }),
+);
+
+const created = await fetch(base + "/decks", { method: "POST", body: upload, redirect: "manual" });
+
+assert.equal(created.status, 303);
+
+const reviewPath = created.headers.get("location")!;
+const deckId = reviewPath.split("/")[2]!;
+
+ok("upload the sample PDF through the upload form", reviewPath);
+
+let review = await text(reviewPath);
+
+assert.match(review, /Needs a closer look \(2\)/);
+
+assert.match(review, /Not found on the source slide: 381/);
+
+assert.match(review, /class="flag">381</);
+
+assert.match(review, /Not found on the source slide: 74,3/);
+
+assert.match(review, /Demo mode/);
+
+ok("planted errors flagged", "381 in the table (cell highlighted), 74,3 in the chart description");
+
+const studentPath = `/decks/${deckId}/student`;
+let student = await text(studentPath);
+
+assert.doesNotMatch(student, /Informatika|381|Tujuan Pembelajaran/);
+
+assert.match(student, /menunggu verifikasi dosen/);
+
+const draftCrop = /src="\/review(\/decks\/[\w]+\/crop\/[\w-]+\.png)"/.exec(review)![1]!;
+
+assert.equal((await fetch(base + "/review" + draftCrop)).status, 200);
+
+assert.equal((await fetch(base + draftCrop)).status, 404);
+
+ok("nothing released before review", "student page and student image route hold every item");
+
+const clean = await post(`/decks/${deckId}/accept-clean`);
+
+assert.equal(clean.status, 303);
+
+const tableId =
+  /id="([\w-]+)"[^>]*>\s*<div class="source"><p class="label" id="[\w-]+-h">Slide 3, table/.exec(
+    review,
+  )![1]!;
+
+const chartId =
+  /id="([\w-]+)"[^>]*>\s*<div class="source"><p class="label" id="[\w-]+-h">Slide 4, figure/.exec(
+    review,
+  )![1]!;
+
+const shownAt = String(Date.now() - 12_000);
+
+await post(`/elements/${tableId}/edit`, {
+  shownAt,
+  caption: "Jumlah mahasiswa per program studi menurut jenis kelamin, 2026",
+  grid: "Program Studi | Laki-laki | Perempuan | Total\nInformatika | 412 | 187 | 599\nSistem Informasi | 268 | 301 | 569\nSains Data | 154 | 139 | 293",
+});
+
+await post(`/elements/${chartId}/edit`, {
+  shownAt,
+  figureType: "chart",
+  alt: "Grafik batang rata-rata nilai UTS empat kelas. Kelas C tertinggi, Kelas B terendah.",
+  longDescription:
+    "Grafik batang tegak dengan sumbu tegak bergaris 0, 25, 50, 75, dan 100. Kelas A 72,5, Kelas B 68,0, Kelas C 81,2, Kelas D 75,4.",
+  grid: "Kelas | Rata-rata nilai UTS\nKelas A | 72,5\nKelas B | 68,0\nKelas C | 81,2\nKelas D | 75,4",
+});
+
+review = await text(reviewPath);
+
+assert.match(review, /Needs a closer look \(0\)/);
+
+assert.match(review, /median 12\.\d s per item/);
+
+ok("lecturer fixes and accepts", "2 edits, bulk accept for clean items, review time recorded");
+
+student = await text(studentPath);
+
+assert.match(student, /<td>301<\/td>/);
+
+assert.doesNotMatch(student, /381|74,3|menunggu verifikasi/);
+
+assert.match(student, /<th scope="col">Laki-laki<\/th>/);
+
+const simplified = await text(`${studentPath}?profile=simplified`);
+
+assert.match(simplified, /Perempuan: 301/);
+
+ok("students get the verified version", "screen-reader table and simplified rows both carry 301");
+
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const browser = await chromium.launch();
+const tab = await browser.newPage();
+const fresh = await fetch(base + "/decks/sample", { method: "POST", redirect: "manual" });
+const draftReviewPath = fresh.headers.get("location")!;
+
+const figureCrop = /<img src="(\/decks\/[\w]+\/crop\/[\w-]+\.png)" alt="Diagram alur/.exec(
+  student,
+)![1]!;
+
+assert.equal((await fetch(base + figureCrop)).status, 200);
+
+for (const path of [
+  studentPath,
+  `${studentPath}?profile=simplified`,
+  reviewPath,
+  draftReviewPath,
+]) {
+  await tab.goto(base + path);
+  await tab.addScriptTag({ path: axePath });
+
+  const violations = await tab.evaluate(async () => {
+    // @ts-expect-error axe is injected by the script tag above
+    const r = await window.axe.run(document, {
+      runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"],
+    });
+
+    return r.violations.map((v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`);
+  });
+
+  assert.deepEqual(violations, [], `${path}: ${violations.join(", ")}`);
+  ok(
+    "axe-core, 0 violations",
+    path === draftReviewPath
+      ? "review page with every item still a draft"
+      : path.replace(deckId, ":id"),
+  );
+}
+
+await tab.emulateMedia({ colorScheme: "dark" });
+
+await tab.goto(base + studentPath);
+
+await tab.addScriptTag({ path: axePath });
+
+const dark = await tab.evaluate(async () => {
+  // @ts-expect-error axe is injected by the script tag above
+  return (await window.axe.run(document, { runOnly: ["color-contrast"] })).violations.length;
+});
+
+assert.equal(dark, 0, "dark mode contrast");
+
+ok("axe-core contrast, dark mode", "student view");
+
+await browser.close();
+
+await server.stop();
+
+await db.close();
+
+for (const [name, detail] of results) console.log(`PASS  ${name}${detail ? `  (${detail})` : ""}`);
