@@ -9,7 +9,7 @@
     "test": "bun test src evals",
     "e2e": "bun scripts/e2e.ts",
     "sample": "bun scripts/make-sample-deck.ts",
-    "lint": "oxlint --max-warnings=0",
+    "lint": "oxlint --max-warnings=0 --disable-nested-config",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test",
