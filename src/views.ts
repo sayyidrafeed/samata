@@ -1,4 +1,12 @@
-import { Content, PROFILES, type Check, type Deck, type Element, type Profile } from "./domain.ts";
+import {
+  Content,
+  PROFILES,
+  type Check,
+  type Deck,
+  type DeckState,
+  type Element,
+  type Profile,
+} from "./domain.ts";
 import { esc, renderElement, renderStudentDeck } from "./render.ts";
 
 const CSS = `
@@ -52,9 +60,15 @@ const modeBanner = (deck: Deck) =>
     ? `<p class="banner" role="note">Demo mode. No live model call ran: this deck's AI draft is a hand-written stand-in for model output, with one misread table cell and one value added that is not on the slide. The checks, review and release gate below run for real.</p>`
     : `<p class="stats">Converted by ${esc(deck.model)}.</p>`;
 
+const STATE_NOTE: Record<DeckState, string> = {
+  processing: " Converting.",
+  ready: "",
+  failed: " Conversion failed.",
+};
+
 export function homePage(decks: Deck[], canUpload: boolean) {
   const list = decks.length
-    ? `<ul>${decks.map((d) => `<li><a href="/decks/${d.id}/review">${esc(d.title)}</a>, ${esc(d.course)}. <a href="/decks/${d.id}/student">Student view</a></li>`).join("")}</ul>`
+    ? `<ul>${decks.map((d) => `<li><a href="/decks/${d.id}/review">${esc(d.title)}</a>, ${esc(d.course)}.${STATE_NOTE[d.state]} <a href="/decks/${d.id}/student">Student view</a></li>`).join("")}</ul>`
     : "<p>No decks yet.</p>";
 
   return page(
@@ -169,11 +183,38 @@ function reviewItem(deck: Deck, el: Element) {
 </article>`;
 }
 
+function unfinishedPage(deck: Deck) {
+  const processing = deck.state === "processing";
+
+  const message = processing
+    ? `Converting ${deck.pageCount} slide${deck.pageCount === 1 ? "" : "s"}. This page reloads once the items are ready to review. <a href="/decks/${deck.id}/review">Check now</a>`
+    : `${esc(deck.error ?? "Conversion failed.")} <a href="/">Back to your decks</a>`;
+
+  return page(
+    `${processing ? "Converting" : "Failed"}: ${deck.title}`,
+    `${bar(`<span>${esc(deck.title)}</span>`)}
+<main id="main">${modeBanner(deck)}
+<h1>${processing ? "Converting your deck" : "Conversion failed"}</h1>
+<p role="status">${message}</p></main>${
+      processing
+        ? `<script>
+setInterval(async () => {
+  const r = await fetch("/decks/${deck.id}/state");
+  if (r.ok && (await r.json()).state !== "processing") location.reload();
+}, 2000);
+</script>`
+        : ""
+    }`,
+  );
+}
+
 export function reviewPage(
   deck: Deck,
   elements: Element[],
   stats: { reviewed: number; median_seconds: number | null },
 ) {
+  if (deck.state !== "ready") return unfinishedPage(deck);
+
   const drafts = elements.filter((e) => e.status === "draft");
   const flagged = drafts.filter((e) => e.checks.length > 0);
   const clean = drafts.filter((e) => e.checks.length === 0);
@@ -208,8 +249,13 @@ export function studentPage(deck: Deck, elements: Element[], profile: Profile) {
       `<a href="?profile=${p}"${p === profile ? ' aria-current="page"' : ""}>${p === "screen-reader" ? "Screen reader" : "Simplified"}</a>`,
   ).join(" ")}</nav>`;
 
+  const content =
+    deck.state === "ready"
+      ? renderStudentDeck(deck, elements, profile)
+      : `<h1>${esc(deck.title)}</h1><p role="status">Materi ini belum siap. Dosen masih menyiapkannya.</p>`;
+
   return page(
     deck.title,
-    `<header class="bar"><strong>Samata</strong>${nav}</header><main id="main" class="student ${profile}" lang="id">${renderStudentDeck(deck, elements, profile)}</main>`,
+    `<header class="bar"><strong>Samata</strong>${nav}</header><main id="main" class="student ${profile}" lang="id">${content}</main>`,
   );
 }

@@ -96,6 +96,10 @@ export const DeckUpload = z.object({
   pdf: z.instanceof(File).refine((f) => f.type === "application/pdf"),
 });
 
+export const DECK_STATES = ["processing", "ready", "failed"] as const;
+
+export type DeckState = (typeof DECK_STATES)[number];
+
 export type Deck = {
   id: string;
   title: string;
@@ -103,4 +107,6 @@ export type Deck = {
   pageCount: number;
   mode: "llm" | "fixture";
   model: string;
+  state: DeckState;
+  error: string | null;
 };

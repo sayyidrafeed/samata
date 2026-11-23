@@ -3,7 +3,7 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deckElements, openDb } from "../src/db.ts";
+import { deckElements, getDeck, openDb } from "../src/db.ts";
 import { llmExtractor, sampleDeckPdf } from "../src/extract.ts";
 import { modelsFromEnv } from "../src/llm.ts";
 import { ingest } from "../src/pipeline.ts";
@@ -20,13 +20,19 @@ const dir = await mkdtemp(join(tmpdir(), "samata-llm-"));
 const db = await openDb(join(dir, "pg"));
 const started = performance.now();
 
-const deck = await ingest(
+const { deck, done } = await ingest(
   db,
   fsStore(join(dir, "blobs")),
   sampleDeckPdf,
   { title: "Penyajian Data: Tabel dan Grafik", course: "Statistika Dasar" },
   llmExtractor(models, process.env),
 );
+
+await done;
+
+const settled = await getDeck(db, deck.id);
+
+if (settled?.state !== "ready") throw new Error(`Conversion did not finish: ${settled?.error}`);
 
 const seconds = ((performance.now() - started) / 1000).toFixed(1);
 

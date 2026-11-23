@@ -6,6 +6,7 @@ import {
   deckElements,
   getDeck,
   getElement,
+  failInterruptedDecks,
   listDecks,
   openDb,
   review,
@@ -29,7 +30,7 @@ export function createApp(db: Db, store: BlobStore, live: Extractor | null) {
 
     if (!extractor) return c.text(NO_MODEL, 422);
 
-    const deck = await ingest(
+    const { deck } = await ingest(
       db,
       store,
       sampleDeckPdf,
@@ -47,19 +48,26 @@ export function createApp(db: Db, store: BlobStore, live: Extractor | null) {
 
     const { title, course, pdf: file } = upload.data;
     const dir = await mkdtemp(join(tmpdir(), "samata-upload-"));
+    const cleanup = () => rm(dir, { recursive: true, force: true });
 
     try {
       const pdf = join(dir, "upload.pdf");
       await Bun.write(pdf, file);
       const extractor = await chooseExtractor(pdf, live);
 
-      if (!extractor) return c.text(NO_MODEL, 422);
+      if (!extractor) {
+        await cleanup();
 
-      const deck = await ingest(db, store, pdf, { title, course }, extractor);
+        return c.text(NO_MODEL, 422);
+      }
+
+      const { deck, done } = await ingest(db, store, pdf, { title, course }, extractor);
+      void done.finally(cleanup);
 
       return c.redirect(`/decks/${deck.id}/review`, 303);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
+    } catch (error) {
+      await cleanup();
+      throw error;
     }
   });
 
@@ -71,6 +79,12 @@ export function createApp(db: Db, store: BlobStore, live: Extractor | null) {
     return c.html(
       reviewPage(deck, await deckElements(db, deck.id), await reviewStats(db, deck.id)),
     );
+  });
+
+  app.get("/decks/:id/state", async (c) => {
+    const deck = await getDeck(db, c.req.param("id"));
+
+    return deck ? c.json({ state: deck.state }) : c.notFound();
   });
 
   app.get("/decks/:id/student", async (c) => {
@@ -151,14 +165,13 @@ if (import.meta.main) {
   const dataDir = process.env.DATA_DIR ?? "data";
   const models = modelsFromEnv(process.env);
   const store = storeFromEnv(process.env, dataDir);
+  const db = await openDb(process.env.DATABASE_URL ?? join(dataDir, "pg"));
+
+  await failInterruptedDecks(db);
 
   const server = Bun.serve({
     port: Number(process.env.PORT ?? 3000),
-    fetch: createApp(
-      await openDb(process.env.DATABASE_URL ?? join(dataDir, "pg")),
-      store,
-      models && llmExtractor(models, process.env),
-    ).fetch,
+    fetch: createApp(db, store, models && llmExtractor(models, process.env)).fetch,
   });
 
   console.log(

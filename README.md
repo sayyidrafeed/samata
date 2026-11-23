@@ -58,6 +58,7 @@ Code map: `src/domain.ts` (data shape), `src/checks.ts`, `src/render.ts` (releas
 - No LMS integration yet. Upload is a standalone page; Moodle is planned.
 - No accounts or roles yet. The lecturer pages are open to anyone with the URL, so in this prototype a student could accept or reject items. The release gate holds against the student pages only. Roles come with LMS integration.
 - Lecturer edits are trusted and not re-checked.
+- Conversion runs in the background inside the app process. A restart mid-conversion marks that deck failed, so it must be uploaded again, and the app assumes a single instance.
 
 ## Third-party resources and AI assistance
 

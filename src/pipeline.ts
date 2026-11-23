@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPage } from "./checks.ts";
-import { insertDeck, type Db } from "./db.ts";
+import { createDeck, failDeck, finishDeck, type Db } from "./db.ts";
 import type { BBox, Deck } from "./domain.ts";
 import { fixtureExtractor, fixtureFor, type Extractor } from "./extract.ts";
 import type { BlobStore } from "./storage.ts";
@@ -60,24 +60,62 @@ export async function chooseExtractor(
 const putFile = async (store: BlobStore, key: string, path: string, type: string) =>
   store.put(key, await Bun.file(path).bytes(), type);
 
+// Records the deck at once and converts it in the background, so the upload request returns before
+// any proxy or server idle timeout; `done` settles when the deck is ready or marked failed.
 export async function ingest(
   db: Db,
   store: BlobStore,
   pdf: string,
   meta: { title: string; course: string },
   extractor: Extractor,
-): Promise<Deck> {
-  const deckId = randomUUID().slice(0, 8);
-  const work = await mkdtemp(join(tmpdir(), `samata-${deckId}-`));
+): Promise<{ deck: Deck; done: Promise<void> }> {
+  const deck: Deck = {
+    id: randomUUID().slice(0, 8),
+    ...meta,
+    pageCount: await pageCount(pdf),
+    mode: extractor.mode,
+    model: extractor.model,
+    state: "processing",
+    error: null,
+  };
+
+  await createDeck(db, deck);
+
+  const done = convertOrFail(db, store, pdf, deck, extractor);
+
+  return { deck, done };
+}
+
+async function convertOrFail(
+  db: Db,
+  store: BlobStore,
+  pdf: string,
+  deck: Deck,
+  extractor: Extractor,
+) {
+  try {
+    await convert(db, store, pdf, deck, extractor);
+  } catch (error) {
+    console.error(`deck ${deck.id} failed:`, error);
+
+    try {
+      await failDeck(db, deck.id, "Conversion failed. Upload the deck again or try another file.");
+    } catch (recordError) {
+      console.error(`deck ${deck.id}: could not record the failure:`, recordError);
+    }
+  }
+}
+
+async function convert(db: Db, store: BlobStore, pdf: string, deck: Deck, extractor: Extractor) {
+  const work = await mkdtemp(join(tmpdir(), `samata-${deck.id}-`));
 
   try {
-    await putFile(store, blobKey.source(deckId), pdf, "application/pdf");
-    const pages = await pageCount(pdf);
+    await putFile(store, blobKey.source(deck.id), pdf, "application/pdf");
     const elements = [];
 
-    for (let page = 1; page <= pages; page++) {
+    for (let page = 1; page <= deck.pageCount; page++) {
       const png = await renderPng(pdf, page, join(work, `page-${page}`));
-      await putFile(store, blobKey.page(deckId, page), png, "image/png");
+      await putFile(store, blobKey.page(deck.id, page), png, "image/png");
       const text = await $`pdftotext -f ${page} -l ${page} -layout ${pdf} -`.text();
 
       const [primary, secondary] = await Promise.all([
@@ -89,24 +127,14 @@ export async function ingest(
       const size = await pageSizePx(pdf, page);
 
       for (const [ord, el] of primary.entries()) {
-        const id = `${deckId}-${page}-${ord}`;
+        const id = `${deck.id}-${page}-${ord}`;
         const crop = await renderPng(pdf, page, join(work, id), cropBox(el.bbox, size));
-        await putFile(store, blobKey.crop(deckId, id), crop, "image/png");
+        await putFile(store, blobKey.crop(deck.id, id), crop, "image/png");
         elements.push({ id, page, ord, bbox: el.bbox, content: el.content, checks: checks[ord]! });
       }
     }
 
-    const deck: Deck = {
-      id: deckId,
-      ...meta,
-      pageCount: pages,
-      mode: extractor.mode,
-      model: extractor.model,
-    };
-
-    await insertDeck(db, deck, elements);
-
-    return deck;
+    await finishDeck(db, deck.id, elements);
   } finally {
     await rm(work, { recursive: true, force: true });
   }

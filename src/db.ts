@@ -47,6 +47,9 @@ create table if not exists review_events (
   seconds_on_item real,
   at timestamptz not null default now()
 );
+alter table decks add column if not exists state text not null default 'ready'
+  check (state in ('processing', 'ready', 'failed'));
+alter table decks add column if not exists error text;
 `;
 
 // jsonb values go in as objects: each driver serializes them (a pre-stringified value would land as a JSON string in Postgres).
@@ -116,6 +119,8 @@ type DeckRow = {
   page_count: number;
   mode: Deck["mode"];
   model: string;
+  state: Deck["state"];
+  error: string | null;
 };
 
 const toDeck = (r: DeckRow): Deck => ({
@@ -125,11 +130,20 @@ const toDeck = (r: DeckRow): Deck => ({
   pageCount: r.page_count,
   mode: r.mode,
   model: r.model,
+  state: r.state,
+  error: r.error,
 });
 
-export async function insertDeck(
+export async function createDeck(db: Db, deck: Omit<Deck, "state" | "error">) {
+  await db.rows(
+    "insert into decks (id, title, course, page_count, mode, model, state) values ($1, $2, $3, $4, $5, $6, 'processing')",
+    [deck.id, deck.title, deck.course, deck.pageCount, deck.mode, deck.model],
+  );
+}
+
+export async function finishDeck(
   db: Db,
-  deck: Deck,
+  deckId: string,
   elements: {
     id: string;
     page: number;
@@ -140,22 +154,31 @@ export async function insertDeck(
   }[],
 ) {
   await db.transaction(async (tx) => {
-    await tx.rows(
-      "insert into decks (id, title, course, page_count, mode, model) values ($1, $2, $3, $4, $5, $6)",
-      [deck.id, deck.title, deck.course, deck.pageCount, deck.mode, deck.model],
-    );
-
     for (const el of elements) {
       await tx.rows(
         "insert into elements (id, deck_id, page, ord, bbox) values ($1, $2, $3, $4, $5)",
-        [el.id, deck.id, el.page, el.ord, el.bbox],
+        [el.id, deckId, el.page, el.ord, el.bbox],
       );
       await tx.rows(
         "insert into element_versions (element_id, version, author, content, checks) values ($1, 1, 'ai', $2, $3)",
         [el.id, el.content, el.checks],
       );
     }
+
+    await tx.rows("update decks set state = 'ready' where id = $1", [deckId]);
   });
+}
+
+export async function failDeck(db: Db, deckId: string, error: string) {
+  await db.rows("update decks set state = 'failed', error = $2 where id = $1", [deckId, error]);
+}
+
+// Conversions run inside the app process, so one still marked processing at startup died with the
+// previous process. Assumes a single app instance.
+export async function failInterruptedDecks(db: Db) {
+  await db.rows(
+    "update decks set state = 'failed', error = 'The server restarted during conversion. Upload the deck again.' where state = 'processing'",
+  );
 }
 
 export async function listDecks(db: Db): Promise<Deck[]> {

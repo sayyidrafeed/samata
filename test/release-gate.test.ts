@@ -10,6 +10,8 @@ const deck: Deck = {
   pageCount: 3,
   mode: "fixture",
   model: "fixture",
+  state: "ready",
+  error: null,
 };
 
 function contentWith(marker: string, kind: number): Content {

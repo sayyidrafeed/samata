@@ -5,10 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
-import { openDb } from "../src/db.ts";
+import { z } from "zod";
+import { createDeck, failInterruptedDecks, getDeck, openDb } from "../src/db.ts";
 import { sampleDeckPdf } from "../src/extract.ts";
 import { createApp } from "../src/server.ts";
-import { fsStore } from "../src/storage.ts";
+import { fsStore, type BlobStore } from "../src/storage.ts";
 
 const dataDir = await mkdtemp(join(tmpdir(), "samata-e2e-"));
 
@@ -16,11 +17,20 @@ const dataDir = await mkdtemp(join(tmpdir(), "samata-e2e-"));
 // Otherwise PGlite on disk in a folder that does not exist yet, as on a fresh install.
 const db = await openDb(process.env.E2E_DATABASE_URL ?? join(dataDir, "pg"));
 
+// Each write waits like a remote bucket does, so a conversion takes seconds, as it does on R2.
+const PUT_DELAY_MS = 250;
+const disk = fsStore(join(dataDir, "blobs"));
+
+const remoteLike: BlobStore = {
+  ...disk,
+  put: async (key, bytes, type) => {
+    await Bun.sleep(PUT_DELAY_MS);
+    await disk.put(key, bytes, type);
+  },
+};
+
 // No live extractor: the run must not depend on, or spend, any model key that happens to be set.
-const server = Bun.serve({
-  fetch: createApp(db, fsStore(join(dataDir, "blobs")), null).fetch,
-  port: 0,
-});
+const server = Bun.serve({ fetch: createApp(db, remoteLike, null).fetch, port: 0 });
 
 const base = server.url.origin;
 
@@ -28,6 +38,22 @@ const post = (path: string, form: Record<string, string> = {}) =>
   fetch(base + path, { method: "POST", body: new URLSearchParams(form), redirect: "manual" });
 
 const text = async (path: string) => (await fetch(base + path)).text();
+
+const DeckStateBody = z.object({ state: z.string() });
+
+async function untilSettled(deckId: string, origin = base) {
+  for (let i = 0; i < 150; i++) {
+    const { state } = DeckStateBody.parse(
+      await (await fetch(`${origin}/decks/${deckId}/state`)).json(),
+    );
+
+    if (state !== "processing") return state;
+    await Bun.sleep(200);
+  }
+
+  throw new Error(`deck ${deckId} still processing after 30 s`);
+}
+
 const results: [string, string][] = [];
 const ok = (name: string, detail = "") => results.push([name, detail]);
 
@@ -59,14 +85,33 @@ upload.set(
   new File([await readFile(sampleDeckPdf)], "deck.pdf", { type: "application/pdf" }),
 );
 
+const startedAt = performance.now();
 const created = await fetch(base + "/decks", { method: "POST", body: upload, redirect: "manual" });
+const answeredMs = performance.now() - startedAt;
 
 assert.equal(created.status, 303);
 
 const reviewPath = created.headers.get("location")!;
 const deckId = reviewPath.split("/")[2]!;
 
-ok("upload the sample PDF through the upload form", reviewPath);
+assert.match(await text(reviewPath), /Converting your deck/);
+
+assert.match(await text(`/decks/${deckId}/student`), /belum siap/);
+
+assert.equal(await untilSettled(deckId), "ready");
+
+const convertedMs = performance.now() - startedAt;
+
+// Production 502s came from the request waiting for the whole conversion; it must answer first.
+assert.ok(
+  answeredMs < 1500 && convertedMs > 4000,
+  `answered ${answeredMs} ms, converted ${convertedMs} ms`,
+);
+
+ok(
+  "upload answers before conversion finishes",
+  `${Math.round(answeredMs)} ms to answer, ${(convertedMs / 1000).toFixed(1)} s to convert; student page says not ready meanwhile`,
+);
 
 let review = await text(reviewPath);
 
@@ -155,6 +200,33 @@ const browser = await chromium.launch();
 const tab = await browser.newPage();
 const fresh = await fetch(base + "/decks/sample", { method: "POST", redirect: "manual" });
 const draftReviewPath = fresh.headers.get("location")!;
+const freshId = draftReviewPath.split("/")[2]!;
+
+await tab.goto(base + draftReviewPath);
+
+await tab.addScriptTag({ path: axePath });
+
+const converting = await tab.evaluate(async () => {
+  // @ts-expect-error axe is injected by the script tag above
+  const r = await window.axe.run(document, {
+    runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"],
+  });
+
+  return r.violations.map((v: { id: string }) => v.id);
+});
+
+assert.match(await tab.content(), /Converting your deck/);
+
+assert.deepEqual(converting, [], `converting page: ${converting.join(", ")}`);
+
+ok("axe-core, 0 violations", "converting page");
+
+await tab.waitForSelector("text=Verify before students see it", { timeout: 30_000 });
+
+ok(
+  "converting page reloads itself once the deck is ready",
+  draftReviewPath.replace(freshId, ":id"),
+);
 
 const figureCrop = /<img src="(\/decks\/[\w]+\/crop\/[\w-]+\.png)" alt="Diagram alur/.exec(
   student,
@@ -203,6 +275,48 @@ const dark = await tab.evaluate(async () => {
 assert.equal(dark, 0, "dark mode contrast");
 
 ok("axe-core contrast, dark mode", "student view");
+
+const brokenBucket: BlobStore = {
+  ...disk,
+  put: () => Promise.reject(new Error("bucket unreachable")),
+};
+
+const broken = Bun.serve({ fetch: createApp(db, brokenBucket, null).fetch, port: 0 });
+
+const failedPath = (
+  await fetch(`${broken.url.origin}/decks/sample`, { method: "POST", redirect: "manual" })
+).headers.get("location")!;
+
+const failedId = failedPath.split("/")[2]!;
+
+assert.equal(await untilSettled(failedId, broken.url.origin), "failed");
+
+assert.match(await text(failedPath), /Conversion failed/);
+
+assert.match(await text(`/decks/${failedId}/student`), /belum siap/);
+
+await broken.stop();
+
+ok("a conversion that throws ends as failed, not stuck", "bucket write rejected");
+
+await createDeck(db, {
+  id: "interrupted",
+  title: "t",
+  course: "c",
+  pageCount: 1,
+  mode: "fixture",
+  model: "m",
+});
+
+await failInterruptedDecks(db);
+
+const interrupted = await getDeck(db, "interrupted");
+
+assert.equal(interrupted?.state, "failed");
+
+assert.match(interrupted?.error ?? "", /restarted/);
+
+ok("a conversion cut off by a restart is marked failed at startup");
 
 await browser.close();
 
