@@ -1,0 +1,12 @@
+node_modules
+data
+.env
+.audit
+.git
+.husky
+.github
+docs
+test
+scripts
+tools
+*.md
