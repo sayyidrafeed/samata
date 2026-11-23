@@ -1,4 +1,4 @@
-import { checkMark, esc, page } from "../../platform/html.ts";
+import { brandMark, checkMark, esc, page } from "../../platform/html.ts";
 import { PROFILES, type Deck, type Element, type Profile } from "../../shared/domain.ts";
 import { renderStudentDeck } from "./render.ts";
 
@@ -21,7 +21,7 @@ function studentBar(profile: Profile, current: string) {
       `<a href="${current}?profile=${p}"${p === profile ? ' aria-current="page"' : ""}>${PROFILE_NAME[p]}</a>`,
   ).join("");
 
-  return `<header class="bar"><div class="bar-in"><a class="brand" href="/materi?profile=${profile}">Samata</a><span class="role">Ruang mahasiswa</span>
+  return `<header class="bar student-bar"><div class="bar-in"><a class="brand" href="/materi?profile=${profile}">${brandMark}Samata</a><span class="role">Ruang mahasiswa</span>
 <nav class="profiles" aria-label="Tampilan bacaan"><span aria-hidden="true">Tampilan</span><span class="switch">${links}</span></nav></div></header>`;
 }
 

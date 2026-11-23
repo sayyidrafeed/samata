@@ -221,11 +221,11 @@ ok("lecturer fixes and accepts", "2 edits, bulk accept for clean items, review t
 
 student = await studentText(studentPath);
 
-assert.match(student, /<td>301<\/td>/);
+assert.match(student, /<td[^>]*>301<\/td>/);
 
 assert.doesNotMatch(student, /381|74,3|menunggu verifikasi/);
 
-assert.match(student, /<th scope="col">Laki-laki<\/th>/);
+assert.match(student, /<th scope="col"[^>]*>Laki-laki<\/th>/);
 
 const simplified = await studentText(`${studentPath}?profile=simplified`);
 

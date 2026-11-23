@@ -5,7 +5,7 @@ import { renderElement } from "../student/render.ts";
 
 const modeBanner = (deck: Deck) =>
   deck.mode === "fixture"
-    ? `<p class="banner" role="note">Demo mode. No live model call ran: this deck's AI draft is a hand-written stand-in for model output, with one misread table cell and one value added that is not on the slide. The checks, review and release gate below run for real.</p>`
+    ? `<p class="banner" role="note"><b>Demo mode.</b><span>No live model call ran: this deck's AI draft is a hand-written stand-in for model output, with one misread table cell and one value added that is not on the slide. The checks, review and release gate below run for real.</span></p>`
     : `<p class="stats">Converted by ${esc(deck.model)}.</p>`;
 
 function whyFlagged(checks: Check[], cells: number) {

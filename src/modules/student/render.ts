@@ -2,12 +2,23 @@ import type { DataTable, Deck, Element, Profile } from "../../shared/domain.ts";
 
 import { esc } from "../../platform/html.ts";
 
+// Numbers line up digit for digit when right-aligned: 412, 1.204, 74,3, 12%.
+const NUMBER = /^[-+]?[\d.,\s]+%?$/;
+
 // flagged holds [row, col] with row 0 as the header, as produced by diffTables.
 function table(t: DataTable, caption: string, flagged: [number, number][] = []) {
   const mark = (r: number, c: number) =>
     flagged.some(([fr, fc]) => fr === r && fc === c) ? ' class="flag"' : "";
 
-  const head = t.header.map((h, c) => `<th scope="col"${mark(0, c)}>${esc(h)}</th>`).join("");
+  // A column whose every cell is a number is right-aligned, header included.
+  const num = (c: number) =>
+    c > 0 && t.rows.length > 0 && t.rows.every((row) => NUMBER.test(row[c] ?? ""))
+      ? " data-num"
+      : "";
+
+  const head = t.header
+    .map((h, c) => `<th scope="col"${num(c)}${mark(0, c)}>${esc(h)}</th>`)
+    .join("");
 
   const body = t.rows
     .map(
@@ -16,7 +27,7 @@ function table(t: DataTable, caption: string, flagged: [number, number][] = []) 
           .map((cell, c) =>
             c === 0
               ? `<th scope="row"${mark(r + 1, c)}>${esc(cell)}</th>`
-              : `<td${mark(r + 1, c)}>${esc(cell)}</td>`,
+              : `<td${num(c)}${mark(r + 1, c)}>${esc(cell)}</td>`,
           )
           .join("")}</tr>`,
     )
