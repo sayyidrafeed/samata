@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/*
+  Continuous Form: a deck is one sheet of green-bar printout.
+  Desk under the sheet, pale green bands for row tracking, printer green for the shell and primary actions,
+  and a two-colour ribbon: carbon ink for normal and verified text, ribbon red for flags and errors.
+  See docs/DESIGN.md.
+*/
+:root {
+  color-scheme: light;
+  --desk: #e7ece6;
+  --sheet: #fbfcfa;
+  --band: #e3efde;
+  --rule: #cbd7c7;
+  --rule-strong: #6d8a68;
+  --ink: #17201a;
+  --ink-soft: #46544b;
+  --green: #1f5a3a;
+  --green-hover: #174a2f;
+  --on-green: #f5faf4;
+  --header: #17472d;
+  --on-header: #f2f8f1;
+  --on-header-soft: #c4dcc6;
+  --red: #b42318;
+  --red-wash: #fdebe7;
+  --lift: 0 10px 28px -12px rgb(16 40 26 / 0.35), 0 2px 6px -2px rgb(16 40 26 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --desk: #0e1310;
+    --sheet: #151b17;
+    --band: #1b2820;
+    --rule: #2a372e;
+    --rule-strong: #6f8d77;
+    --ink: #e5ece6;
+    --ink-soft: #a7b6ab;
+    --green: #86d1a3;
+    --green-hover: #a2dfb8;
+    --on-green: #0a1a10;
+    --header: #10241a;
+    --on-header: #e2efe4;
+    --on-header-soft: #a9c4ae;
+    --red: #ff9384;
+    --red-wash: #3a1b17;
+    --lift: 0 10px 28px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --font-sans:
+    "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
+  --color-band: var(--band);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-green: var(--green);
+  --color-green-hover: var(--green-hover);
+  --color-on-green: var(--on-green);
+  --color-header: var(--header);
+  --color-on-header: var(--on-header);
+  --color-on-header-soft: var(--on-header-soft);
+  --color-red: var(--red);
+  --color-red-wash: var(--red-wash);
+  --shadow-lift: var(--lift);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--rule-strong) var(--desk);
+    caret-color: var(--green);
+  }
+
+  ::selection {
+    background: var(--green);
+    color: var(--on-green);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* One icon weight everywhere: Lucide at 1.75. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--green);
+  }
+
+  /* Every number in tabular data lines up digit for digit. */
+  td,
+  th,
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility perforation {
+  background-image: linear-gradient(to right, var(--rule-strong) 60%, transparent 0);
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}

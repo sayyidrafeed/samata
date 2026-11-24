@@ -1,5 +1,6 @@
-node_modules
-data
+**/node_modules
+**/dist
+**/data
 .env
 .audit
 .git
@@ -7,7 +8,7 @@ data
 .github
 docs
 **/*.test.ts
-scripts
+apps/api/scripts
+apps/api/evals
 tools
 *.md
-evals

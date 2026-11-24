@@ -1,0 +1,490 @@
+import type { Content, Element } from "@samata/api/domain";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import {
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Info,
+  ListChecks,
+  LoaderCircle,
+  Scissors,
+} from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LecturerShell } from "@/components/brand.tsx";
+import { ReviewItem, itemName, type Decide, type Save } from "@/components/review/item.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { api, load } from "@/lib/api.ts";
+import { plural, usePage } from "@/lib/page.ts";
+import { nextAfter, sheetNumbers, waiting } from "@/lib/queue.ts";
+import { cn } from "@/lib/utils.ts";
+
+export const Route = createFileRoute("/decks/$id/review")({
+  loader: async ({ params }) =>
+    load(await api.decks[":id"].review.$get({ param: { id: params.id } })),
+  component: Review,
+});
+
+type Data = ReturnType<typeof Route.useLoaderData>;
+
+function Review() {
+  const data = Route.useLoaderData();
+  const router = useRouter();
+
+  usePage(
+    data.deck.state === "ready"
+      ? `Review: ${data.deck.title}`
+      : `${data.deck.state === "processing" ? "Converting" : "Failed"}: ${data.deck.title}`,
+    "en",
+  );
+
+  // While the deck converts, check every two seconds and switch to the review once it is ready.
+  useEffect(() => {
+    if (data.deck.state !== "processing") return;
+
+    const timer = setInterval(() => void router.invalidate(), 2000);
+
+    return () => clearInterval(timer);
+  }, [data.deck.state, router]);
+
+  return (
+    <LecturerShell here={data.deck.title}>
+      {data.deck.state === "ready" ? <Sheet data={data} /> : <Unfinished deck={data.deck} />}
+    </LecturerShell>
+  );
+}
+
+function DemoNote({ deck }: { deck: Data["deck"] }) {
+  return deck.mode === "fixture" ? (
+    <p
+      role="note"
+      className="flex gap-2 rounded-sm border border-dashed border-rule-strong bg-sheet px-3 py-3 text-sm leading-snug"
+    >
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
+      <span>
+        <b>Demo mode.</b> No live model call ran: this deck&rsquo;s AI draft is a hand-written
+        stand-in for model output, with one misread table cell and one value added that is not on
+        the slide. The checks, review and release gate run for real.
+      </span>
+    </p>
+  ) : (
+    <p className="text-sm text-ink-soft">Converted by {deck.model}.</p>
+  );
+}
+
+function Unfinished({ deck }: { deck: Data["deck"] }) {
+  const processing = deck.state === "processing";
+
+  return (
+    <div className="max-w-2xl space-y-5">
+      {processing && <DemoNote deck={deck} />}
+      <h1 className="text-[2rem] leading-tight font-bold">
+        {processing ? "Converting your deck" : "Conversion failed"}
+      </h1>
+      <p className="text-lg text-ink-soft">
+        {deck.title}, {deck.course}
+      </p>
+      {processing ? (
+        <>
+          <div aria-hidden="true" className="flex gap-1.5">
+            {Array.from({ length: deck.pageCount }, (_, i) => (
+              <span
+                key={i}
+                className="size-3 animate-pulse rounded-full border-[1.5px] border-green motion-reduce:animate-none"
+                style={{ animationDelay: `${i * 150}ms` }}
+              />
+            ))}
+          </div>
+          <p role="status" className="flex items-center gap-2">
+            <LoaderCircle
+              aria-hidden="true"
+              className="size-4 animate-spin motion-reduce:animate-none"
+            />
+            Converting {plural(deck.pageCount, "slide")}. This page switches to the review once the
+            items are ready.
+          </p>
+        </>
+      ) : (
+        <>
+          <p
+            role="status"
+            className="flex gap-2 rounded-sm bg-red-wash px-4 py-3 font-bold text-red"
+          >
+            <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {deck.error ?? "Conversion failed."}
+          </p>
+          <Button asChild variant="primary">
+            <Link to="/">Back to your decks</Link>
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Sheet({ data }: { data: Data }) {
+  const { deck, stats } = data;
+  const elements: Element[] = data.elements;
+  const router = useRouter();
+  const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
+  const [showDone, setShowDone] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const shownAt = useRef(0);
+  const focusNext = useRef<string | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const numbers = sheetNumbers(elements);
+
+  const queue = waiting(elements);
+  const flagged = queue.filter((e) => e.checks.length > 0);
+  const clean = queue.filter((e) => e.checks.length === 0);
+  const done = elements.filter((e) => e.status !== "draft");
+  const released = elements.filter((e) => e.status === "accepted").length;
+
+  // When the sheet appeared, so the time spent per item can be recorded.
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
+
+  // After a decision, move to the next item so a keyboard or screen-reader user carries on from there.
+  useLayoutEffect(() => {
+    if (!focusNext.current) return;
+
+    const target = document.getElementById(focusNext.current);
+
+    focusNext.current = null;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [elements]);
+
+  const settle = async (el: Element, status: number, verb: string) => {
+    if (status === 409) {
+      setNote({
+        text: `${itemName(el)} was already decided; the sheet now shows its current state.`,
+      });
+    } else {
+      const after = elements.map((e) =>
+        e.id === el.id ? { ...e, status: "accepted" as const } : e,
+      );
+
+      const next = nextAfter(elements, after, el.id);
+
+      focusNext.current = next ?? "progress";
+      setCurrentId(next);
+      setNote({ text: `${numbers.get(el.id)} ${itemName(el)} ${verb}.` });
+    }
+
+    await router.invalidate();
+  };
+
+  const decide: Decide = async (el, action) => {
+    const res = await api.elements[":id"].decide.$post({
+      param: { id: el.id },
+      json: { action, shownAt: shownAt.current },
+    });
+
+    if (!res.ok && res.status !== 409) {
+      setNote({ text: `${itemName(el)} was not saved. Try again.`, error: true });
+
+      return;
+    }
+
+    await settle(
+      el,
+      res.status,
+      action === "accept" ? "accepted and released to students" : "rejected, hidden from students",
+    );
+  };
+
+  const save: Save = async (el, content: Content) => {
+    const res = await api.elements[":id"].edit.$post({
+      param: { id: el.id },
+      json: { content, shownAt: shownAt.current },
+    });
+
+    if (res.status === 400) {
+      const body = await res.json();
+
+      const problem =
+        "field" in body
+          ? body
+          : { field: "kind", message: "The edit did not have the expected fields." };
+
+      setNote({ text: `${itemName(el)} was not saved. ${problem.message}`, error: true });
+
+      return problem;
+    }
+
+    if (!res.ok && res.status !== 409) {
+      setNote({ text: `${itemName(el)} was not saved. Try again.`, error: true });
+
+      return null;
+    }
+
+    await settle(el, res.status, "edited and released to students");
+
+    return null;
+  };
+
+  const acceptClean = async () => {
+    setBulkBusy(true);
+    const res = await api.decks[":id"]["accept-clean"].$post({ param: { id: deck.id } });
+    const { accepted } = await res.json();
+
+    setNote({
+      text: `${plural(accepted, "item")} that passed every check accepted and released to students.`,
+    });
+    focusNext.current = flagged[0]?.id ?? "progress";
+    setCurrentId(flagged[0]?.id ?? null);
+    setBulkBusy(false);
+    await router.invalidate();
+  };
+
+  const median = stats.median_seconds == null ? null : `${stats.median_seconds.toFixed(1)} s`;
+
+  // The item to check next is lifted off the sheet; it starts as the first in the queue.
+  const current = queue.some((e) => e.id === currentId) ? currentId : (queue[0]?.id ?? null);
+
+  const row = (el: Element) => (
+    <ReviewItem
+      key={el.id}
+      deckId={deck.id}
+      el={el}
+      no={numbers.get(el.id) ?? ""}
+      current={el.id === current}
+      onDecide={decide}
+      onSave={save}
+    />
+  );
+
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h1 className="text-[2rem] leading-tight font-bold">Verify before students see it</h1>
+        <p className="text-sm text-ink-soft">
+          {elements.length} items &middot; {deck.pageCount} slides &middot; flagged first
+        </p>
+      </div>
+      <p className="mt-2 max-w-[70ch] text-ink-soft">
+        Each item puts the slide region beside Samata&rsquo;s accessible version. Students only ever
+        receive items you accept.
+      </p>
+      <div className="grid gap-x-10 mt-8 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="space-y-5 self-start lg:sticky lg:top-6" aria-label="Deck">
+          <div>
+            <p className="text-xl leading-snug font-bold">{deck.title}</p>
+            <p className="mt-1 text-ink-soft">{deck.course}</p>
+          </div>
+          <DemoNote deck={deck} />
+
+          <Tally
+            verified={done.length}
+            total={elements.length}
+            released={released}
+            flagged={flagged.length}
+            clean={clean.length}
+            median={median}
+          />
+          <Note note={note} />
+
+          {clean.length > 0 && (
+            <Button
+              variant="primary"
+              className="h-auto w-full py-2.5 whitespace-normal"
+              onClick={acceptClean}
+              disabled={bulkBusy}
+            >
+              {bulkBusy ? (
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+              ) : (
+                <ListChecks aria-hidden="true" />
+              )}
+              Accept all {clean.length} items that passed every check
+            </Button>
+          )}
+          <Button asChild variant="ghost" className="w-full">
+            <Link
+              to="/decks/$id/student"
+              params={{ id: deck.id }}
+              search={{ profile: "screen-reader" }}
+            >
+              Open the student view
+            </Link>
+          </Button>
+        </aside>
+
+        <div className="min-w-0">
+          <div className="overflow-hidden rounded-t-md border border-b-0 border-rule bg-sheet">
+            {/* The stub above the perforation: everything here has been decided. */}
+            <section aria-labelledby="done-h" className="bg-sheet">
+              <h2 id="done-h" className="sr-only">
+                Verified ({done.length})
+              </h2>
+              {done.length === 0 ? (
+                <p className="px-5 py-4 text-[0.9375rem] text-ink-soft">
+                  Nothing verified yet. Items move above the release line as you accept or reject
+                  them.
+                </p>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={showDone}
+                    aria-controls="done-list"
+                    onClick={() => setShowDone(!showDone)}
+                    className="flex w-full cursor-pointer items-center gap-2 px-5 py-4 text-left font-bold text-green hover:bg-band"
+                  >
+                    <ChevronRight
+                      aria-hidden="true"
+                      className={cn("size-4 transition-transform", showDone && "rotate-90")}
+                    />
+                    Verified ({done.length}): {released} released to students,{" "}
+                    {done.length - released} rejected
+                  </button>
+                  <div id="done-list" hidden={!showDone}>
+                    {done.map(row)}
+                  </div>
+                </>
+              )}
+            </section>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm font-bold text-green">
+              <Scissors aria-hidden="true" className="size-4 shrink-0 -scale-x-100" />
+              <span aria-hidden="true" className="perforation h-[2px] min-w-0 flex-1" />
+              <span className="w-full text-right sm:w-auto">
+                Release line: students see only what is above it
+              </span>
+            </div>
+
+            {queue.length === 0 ? (
+              <div className="space-y-4 border-t border-rule px-5 py-8">
+                <p className="flex items-center gap-2 text-lg font-bold text-green">
+                  <CircleCheck aria-hidden="true" className="size-5" />
+                  Every item is verified. Students now see the {released} you accepted.
+                </p>
+                <Button asChild variant="primary">
+                  <Link
+                    to="/decks/$id/student"
+                    params={{ id: deck.id }}
+                    search={{ profile: "screen-reader" }}
+                  >
+                    Open the student view
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Group
+                  id="flagged-h"
+                  title={`Needs a closer look (${flagged.length})`}
+                  count={flagged.length}
+                  empty="Nothing flagged is waiting for you."
+                >
+                  {flagged.length > 0 && (
+                    <p className="px-5 pb-3 text-[0.9375rem]">
+                      A check found something in these items that does not match the slide. Compare,
+                      then fix and accept, or reject.
+                    </p>
+                  )}
+                  {flagged.map(row)}
+                </Group>
+                <Group
+                  id="clean-h"
+                  title={`Passed every check (${clean.length})`}
+                  count={clean.length}
+                  empty="No unchecked items are waiting."
+                >
+                  {clean.length > 0 && (
+                    <p className="px-5 pb-3 text-[0.9375rem]">
+                      Every number and table cell in these items matches the slide. Skim them, then
+                      accept them together or one by one.
+                    </p>
+                  )}
+                  {clean.map(row)}
+                </Group>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Group({
+  id,
+  title,
+  count,
+  empty,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  empty: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="border-t border-rule">
+      <h2 id={id} className="px-5 pt-5 pb-2 text-lg font-bold">
+        {title}
+      </h2>
+      {count ? children : <p className="px-5 pb-5 text-ink-soft">{empty}</p>}
+    </section>
+  );
+}
+
+function Tally(t: {
+  verified: number;
+  total: number;
+  released: number;
+  flagged: number;
+  clean: number;
+  median: string | null;
+}) {
+  const red = t.flagged > 0 && "font-bold text-red";
+
+  return (
+    <div id="progress" tabIndex={-1} className="outline-none">
+      <h2 className="sr-only">Progress</h2>
+      <p className="font-bold">
+        {t.verified} of {plural(t.total, "item")} verified
+      </p>
+      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-dashed border-rule-strong py-3 text-[0.9375rem]">
+        <dt>Released to students</dt>
+        <dd className="text-right font-mono">{t.released}</dd>
+        <dt className={cn(red)}>Flagged, waiting</dt>
+        <dd className={cn("text-right font-mono", red)}>{t.flagged}</dd>
+        <dt>Passed checks, waiting</dt>
+        <dd className="text-right font-mono">{t.clean}</dd>
+        {t.median && (
+          <>
+            <dt>Median time per item</dt>
+            <dd className="text-right font-mono">{t.median}</dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+// One live region for every decision, so a screen reader hears each outcome once.
+function Note({ note }: { note: { text: string; error?: boolean } | null }) {
+  const Icon = note?.error ? CircleAlert : CircleCheck;
+
+  return (
+    <p
+      role="status"
+      className={cn(
+        "min-h-6 text-[0.9375rem]",
+        note?.error ? "font-bold text-red" : "text-green",
+        !note && "sr-only",
+      )}
+    >
+      {note && (
+        <span className="flex gap-1.5">
+          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {note.text}
+        </span>
+      )}
+    </p>
+  );
+}
