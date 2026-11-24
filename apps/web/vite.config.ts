@@ -4,10 +4,11 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// Served by apps/api under /app. In dev, API calls go to the api server on :3000.
+// apps/api serves the build. In dev, Vite serves the pages and passes API and image calls to the api on :3000.
+const API = "http://localhost:3000";
+
 export default defineConfig({
-  base: "/app/",
   plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("src", import.meta.url)) } },
-  server: { proxy: { "/api": "http://localhost:3000" } },
+  server: { proxy: { "/api": API, "/review/decks": API, "^/decks/[^/]+/crop/": API } },
 });

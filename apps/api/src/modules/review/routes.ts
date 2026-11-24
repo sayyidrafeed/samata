@@ -1,23 +1,31 @@
+import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
+import { z } from "zod";
 import type { Db } from "../../platform/db.ts";
 import type { BlobStore } from "../../platform/storage.ts";
-import { FormFields, ReviewAction } from "../../shared/domain.ts";
+import { Content } from "../../shared/domain.ts";
 import { blobKey } from "../conversion/pipeline.ts";
 import { deckElements, getDeck, getElement } from "../decks/repository.ts";
+import { checkEdit } from "./edit.ts";
 import { review, reviewStats } from "./repository.ts";
-import { nextAnchor, parseEdit, reviewPage } from "./views.ts";
+
+// shownAt is when the item appeared on the lecturer's screen, so the time spent on it can be recorded.
+const Timed = z.object({ shownAt: z.number().optional() });
+
+const secondsSince = (shownAt?: number) =>
+  shownAt && shownAt > 0 ? (Date.now() - shownAt) / 1000 : null;
 
 export function reviewRoutes(db: Db, store: BlobStore) {
   return new Hono()
-    .get("/decks/:id/review", async (c) => {
+    .get("/api/decks/:id/review", async (c) => {
       const deck = await getDeck(db, c.req.param("id"));
 
-      if (!deck) return c.notFound();
+      if (!deck) return c.json({ error: "not found" }, 404);
 
-      const elements = await deckElements(db, deck.id);
-      const last = elements.find((e) => e.id === c.req.query("last") && e.status !== "draft");
-
-      return c.html(reviewPage(deck, elements, await reviewStats(db, deck.id), { last }));
+      return c.json(
+        { deck, elements: await deckElements(db, deck.id), stats: await reviewStats(db, deck.id) },
+        200,
+      );
     })
     .get("/review/decks/:id{\\w+}/crop/:file{[\\w-]+\\.png}", async (c) => {
       const png = await store.get(
@@ -26,54 +34,58 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
       return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
     })
-    .post("/decks/:id/accept-clean", async (c) => {
-      const id = c.req.param("id");
+    .post("/api/decks/:id/accept-clean", async (c) => {
+      let accepted = 0;
 
-      for (const el of await deckElements(db, id)) {
-        if (el.status === "draft" && el.checks.length === 0) await review(db, el, "accept", null);
-      }
-
-      return c.redirect(`/decks/${id}/review#progress`, 303);
-    })
-    .post("/elements/:id/:action{accept|reject|edit}", async (c) => {
-      const el = await getElement(db, c.req.param("id"));
-
-      if (!el) return c.notFound();
-
-      // A decision is made once. A repeated post (double click, back and resubmit) changes nothing.
-      if (el.status !== "draft") return c.redirect(`/decks/${el.deckId}/review#${el.id}`, 303);
-
-      const parsed = FormFields.safeParse(await c.req.parseBody());
-
-      if (!parsed.success) return c.text("Review forms take text fields only.", 400);
-
-      const form = parsed.data;
-
-      const shownAt = Number(form.shownAt);
-      const seconds = shownAt > 0 ? (Date.now() - shownAt) / 1000 : null;
-      const action = ReviewAction.parse(c.req.param("action"));
-      const before = await deckElements(db, el.deckId);
-
-      if (action === "edit") {
-        const edit = parseEdit(el.content.kind, form);
-
-        if (!("content" in edit)) {
-          const deck = (await getDeck(db, el.deckId))!;
-          const error = { id: el.id, form, ...edit };
-
-          return c.html(reviewPage(deck, before, await reviewStats(db, deck.id), { error }), 400);
+      for (const el of await deckElements(db, c.req.param("id"))) {
+        if (el.status === "draft" && el.checks.length === 0) {
+          await review(db, el, "accept", null);
+          accepted++;
         }
-
-        await review(db, el, "edit", seconds, edit.content);
-      } else {
-        await review(db, el, action, seconds);
       }
 
-      const after = await deckElements(db, el.deckId);
+      return c.json({ accepted }, 200);
+    })
+    .post(
+      "/api/elements/:id/decide",
+      zValidator("json", Timed.extend({ action: z.enum(["accept", "reject"]) })),
+      async (c) => {
+        const el = await getElement(db, c.req.param("id"));
 
-      return c.redirect(
-        `/decks/${el.deckId}/review?last=${el.id}#${nextAnchor(before, after, el.id)}`,
-        303,
-      );
-    });
+        if (!el) return c.json({ error: "not found" }, 404);
+
+        // A decision is made once. A repeated post (double click, two tabs) changes nothing.
+        if (el.status !== "draft") return c.json({ element: el }, 409);
+
+        const { action, shownAt } = c.req.valid("json");
+
+        await review(db, el, action, secondsSince(shownAt));
+
+        return c.json({ element: (await getElement(db, el.id))! }, 200);
+      },
+    )
+    .post(
+      "/api/elements/:id/edit",
+      zValidator("json", Timed.extend({ content: Content })),
+      async (c) => {
+        const el = await getElement(db, c.req.param("id"));
+
+        if (!el) return c.json({ error: "not found" }, 404);
+
+        if (el.status !== "draft") return c.json({ element: el }, 409);
+
+        const { content, shownAt } = c.req.valid("json");
+
+        if (content.kind !== el.content.kind)
+          return c.json({ field: "kind", message: `This item is a ${el.content.kind}.` }, 400);
+
+        const edit = checkEdit(content);
+
+        if (!("content" in edit)) return c.json(edit, 400);
+
+        await review(db, el, "edit", secondsSince(shownAt), edit.content);
+
+        return c.json({ element: (await getElement(db, el.id))! }, 200);
+      },
+    );
 }

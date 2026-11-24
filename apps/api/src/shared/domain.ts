@@ -92,6 +92,8 @@ export type ReviewAction = z.infer<typeof ReviewAction>;
 // Form posts carry only text fields; a file in a review form is a malformed request.
 export const FormFields = z.record(z.string(), z.string());
 
+export const MAX_PDF_MB = 50;
+
 export const DeckUpload = z.object({
   title: z.string().trim().min(1).max(200),
   course: z.string().trim().min(1).max(120),

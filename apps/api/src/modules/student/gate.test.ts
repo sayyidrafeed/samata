@@ -1,13 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderStudentDeck } from "./render.ts";
-import {
-  PROFILES,
-  type Content,
-  type Deck,
-  type Element,
-  type Status,
-} from "../../shared/domain.ts";
+import { releasedSlides } from "./gate.ts";
+import type { Content, Deck, Element, Status } from "../../shared/domain.ts";
 
 const deck: Deck = {
   id: "d1",
@@ -46,7 +40,7 @@ function contentWith(marker: string, kind: number): Content {
   }
 }
 
-test("students see accepted elements and never the content of draft or rejected ones", () => {
+test("students receive accepted elements and never the content of draft or rejected ones", () => {
   const statuses: Status[] = ["draft", "accepted", "rejected"];
   let seed = 42;
   const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
@@ -65,17 +59,45 @@ test("students see accepted elements and never the content of draft or rejected 
       checks: [],
     }));
 
-    for (const profile of PROFILES) {
-      const html = renderStudentDeck(deck, elements, profile);
+    // What the student API sends is exactly this payload, serialized.
+    const sent = JSON.stringify(releasedSlides(deck, elements));
 
-      for (const el of elements) {
-        const marker = `MARK${round}x${el.id.slice(1)}Z`;
-        assert.equal(
-          html.includes(marker),
-          el.status === "accepted",
-          `round ${round} ${profile}: ${el.status} ${el.content.kind} ${el.id}`,
-        );
-      }
+    for (const el of elements) {
+      const marker = `MARK${round}x${el.id.slice(1)}Z`;
+
+      assert.equal(
+        sent.includes(marker),
+        el.status === "accepted",
+        `round ${round}: ${el.status} ${el.content.kind} ${el.id}`,
+      );
     }
   }
+});
+
+test("a slide's first released heading becomes its title, and drafts are counted, not sent", () => {
+  const el = (id: string, status: Status, content: Content, ord: number): Element => ({
+    id,
+    deckId: deck.id,
+    page: 1,
+    ord,
+    bbox: [0, 0, 1000, 1000],
+    status,
+    version: 1,
+    author: "ai",
+    content,
+    checks: [],
+  });
+
+  const [slide] = releasedSlides({ ...deck, pageCount: 1 }, [
+    el("h", "accepted", { kind: "heading", text: "Tujuan" }, 0),
+    el("p", "accepted", { kind: "paragraph", text: "Isi." }, 1),
+    el("d", "draft", { kind: "paragraph", text: "Belum." }, 2),
+  ]);
+
+  assert.equal(slide!.title, "Tujuan");
+  assert.deepEqual(
+    slide!.items.map((i) => i.id),
+    ["p"],
+  );
+  assert.equal(slide!.held, 1);
 });

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T00:00:00Z",
+  "title": "Design System: Samata",
+  "extensions": {
+    "colorMeta": {
+      "green": { "role": "primary", "displayName": "Printer Green", "canonical": "#1f5a3a", "dark": "#86d1a3", "tonalRamp": ["#0d2a1a", "#174a2f", "#1f5a3a", "#2f7a52", "#4e9a70", "#86d1a3", "#c4e6d0", "#eef8f1"] },
+      "green-hover": { "role": "primary", "displayName": "Pressed Green", "canonical": "#174a2f", "dark": "#a2dfb8" },
+      "on-green": { "role": "primary", "displayName": "On Green", "canonical": "#f5faf4", "dark": "#0a1a10" },
+      "header": { "role": "primary", "displayName": "Shell Green", "canonical": "#17472d", "dark": "#10241a" },
+      "on-header": { "role": "primary", "displayName": "On Shell", "canonical": "#f2f8f1", "dark": "#e2efe4" },
+      "on-header-soft": { "role": "primary", "displayName": "On Shell Soft", "canonical": "#c4dcc6", "dark": "#a9c4ae" },
+      "red": { "role": "tertiary", "displayName": "Ribbon Red", "canonical": "#b42318", "dark": "#ff9384", "tonalRamp": ["#4a0f0a", "#7a1a12", "#b42318", "#d4483c", "#ee7a6c", "#ff9384", "#fbc9c1", "#fdebe7"] },
+      "red-wash": { "role": "tertiary", "displayName": "Red Wash", "canonical": "#fdebe7", "dark": "#3a1b17" },
+      "ink": { "role": "neutral", "displayName": "Carbon Ink", "canonical": "#17201a", "dark": "#e5ece6" },
+      "ink-soft": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#46544b", "dark": "#a7b6ab" },
+      "desk": { "role": "neutral", "displayName": "Desk", "canonical": "#e7ece6", "dark": "#0e1310", "tonalRamp": ["#0e1310", "#151b17", "#2a372e", "#46544b", "#6d8a68", "#cbd7c7", "#e7ece6", "#fbfcfa"] },
+      "sheet": { "role": "neutral", "displayName": "Sheet", "canonical": "#fbfcfa", "dark": "#151b17" },
+      "band": { "role": "neutral", "displayName": "Green Bar", "canonical": "#e3efde", "dark": "#1b2820" },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#cbd7c7", "dark": "#2a372e" },
+      "rule-strong": { "role": "neutral", "displayName": "Perforation", "canonical": "#6d8a68", "dark": "#6f8d77" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page h1 on every page." },
+      "title": { "displayName": "Title", "purpose": "Section headings, deck titles, simplified table captions." },
+      "body": { "displayName": "Body", "purpose": "Prose, capped at 68-70ch; 1.1875rem in the simplified student profile." },
+      "body-dense": { "displayName": "Body dense", "purpose": "Tables, nav, buttons, tallies, notes." },
+      "label": { "displayName": "Label", "purpose": "Item headers, hints, metadata in faded ink." },
+      "numeral": { "displayName": "Numeral", "purpose": "Numbers and sheet numbers only, tabular figures." }
+    },
+    "shadows": [
+      { "name": "lift", "value": "0 10px 28px -12px rgb(16 40 26 / 0.35), 0 2px 6px -2px rgb(16 40 26 / 0.18)", "purpose": "The single current or focused review item, with a 2px inset green outline." }
+    ],
+    "motion": [
+      { "name": "state", "value": "150ms ease-out", "purpose": "Button colour transitions." },
+      { "name": "lift", "value": "200ms ease-out", "purpose": "Review item lift and background." },
+      { "name": "reduced", "value": "0.01ms", "purpose": "All transitions and animations under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single recommended action in view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Accept</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font: 700 0.9375rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; border: 0; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--green, #1f5a3a); outline-offset: 2px; } .ds-btn-primary { background: var(--green, #1f5a3a); color: var(--on-green, #f5faf4); } .ds-btn-primary:hover { background: var(--green-hover, #174a2f); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Default button: Accept, Edit and secondary actions.",
+      "html": "<button class=\"ds-btn-outline\">Edit</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font: 700 0.9375rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; background: var(--sheet, #fbfcfa); color: var(--green, #1f5a3a); border: 1.5px solid var(--green, #1f5a3a); transition: background-color 150ms ease-out; } .ds-btn-outline:hover { background: var(--band, #e3efde); } .ds-btn-outline:focus-visible { outline: 2px solid var(--green, #1f5a3a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Reject.",
+      "html": "<button class=\"ds-btn-danger\">Reject</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font: 700 0.9375rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; cursor: pointer; background: var(--sheet, #fbfcfa); color: var(--red, #b42318); border: 1.5px solid var(--red, #b42318); transition: background-color 150ms ease-out; } .ds-btn-danger:hover { background: var(--red-wash, #fdebe7); } .ds-btn-danger:focus-visible { outline: 2px solid var(--green, #1f5a3a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line field with bold label.",
+      "html": "<label class=\"ds-label\">Caption<input class=\"ds-input\" value=\"Jumlah mahasiswa per program studi\"></label>",
+      "css": ".ds-label { display: grid; gap: 6px; font: 700 0.9375rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: var(--ink, #17201a); } .ds-input { height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong, #6d8a68); border-radius: 4px; background: var(--sheet, #fbfcfa); color: var(--ink, #17201a); font: 400 1rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; outline: none; } .ds-input:focus-visible { border-color: var(--green, #1f5a3a); outline: 2px solid var(--green, #1f5a3a); } .ds-input[aria-invalid=true] { border-color: var(--red, #b42318); outline-color: var(--red, #b42318); }"
+    },
+    {
+      "name": "Lecturer Shell",
+      "kind": "nav",
+      "refersTo": "shell-lecturer",
+      "description": "Printer-green header with mark and two destinations.",
+      "html": "<header class=\"ds-shell\"><a class=\"ds-brand\"><svg viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"16\" height=\"3.4\" rx=\"1\" fill=\"currentColor\"/><rect x=\"2\" y=\"11.6\" width=\"16\" height=\"3.4\" rx=\"1\" fill=\"currentColor\"/></svg>Samata</a><nav><a class=\"ds-nav\" aria-current=\"page\">Decks</a><a class=\"ds-nav\">Student catalogue</a></nav></header>",
+      "css": ".ds-shell { display: flex; align-items: center; gap: 24px; height: 56px; padding: 0 32px; background: var(--header, #17472d); color: var(--on-header, #f2f8f1); font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; } .ds-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.125rem; } .ds-nav { padding: 8px 12px; border-radius: 4px; font-size: 0.9375rem; color: var(--on-header-soft, #c4dcc6); text-decoration: none; cursor: pointer; } .ds-nav:hover { background: rgb(255 255 255 / 0.1); color: var(--on-header, #f2f8f1); } .ds-nav[aria-current=page] { background: rgb(255 255 255 / 0.12); color: var(--on-header, #f2f8f1); font-weight: 700; }"
+    },
+    {
+      "name": "Release Line",
+      "kind": "custom",
+      "refersTo": "perforation",
+      "description": "The perforation between verified items and the queue.",
+      "html": "<div class=\"ds-release\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"transform: scaleX(-1)\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/></svg><span class=\"ds-perf\"></span><span>Release line: students see only what is above it</span></div>",
+      "css": ".ds-release { display: flex; align-items: center; gap: 12px; padding: 6px 12px; font: 700 0.875rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: var(--green, #1f5a3a); background: var(--sheet, #fbfcfa); } .ds-perf { flex: 1; height: 2px; background-image: linear-gradient(to right, var(--rule-strong, #6d8a68) 60%, transparent 0); background-size: 10px 2px; background-repeat: repeat-x; }"
+    },
+    {
+      "name": "Sheet Rows",
+      "kind": "custom",
+      "refersTo": "review-item",
+      "description": "Items as banded rows with a dashed tractor gutter; the current row is lifted.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-row ds-current\"><div class=\"ds-gutter\"><span class=\"ds-hole ds-flag\"></span></div><div class=\"ds-body\"><b class=\"ds-no\">3.2</b> Slide 3, table</div></div><div class=\"ds-row\"><div class=\"ds-gutter\"><span class=\"ds-hole\"></span></div><div class=\"ds-body\"><b class=\"ds-no\">4.1</b> Slide 4, heading</div></div><div class=\"ds-row\"><div class=\"ds-gutter\"><span class=\"ds-hole ds-done\"></span></div><div class=\"ds-body\"><b class=\"ds-no\">5.1</b> Slide 5, heading</div></div></div>",
+      "css": ".ds-sheet { border: 1px solid var(--rule, #cbd7c7); border-radius: 6px; background: var(--sheet, #fbfcfa); overflow: hidden; font: 400 0.875rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: var(--ink-soft, #46544b); } .ds-row { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; border-bottom: 1px solid var(--rule, #cbd7c7); transition: box-shadow 200ms ease-out; } .ds-row:nth-child(even) { background: var(--band, #e3efde); } .ds-current { z-index: 1; background: var(--sheet, #fbfcfa); box-shadow: 0 10px 28px -12px rgb(16 40 26 / 0.35), 0 2px 6px -2px rgb(16 40 26 / 0.18); outline: 2px solid var(--green, #1f5a3a); outline-offset: -2px; } .ds-gutter { display: flex; justify-content: center; padding-top: 20px; border-right: 1px dashed var(--rule-strong, #6d8a68); } .ds-hole { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--rule-strong, #6d8a68); background: var(--desk, #e7ece6); } .ds-flag { border: 2.5px solid var(--red, #b42318); } .ds-done { border-color: var(--green, #1f5a3a); background: var(--green, #1f5a3a); } .ds-body { padding: 20px; } .ds-no { font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; color: var(--ink, #17201a); margin-right: 8px; }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "data-table",
+      "description": "Banded table with mono right-aligned figures and a flagged cell.",
+      "html": "<table class=\"ds-table\"><caption>Mahasiswa per program studi</caption><thead><tr><th>Program Studi</th><th class=\"ds-n\">Laki-laki</th><th class=\"ds-n\">Perempuan</th></tr></thead><tbody><tr><th>Informatika</th><td class=\"ds-n\">412</td><td class=\"ds-n\">187</td></tr><tr><th>Sistem Informasi</th><td class=\"ds-n\">268</td><td class=\"ds-n ds-flagged\" data-flag>381</td></tr></tbody></table>",
+      "css": ".ds-table { border-collapse: collapse; font: 400 0.9375rem 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: var(--ink, #17201a); font-variant-numeric: tabular-nums; } .ds-table caption { text-align: left; font-weight: 700; padding-bottom: 8px; } .ds-table thead tr { border-bottom: 2px solid var(--ink, #17201a); } .ds-table th, .ds-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--rule, #cbd7c7); } .ds-table thead th { font-weight: 700; border-bottom: 0; } .ds-table tbody th { font-weight: 400; } .ds-table tbody tr:nth-child(even) { background: var(--band, #e3efde); } .ds-table .ds-n { text-align: right; } .ds-table td.ds-n { font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; } .ds-flagged { background: var(--red-wash, #fdebe7); color: var(--red, #b42318); font-weight: 700; outline: 2px solid var(--red, #b42318); outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Continuous Form",
+    "overview": "A deck is one continuous sheet of green-bar tractor-feed printout, and the release gate is its perforation. The cool white sheet lies on a pale green-grey desk; rows alternate with pale green bands so the eye can track across a long sheet; a dashed left gutter carries one tractor hole per item. The shell and primary actions are deep printer green. Text is printed with a two-colour ribbon: carbon ink for normal and verified text, ribbon red for flags and errors, nothing else.\n\nThe lecturer surface is dense and working: the slide crop and Samata's converted copy sit side by side at equal weight, decisions sit at the right edge, and a decided item moves above the perforation. The student surface is the same paper with the review chrome removed: a calm single column, no gutter, no decisions. The system refuses the SaaS admin default of a sidebar nav, stat cards and floating item cards.",
+    "keyCharacteristics": [
+      "One sheet per deck, rows divided by hairlines and green bands, never separate cards.",
+      "A dashed perforation marks the release line; dashed rules also mark tallies, gutters and empty states.",
+      "Two-colour ribbon: ink and red only for text meaning.",
+      "Hyperlegible type throughout; mono only for numbers and sheet numbers.",
+      "Small corners (4-6px), hairline rules, almost no shadow."
+    ],
+    "rules": [
+      { "name": "The Two-Ribbon Rule", "body": "Text carries meaning in ink or red. Red means flagged or failed and is never used for emphasis or decoration; every red signal also has words.", "section": "colors" },
+      { "name": "The Green-Bar Rule", "body": "Repeated rows alternate sheet and band (`even:` rows). Use banding instead of boxes to separate items.", "section": "colors" },
+      { "name": "The Figures-Only Rule", "body": "Mono is for numbers and sheet numbers only, never for decoration, labels or words. All `td`, `th` and `.num` get `tabular-nums`; numeric columns are right-aligned.", "section": "typography" },
+      { "name": "The One Lift Rule", "body": "At most one row is lifted at a time, and only to say \"this is the item you are on\".", "section": "elevation" }
+    ],
+    "dos": [
+      "Do build every list of items as rows on one sheet, hairline-divided with `even:` band rows.",
+      "Do mark the release gate with the dashed perforation and its words, and move decided items above it.",
+      "Do use the CSS custom properties; add dark values in the `prefers-color-scheme: dark` block rather than per component.",
+      "Do write lecturer pages in English and student pages in Indonesian with `lang=\"id\"`.",
+      "Do meet WCAG 2.2 AA in light and dark; `bun run e2e` runs axe on both.",
+      "Do keep test hooks stable: grid labels \"Row N, <column>[, flagged]\", `td[data-flag]` on flagged cells, the \"Caption\" label, the \"Save and accept\" button, and the h1 \"Verify before students see it\".",
+      "Do give every status (hole, colour, lift) a text equivalent."
+    ],
+    "donts": [
+      "Don't add a sidebar nav, stat cards or floating item cards.",
+      "Don't use red for anything but flags, errors and Reject.",
+      "Don't set words, labels or decoration in the mono face.",
+      "Don't add review chrome (holes, gutter, decisions, perforation) to student pages.",
+      "Don't add shadows beyond the single lift, or radii beyond 6px (holes excepted).",
+      "Don't replace native select and checkbox with custom widgets."
+    ]
+  }
+}

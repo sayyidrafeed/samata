@@ -58,7 +58,7 @@ export function diffTables(a: DataTable, b: DataTable): Check | null {
 
   return {
     code: "table-cell",
-    message: `${mismatched.length} cell(s) differ between the two extractions.`,
+    message: `${mismatched.length === 1 ? "1 cell differs" : `${mismatched.length} cells differ`} between the two extractions.`,
     cells: mismatched,
   };
 }
@@ -92,7 +92,10 @@ export function rowMismatches(table: DataTable, sourceText: string): Check | nul
 
   return {
     code: "row-mismatch",
-    message: `${mismatched.length} cell(s) do not match the slide's row they sit in.`,
+    message:
+      mismatched.length === 1
+        ? "1 cell does not match its row on the slide."
+        : `${mismatched.length} cells do not match their rows on the slide.`,
     cells: mismatched,
   };
 }

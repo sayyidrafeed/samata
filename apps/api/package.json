@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/app.ts"
+    ".": "./src/app.ts",
+    "./domain": "./src/shared/domain.ts",
+    "./gate": "./src/modules/student/gate.ts"
   },
   "scripts": {
     "dev": "bun --watch src/server.ts",
@@ -19,6 +21,7 @@
     "@ai-sdk/google": "^4.0.124",
     "@ai-sdk/openai-compatible": "^3.0.94",
     "@electric-sql/pglite": "^0.5.17",
+    "@hono/zod-validator": "^0.9.1",
     "ai": "^7.0.179",
     "hono": "^4.13.21",
     "zod": "^4.6.7"

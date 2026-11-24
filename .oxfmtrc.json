@@ -9,6 +9,8 @@
     "bun.lock",
     "apps/api/fixtures/**",
     "**/routeTree.gen.ts",
-    "**/dist/**"
+    "**/dist/**",
+    ".impeccable/**",
+    "**/.impeccable/**"
   ]
 }

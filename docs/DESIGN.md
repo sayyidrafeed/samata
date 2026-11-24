@@ -1,98 +1,238 @@
-# Samata design system
+---
+name: Samata
+description: Slide decks turned into verified accessible material, reviewed on one continuous sheet.
+colors:
+  green: "#1f5a3a"
+  green-hover: "#174a2f"
+  on-green: "#f5faf4"
+  header: "#17472d"
+  on-header: "#f2f8f1"
+  on-header-soft: "#c4dcc6"
+  red: "#b42318"
+  red-wash: "#fdebe7"
+  ink: "#17201a"
+  ink-soft: "#46544b"
+  desk: "#e7ece6"
+  sheet: "#fbfcfa"
+  band: "#e3efde"
+  rule: "#cbd7c7"
+  rule-strong: "#6d8a68"
+typography:
+  headline:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+  body:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  body-dense:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+  label:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+  numeral:
+    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, Cascadia Mono, Consolas, monospace"
+    fontSize: "inherit"
+    fontWeight: 400
+    fontFeature: "tnum"
+rounded:
+  sm: "4px"
+  md: "6px"
+spacing:
+  row-x: "20px"
+  row-y: "20px"
+  cell-x: "12px"
+  cell-y: "8px"
+components:
+  button-primary:
+    backgroundColor: "{colors.green}"
+    textColor: "{colors.on-green}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    padding: "0 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.green-hover}"
+  button-outline:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.green}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    padding: "0 16px"
+  button-outline-hover:
+    backgroundColor: "{colors.band}"
+  button-danger:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.red}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    padding: "0 16px"
+  button-danger-hover:
+    backgroundColor: "{colors.red-wash}"
+  button-ghost:
+    textColor: "{colors.green}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    padding: "0 16px"
+  input:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    height: "40px"
+    padding: "0 12px"
+  shell-lecturer:
+    backgroundColor: "{colors.header}"
+    textColor: "{colors.on-header}"
+    height: "56px"
+  shell-student:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+---
 
-Samata is read by lecturers checking a deck and by students who may use a screen reader, magnification or a simplified layout. The design system serves both: plain server-rendered HTML, one stylesheet of tokens, and nothing that depends on JavaScript.
+# Design System: Samata
 
-Everything lives in `apps/api/src/platform/html.ts`: the `CSS` string, the page shell (`page()`), the lecturer bar (`bar()`), the brand mark and the check mark. There is no build step and no CSS framework. The React app in `apps/web` reads the same tokens from `apps/web/src/index.css`, mapped to the names shadcn/ui uses; change a token in both places. Views in `apps/api/src/modules/*/views.ts` use the class names below.
+## Overview
 
-## Principles
+**Creative North Star: "Continuous Form"**
 
-1. **Readable first.** The typeface, sizes and contrast are chosen for low-vision readers before anything else.
-2. **Colour means something.** Green is verified or the primary action, amber is a flag, blue is a link or the current step. Nothing is coloured for decoration.
-3. **Flat surfaces.** Panels are separated by a 1px line or one tone step, never by a shadow or a gradient.
-4. **The slide is the evidence.** In review, the original slide crop always sits beside Samata's version, on the sunk tone so it reads as source material.
-5. **Works without script.** Every action is a real form or link. Scripts only add timing and a reload.
+A deck is one continuous sheet of green-bar tractor-feed printout, and the release gate is its perforation. The cool white sheet lies on a pale green-grey desk; rows alternate with pale green bands so the eye can track across a long sheet; a dashed left gutter carries one tractor hole per item. The shell and primary actions are deep printer green. Text is printed with a two-colour ribbon: carbon ink for normal and verified text, ribbon red for flags and errors, nothing else.
 
-## Typeface
+The lecturer surface is dense and working: the slide crop and Samata's converted copy sit side by side at equal weight, decisions sit at the right edge, and a decided item moves above the perforation. The student surface is the same paper with the review chrome removed: a calm single column, no gutter, no decisions. The system refuses the SaaS admin default of a sidebar nav, stat cards and floating item cards.
 
-[Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next), drawn by the Braille Institute for low-vision readers (its slashed zero and open shapes keep 0/O, 1/l/I and 8/B apart). Loaded from Google Fonts at weights 400 and 700, with `system-ui` as the fallback when offline. All figures are tabular (`font-variant-numeric: tabular-nums` on `body`), so numbers line up in tables and counters.
+**Key Characteristics:**
+- One sheet per deck, rows divided by hairlines and green bands, never separate cards.
+- A dashed perforation marks the release line; dashed rules also mark tallies, gutters and empty states.
+- Two-colour ribbon: ink and red only for text meaning.
+- Hyperlegible type throughout; mono only for numbers and sheet numbers.
+- Small corners (4-6px), hairline rules, almost no shadow.
 
-| Role | Size | Weight |
-| --- | --- | --- |
-| Body (lecturer) | 17px / 1.55 | 400 |
-| Body (student, screen reader) | 18px / 1.65 | 400 |
-| Body (student, simplified) | 22px / 1.75 | 400 |
-| h1 (lecturer screens) | 26px | 700 |
-| h1 (student reading view) | 32px | 700 |
-| h2 | 19px (student 22px) | 700 |
-| Labels, chips, notes | 14-15px | 700 |
+## Colors
 
-## Colour tokens
+A low-chroma green-grey paper world with one saturated green and one ribbon red. All tokens are CSS custom properties in `apps/web/src/index.css`; dark values replace them under `prefers-color-scheme: dark` (desk becomes near-black green, green lightens to a mint, red to a coral), so components never branch on theme.
 
-Defined on `:root`, redefined under `prefers-color-scheme: dark`. Views use only these variables.
+### Primary
+- **Printer Green** (green): primary buttons, links, outline buttons, focus ring, selection, checkbox accent, filled tractor holes, the "released" message.
+- **Pressed Green** (green-hover): primary hover only.
+- **Shell Green** (header): the lecturer header bar, with on-header for the brand and active nav, on-header-soft for inactive nav and the deck title.
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--bg` | `#f3f4f6` | `#111419` | Page ground |
-| `--panel` | `#ffffff` | `#181c23` | Cards, bar, sticky progress |
-| `--sunk` | `#eceef2` | `#14171d` | Slide-crop column, empty states, meter track |
-| `--ink` | `#141a26` | `#e9ecf2` | Text |
-| `--muted` | `#4f5869` | `#a6adbb` | Secondary text (still AA on every surface) |
-| `--line` | `#e1e4ea` | `#252a33` | Panel and row borders |
-| `--line-strong` | `#a9afbb` | `#4b5465` | Control borders, table header rule |
-| `--accent` | `#1d4fa8` | `#93b4f2` | Links, focus ring, current step |
-| `--ok` / `--ok-soft` | `#146c45` / `#e1f1e8` | `#72cf9e` / `#13261c` | Verified, primary button |
-| `--warn-ink` / `--warn-bg` / `--warn-line` | `#7a4100` / `#fff3dc` / `#e9c27a` | `#ffd68a` / `#2c230e` / `#5c4a1f` | Flags, demo banner |
-| `--flag` | `#ffd27a` | `#7a5a14` | Highlighted table cell that a check disputes |
+### Tertiary
+- **Ribbon Red** (red): flag reasons, flagged cells, errors, the reject button, the red-ringed hole of a flagged item.
+- **Red Wash** (red-wash): the fill behind a flagged cell, an error notice, and danger hover.
 
-Radii: `--radius` 8px for panels, `--radius-s` 6px for buttons, inputs and notes. Chips are fully round.
+### Neutral
+- **Carbon Ink** (ink): body text and the heavy 2px rule under table headers and student section headings.
+- **Faded Ink** (ink-soft): metadata, captions, empty states, rejected status.
+- **Desk** (desk): page background under the sheet.
+- **Sheet** (sheet): the paper itself, field backgrounds, the student header.
+- **Green Bar** (band): even rows of every list and table, outline/ghost hover.
+- **Hairline** (rule): row dividers and cell borders.
+- **Perforation** (rule-strong): dashed rules, field borders, the open tractor hole, the scrollbar.
 
-## Brand
+**The Two-Ribbon Rule.** Text carries meaning in ink or red. Red means flagged or failed and is never used for emphasis or decoration; every red signal also has words.
 
-The mark is two bars of equal length, an equals sign: *samata* means equality. It sits before the wordmark in both bars and is the favicon. It is drawn inline (`brandMark`), so it takes `--accent`.
+**The Green-Bar Rule.** Repeated rows alternate sheet and band (`even:` rows). Use banding instead of boxes to separate items.
+
+## Typography
+
+**Body Font:** Atkinson Hyperlegible Next (with system-ui)
+**Numeral Font:** Atkinson Hyperlegible Mono (with ui-monospace), tabular figures
+
+**Character:** One hyperlegible family at two weights (400, 700) carries the whole interface; the mono is the printer's figure set, used where digits must line up.
+
+### Hierarchy
+- **Headline** (700, 2rem, 1.25): page h1 on every page. The review h1 is "Verify before students see it".
+- **Title** (700, 1.25rem to 1.375rem): section headings, deck titles, simplified-view table captions. Student slide headings sit on a 2px ink rule.
+- **Body** (400, 1rem, 1.625): prose, capped at 68-70ch. The simplified student profile raises it to 1.1875rem.
+- **Body dense** (400, 0.9375rem): tables, nav, buttons, tallies, notes.
+- **Label** (400, 0.875rem): item headers, hints, metadata in faded ink.
+- **Numeral** (mono, inherits size): table numbers, tally values, sheet numbers such as "3.2", slide numbers, step numbers.
+
+**The Figures-Only Rule.** Mono is for numbers and sheet numbers only, never for decoration, labels or words. All `td`, `th` and `.num` get `tabular-nums`; numeric columns are right-aligned.
+
+No uppercase, no letter-spacing, no display face.
+
+## Layout
+
+The lecturer shell is a 56px green bar and a main column capped at 90rem with 16px/32px side padding. The review page puts a 19rem sticky deck aside (title, tally, bulk accept) beside the sheet at `lg`; the sheet is a two-column grid of a 2.5rem dashed gutter and content, and at `xl` the content splits into crop, converted copy and an 11rem decision column. Below `xl` the decisions wrap under the content. The decks page uses a list beside a 24rem sticky "add a deck" panel.
+
+The student shell centres a 48rem (max-w-3xl) column with generous top padding; tables become lists in the simplified profile.
+
+Rhythm is 4px-based: rows pad 20px, table cells 12px by 8px, gaps 8px between buttons and 24-40px between page sections.
+
+## Elevation & Depth
+
+Flat paper. Depth comes from tone (sheet on desk, band rows) and rules. The one shadow lifts the current item off the sheet.
+
+### Shadow Vocabulary
+- **Lift** (`box-shadow: 0 10px 28px -12px rgb(16 40 26 / 0.35), 0 2px 6px -2px rgb(16 40 26 / 0.18)`; darker in dark mode): only on the current or focused review item, together with a 2px green inset outline and a sheet background.
+
+**The One Lift Rule.** At most one row is lifted at a time, and only to say "this is the item you are on".
+
+## Shapes
+
+Small corners: 4px for fields, crops, notes and the grid editor; 6px for buttons, panels and the sheet's top edge. Tractor holes and progress holes are full circles. Rules are 1px hairlines; header rules are 2px ink; dashed rules (`rule-strong`) mark the item gutter, tally, empty states and demo notes. The release line is a 10px-period dashed perforation (the `perforation` utility) led by a mirrored scissors icon.
+
+Icons are Lucide at stroke 1.75, set globally, always `aria-hidden` next to a text label. The brand mark is two equal bars.
 
 ## Components
 
-| Class | What it is |
-| --- | --- |
-| `.bar`, `.bar-in`, `.brand`, `.role`, `.bar-nav` | Top bar: mark and name, the workspace (lecturer or student), page links |
-| `.student-bar` | Student bar, narrowed to the 760px reading column |
-| `.button`, `button`, `.primary` | 44px minimum height. One primary (green) per screen area |
-| `.chip.ok` `.warn` `.busy` `.todo` | Deck state on the home list |
-| `.meter`, `.meter.busy` | Progress bar; the busy variant animates while converting |
-| `.flow` (`.compact`) | The five steps from upload to students, with done, current and failed states |
-| `.banner` | Demo mode and missing-key notices, bold lead word then the sentence |
-| `.decks` / `.deck` | Deck list: one panel, rows split by lines |
-| `.progress`, `.tally`, `.complete` | Review status, sticky at the top while scrolling the queue (static on phones) |
-| `.item` (`.flagged`, `.done`), `.source`, `.output` | One review item: slide crop on the left, Samata's version and actions on the right. Flagged items get an amber edge |
-| `.why`, `.checks` | Why a check flagged the item |
-| `.flag` | The disputed table cell |
-| `.verified` | Green note telling students everything shown was checked |
-| `.switch` | Segmented control for the student reading profile |
-| `.catalog` | Student catalogue list |
-| `.empty` | Empty state, on the sunk tone |
-| `.hint` | A limit or format beside a field, tied to it with `aria-describedby` |
-| `.field-error`, `[aria-invalid=true]` | A refused value: the message sits under its field, names the problem and the fix, and keeps what was typed |
-| `.last` (`.error`) | One line in the review progress bar saying what the last decision did, or why an edit was not saved |
-| `errorPage()` | 404 and 500 pages in the language of the side the request came from |
+### Buttons
+Square-shouldered and bold, labels always paired with an icon or alone, never icon-only without a screen-reader name.
+- **Shape:** 6px corners; heights 32 / 40 / 44px.
+- **Primary:** printer green with on-green text; reserved for the single recommended action in view (the current item's next step, bulk accept, upload).
+- **Outline (default):** sheet fill, 1.5px green border, green text, band on hover.
+- **Danger:** same shape in red, red-wash on hover; used for Reject.
+- **Ghost / Link:** green text, band hover or underline.
+- **Focus / Disabled:** 2px green outline offset 2px; disabled at 55% opacity. Transitions are 150ms colour only.
 
-Tables: rows are split by a 1px line, the header by a 2px line, no zebra stripes and no header fill. A column whose every cell is a number gets `data-num` (set in `apps/api/src/modules/student/render.ts`) and is right-aligned, header included.
+### Inputs / Fields
+- **Style:** sheet fill, 1px rule-strong border, 4px corners, 40px tall, placeholder in faded ink. Textareas size to content.
+- **Focus:** border and 2px outline turn green.
+- **Error:** `aria-invalid` turns border and outline red; errors are stated in red text with an icon.
+- **Native controls:** select and checkbox stay native on purpose for screen readers (checkbox accent is green); do not swap in the Radix versions.
+- **Labels:** bold 0.9375rem ink. The edit form's "Caption" label is relied on by tests.
 
-## States
+### Navigation
+- **Lecturer:** green header bar, brand mark and "Samata", then Decks and Student catalogue. Inactive links in on-header-soft; active link bold on a 12% white wash. The current deck title sits right-aligned from `md`.
+- **Student:** sheet-coloured header with a hairline, the mark in green, "Ruang mahasiswa", and a segmented reading-profile switch (Pembaca layar / Sederhana) whose current option is filled green.
+- Both shells have a skip link and focus the new h1 after navigation.
 
-- **After a decision** the review page opens on the next waiting item (flagged first), moves focus to it, and says in the progress bar what was decided.
-- **A decision is made once.** Buttons disable on submit, and the server ignores a second post for an item that is no longer a draft.
-- **A refused edit** returns the page with the edit box open, the typed values kept, the invalid field focused and its message under it. Empty text, an empty list, a table without caption or rows, a row whose cell count differs from the header, and a figure without a description (unless decorative) are refused.
-- **A refused upload** (no title, not a PDF by its first bytes, over 50 MB, no model key) returns the home page with the message and the typed title and course.
+### Review Item (signature)
+One row of the sheet, an `article` with: the gutter hole (open ring waiting, red ring flagged, green fill accepted, faded fill rejected); a mono bold sheet number and "Slide N, kind" label; the slide crop at a shared 0.45 scale with an "Open at full size" link; Samata's version with flag reasons in red above it; and Accept / Edit / Reject. Decided items collapse above the perforation behind a "Verified (n)" disclosure.
 
-## Accessibility rules
+### Data Table
+Caption bold and left; 2px ink rule under the header; hairline rows with green-bar banding; first column is a row header. Flagged cells get red-wash fill, bold red text, a 2px inset red outline, a `data-flag` attribute and a visually hidden "(flagged)".
 
-- WCAG 2.2 AA. `bun run e2e` runs axe-core on every student page and on the review page, plus dark-mode contrast, and must stay at 0 violations.
-- Visible focus everywhere: a 3px `--accent` outline.
-- Touch targets at least 44px (40px inside the profile switch).
-- One `h1` per page; every section has a heading; slide numbers are part of the heading text for screen readers.
-- `prefers-reduced-motion` turns off every transition and the busy animation.
-- Student pages are in Indonesian (`lang="id"`), lecturer pages in English.
+### Grid Editor
+Edits a table cell by cell in a bordered sheet: borderless cell inputs, bold header inputs, numeric cells right-aligned in mono, flagged cells red as in the data table. Each cell is labelled "Row N, <column>[, flagged]"; remove buttons turn red-wash on hover. The whole grid gets a 2px red border when invalid.
 
-## Changing the system
+### Tally
+A definition list between two dashed rules: label left, mono figure right. The flagged line turns bold red when non-zero.
 
-Change a token, not a view. Add a component class here when a view needs one, and keep the class names stable: `apps/api/scripts/e2e.ts` matches parts of the review markup (`class="source"`, `class="flag"`). Run `bun run check` and `bun run e2e` before committing.
+## Do's and Don'ts
+
+### Do:
+- **Do** build every list of items as rows on one sheet, hairline-divided with `even:` band rows.
+- **Do** mark the release gate with the dashed perforation and its words, and move decided items above it.
+- **Do** use the CSS custom properties; add dark values in the `prefers-color-scheme: dark` block rather than per component.
+- **Do** write lecturer pages in English and student pages in Indonesian with `lang="id"`.
+- **Do** meet WCAG 2.2 AA in light and dark; `bun run e2e` runs axe on both.
+- **Do** keep test hooks stable: grid labels "Row N, <column>[, flagged]", `td[data-flag]` on flagged cells, the "Caption" label, the "Save and accept" button, and the h1 "Verify before students see it".
+- **Do** give every status (hole, colour, lift) a text equivalent.
+
+### Don't:
+- **Don't** add a sidebar nav, stat cards or floating item cards.
+- **Don't** use red for anything but flags, errors and Reject.
+- **Don't** set words, labels or decoration in the mono face.
+- **Don't** add review chrome (holes, gutter, decisions, perforation) to student pages.
+- **Don't** add shadows beyond the single lift, or radii beyond 6px (holes excepted).
+- **Don't** replace native select and checkbox with custom widgets.

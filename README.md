@@ -10,11 +10,11 @@ Needs [Bun](https://bun.sh) 1.4 or later and poppler (`brew install poppler`, or
 
 ```sh
 bun install          # also installs the git hooks
-bun run build        # builds the React app (apps/web) that the server serves under /app
+bun run build        # builds the web app (apps/web) that the server serves
 bun start            # http://localhost:3000
 ```
 
-For frontend work, `bun run dev` runs the api on :3000 and Vite on :5173 (open http://localhost:5173/app/; `/api` calls are proxied to the api).
+For frontend work, `bun run dev` runs the api on :3000 and Vite on :5173 (open http://localhost:5173; API and image calls are proxied to the api).
 
 Open the page and press **Load the sample deck**. With no model key the app runs in demo mode (see Limitations). To convert your own PDFs, copy `.env.example` to `.env` and set a key:
 
@@ -51,8 +51,8 @@ CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the 
 
 The repo is a Bun workspace with two apps:
 
-- `apps/api`: the Hono server. It still renders the current pages as HTML, and it serves JSON under `/api` and the built web app under `/app`. Its `AppType` export gives the web app typed calls through the Hono RPC client.
-- `apps/web`: the new frontend, React with Vite, TanStack Router, Tailwind v4 and shadcn/ui (`components.json`). Its colours are the same tokens as the server-rendered pages. Pages move here one at a time; until a page moves, the server-rendered version stays the real one.
+- `apps/api`: the Hono server. It serves JSON under `/api`, the slide crops, and the built web app. The release gate runs here (`modules/student/gate.ts`): the student API only ever sends accepted items. Its `AppType` export gives the web app typed calls through the Hono RPC client.
+- `apps/web`: every page, in React with Vite, TanStack Router, Tailwind v4, shadcn/ui components restyled to the design system, and Lucide icons. The design system is documented in `docs/DESIGN.md`.
 
 Code map of `apps/api` (modular monolith, one folder per stage of the flow):
 
@@ -61,12 +61,12 @@ src/
   app.ts                  composes the modules behind the lecturer login
   server.ts               process entry: env, database, storage, Bun.serve
   shared/domain.ts        element, deck and review types and their Zod schemas
-  platform/               db (Postgres or PGlite), storage (disk or S3), html (page shell, escaping)
+  platform/               db (Postgres or PGlite), storage (disk or S3)
   modules/
     conversion/           llm providers, extractors and prompts, checks, the background pipeline
-    decks/                upload and deck list routes, deck and element repository
-    review/               lecturer review routes, review repository, review and edit views
-    student/              student routes, the release gate and profile rendering
+    decks/                upload and deck list API, deck and element repository
+    review/               lecturer review API, review repository, edit validation
+    student/              student API and the release gate
 ```
 
 Tests sit next to the code they cover (`*.test.ts`); `apps/api/scripts/e2e.ts` drives the whole app.
@@ -79,7 +79,7 @@ Tests sit next to the code they cover (`*.test.ts`); `apps/api/scripts/e2e.ts` d
 - Number checks need a PDF text layer. Slides without one are flagged as unchecked, so they never land in "passed every check".
 - Numbers are compared by digits, so 3,5 and 35 count as the same value.
 - No LMS integration yet. Upload is a standalone page; Moodle is planned.
-- No accounts or roles yet. The lecturer pages are open to anyone with the URL, so in this prototype a student could accept or reject items. The release gate holds against the student pages only. Roles come with LMS integration.
+- No accounts or roles yet. The lecturer pages sit behind one shared demo login (`samata` / `samata`), so anyone with it can accept or reject items. The release gate holds against the student pages and API. Roles come with LMS integration.
 - Lecturer edits are trusted and not re-checked.
 - Conversion runs in the background inside the app process. A restart mid-conversion marks that deck failed, so it must be uploaded again, and the app assumes a single instance.
 
