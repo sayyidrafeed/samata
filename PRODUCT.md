@@ -54,7 +54,7 @@ Anthology Ally already drafts AI alt text per image and asks the instructor to a
 ## Evidence on Hand
 
 - Sample deck: `fixtures/statistika/` (six slides, two planted errors), a hand-written stand-in for model output.
-- Conversion evals: gold labels for 61 pages of real statistics decks in `evals/gold/` (statistika, ugm-sdp02, unindra-02 to 05). No eval results are committed yet.
+- Conversion evals: gold labels for 61 pages of real statistics decks in `apps/api/evals/gold/` (statistika, ugm-sdp02, unindra-02 to 05). No eval results are committed yet.
 - Measured: seeded-error tests for checks and the release gate; 0 axe-core violations on student and review pages (`bun run e2e`).
 - Team survey of November 2026 (n=109) is cited in the abstract; part of its responses may have come through a paid survey-filling service, so it must be verified or qualified before reuse.
 - Absent, never to be fabricated: user interviews (1-2 volunteers planned), lecturer timing tests, pilot results, testimonials, institutional partners.

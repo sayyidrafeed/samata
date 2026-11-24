@@ -10,8 +10,11 @@ Needs [Bun](https://bun.sh) 1.4 or later and poppler (`brew install poppler`, or
 
 ```sh
 bun install          # also installs the git hooks
+bun run build        # builds the React app (apps/web) that the server serves under /app
 bun start            # http://localhost:3000
 ```
+
+For frontend work, `bun run dev` runs the api on :3000 and Vite on :5173 (open http://localhost:5173/app/; `/api` calls are proxied to the api).
 
 Open the page and press **Load the sample deck**. With no model key the app runs in demo mode (see Limitations). To convert your own PDFs, copy `.env.example` to `.env` and set a key:
 
@@ -21,7 +24,7 @@ Open the page and press **Load the sample deck**. With no model key the app runs
 
 By default the first provider with a key converts, and the check pass uses a different provider when a second key is set. With Netra alone both passes use the same model (see Limitations).
 
-Source PDFs, page renders and crops go to disk under `DATA_DIR/blobs` (default `data/`), or to any S3-compatible bucket when `S3_BUCKET` is set: Cloudflare R2, Google Cloud Storage interop, MinIO. The bucket stays private; the app serves every image through the release gate. The database is the Postgres server in `DATABASE_URL` when set (production), otherwise PGlite (Postgres in-process) under `DATA_DIR/pg`, so local runs need no database server.
+Source PDFs, page renders and crops go to disk under `DATA_DIR/blobs` (default `data/`, relative to where the server starts: `apps/api/data` with the root scripts), or to any S3-compatible bucket when `S3_BUCKET` is set: Cloudflare R2, Google Cloud Storage interop, MinIO. The bucket stays private; the app serves every image through the release gate. The database is the Postgres server in `DATABASE_URL` when set (production), otherwise PGlite (Postgres in-process) under `DATA_DIR/pg`, so local runs need no database server.
 
 ## Verify it
 
@@ -46,7 +49,12 @@ CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the 
 4. **Verify.** The lecturer sees flagged items first, each beside a crop of the original slide region with the disputed cells highlighted. Accept, edit, or reject per item. Items that passed every check can be accepted in one action. Every decision is versioned and timed.
 5. **Release.** Students receive only accepted items. The same verified document renders as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout.
 
-Code map (modular monolith, one folder per stage of the flow):
+The repo is a Bun workspace with two apps:
+
+- `apps/api`: the Hono server. It still renders the current pages as HTML, and it serves JSON under `/api` and the built web app under `/app`. Its `AppType` export gives the web app typed calls through the Hono RPC client.
+- `apps/web`: the new frontend, React with Vite, TanStack Router, Tailwind v4 and shadcn/ui (`components.json`). Its colours are the same tokens as the server-rendered pages. Pages move here one at a time; until a page moves, the server-rendered version stays the real one.
+
+Code map of `apps/api` (modular monolith, one folder per stage of the flow):
 
 ```text
 src/
@@ -61,11 +69,11 @@ src/
     student/              student routes, the release gate and profile rendering
 ```
 
-Tests sit next to the code they cover (`*.test.ts`); `scripts/e2e.ts` drives the whole app.
+Tests sit next to the code they cover (`*.test.ts`); `apps/api/scripts/e2e.ts` drives the whole app.
 
 ## Limitations
 
-- **Demo mode is simulated.** Without an API key, the sample deck's AI draft comes from `fixtures/statistika/`, hand-written to stand in for model output, with one misread table cell (301 as 381) and one value added that is not on the slide. It is not real model output, and the UI says so. The checks, review flow and release gate run for real on it.
+- **Demo mode is simulated.** Without an API key, the sample deck's AI draft comes from `apps/api/fixtures/statistika/`, hand-written to stand in for model output, with one misread table cell (301 as 381) and one value added that is not on the slide. It is not real model output, and the UI says so. The checks, review flow and release gate run for real on it.
 - **Netra has been tried, Gemini has not.** The model replies with JSON in plain text, which Zod checks; an unusable reply is retried once, then the deck is marked failed. A forced tool call was tried first and failed on DeepSeek: it only ever produced headings and paragraphs, and looped until its output was cut off. Bounding boxes from DeepSeek look plausible on the sample deck but have not been measured against real decks.
 - **With only Netra, the check pass is the same model** with a narrower prompt, so it catches fewer misreads than a second model family would. Set a second provider's key for a truly independent check.
 - Number checks need a PDF text layer. Slides without one are flagged as unchecked, so they never land in "passed every check".

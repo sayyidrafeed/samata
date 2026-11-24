@@ -1,39 +1,32 @@
 {
   "name": "samata",
   "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/server.ts",
-    "start": "bun src/server.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "bun test src evals",
-    "e2e": "bun scripts/e2e.ts",
-    "sample": "bun scripts/make-sample-deck.ts",
+    "dev": "bun run --parallel --filter '*' dev",
+    "start": "bun run --filter @samata/api start",
+    "build": "bun run --filter @samata/web build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter @samata/api test",
+    "e2e": "bun run --filter @samata/api e2e",
+    "sample": "bun run --filter @samata/api sample",
+    "eval": "bun run --filter @samata/api eval",
+    "verify:llm": "bun run --filter @samata/api verify:llm",
     "lint": "oxlint --max-warnings=0 --disable-nested-config",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run build",
     "verify": "bun run check && bun run e2e",
-    "verify:llm": "bun scripts/verify-llm.ts",
-    "prepare": "husky",
-    "eval": "bun evals/run.ts"
-  },
-  "dependencies": {
-    "@ai-sdk/google": "^4.0.124",
-    "@ai-sdk/openai-compatible": "^3.0.94",
-    "@electric-sql/pglite": "^0.5.17",
-    "ai": "^7.0.179",
-    "hono": "^4.13.20",
-    "zod": "^4.6.7"
+    "prepare": "husky"
   },
   "devDependencies": {
     "@oxlint/plugins": "^1.94.0",
-    "@types/bun": "^1.4.5",
-    "axe-core": "^4.14.1",
     "husky": "^9.1.7",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
-    "playwright-core": "^1.65.1",
     "typescript": "^7.0.2"
   },
   "packageManager": "bun@1.4.4"

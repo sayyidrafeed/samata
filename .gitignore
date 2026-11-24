@@ -1,8 +1,9 @@
 node_modules/
 data/
+dist/
 .env
 .audit/
-evals/.cache/
-evals/.work/
-evals/results/
-evals/gold/*/deck.pdf
+apps/api/evals/.cache/
+apps/api/evals/.work/
+apps/api/evals/results/
+apps/api/evals/gold/*/deck.pdf

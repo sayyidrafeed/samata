@@ -1,7 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
-  "ignorePatterns": [".agents/**", ".claude/**", "tools/oxlint/anti-slop/**", "node_modules/**"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react"],
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    "tools/oxlint/anti-slop/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/routeTree.gen.ts"
+  ],
   "jsPlugins": [
     {
       "name": "anti-slop",

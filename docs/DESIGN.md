@@ -2,7 +2,7 @@
 
 Samata is read by lecturers checking a deck and by students who may use a screen reader, magnification or a simplified layout. The design system serves both: plain server-rendered HTML, one stylesheet of tokens, and nothing that depends on JavaScript.
 
-Everything lives in `src/platform/html.ts`: the `CSS` string, the page shell (`page()`), the lecturer bar (`bar()`), the brand mark and the check mark. There is no build step and no CSS framework. Views in `src/modules/*/views.ts` use the class names below.
+Everything lives in `apps/api/src/platform/html.ts`: the `CSS` string, the page shell (`page()`), the lecturer bar (`bar()`), the brand mark and the check mark. There is no build step and no CSS framework. The React app in `apps/web` reads the same tokens from `apps/web/src/index.css`, mapped to the names shadcn/ui uses; change a token in both places. Views in `apps/api/src/modules/*/views.ts` use the class names below.
 
 ## Principles
 
@@ -75,7 +75,7 @@ The mark is two bars of equal length, an equals sign: *samata* means equality. I
 | `.last` (`.error`) | One line in the review progress bar saying what the last decision did, or why an edit was not saved |
 | `errorPage()` | 404 and 500 pages in the language of the side the request came from |
 
-Tables: rows are split by a 1px line, the header by a 2px line, no zebra stripes and no header fill. A column whose every cell is a number gets `data-num` (set in `src/modules/student/render.ts`) and is right-aligned, header included.
+Tables: rows are split by a 1px line, the header by a 2px line, no zebra stripes and no header fill. A column whose every cell is a number gets `data-num` (set in `apps/api/src/modules/student/render.ts`) and is right-aligned, header included.
 
 ## States
 
@@ -95,4 +95,4 @@ Tables: rows are split by a 1px line, the header by a 2px line, no zebra stripes
 
 ## Changing the system
 
-Change a token, not a view. Add a component class here when a view needs one, and keep the class names stable: `scripts/e2e.ts` matches parts of the review markup (`class="source"`, `class="flag"`). Run `bun run check` and `bun run e2e` before committing.
+Change a token, not a view. Add a component class here when a view needs one, and keep the class names stable: `apps/api/scripts/e2e.ts` matches parts of the review markup (`class="source"`, `class="flag"`). Run `bun run check` and `bun run e2e` before committing.

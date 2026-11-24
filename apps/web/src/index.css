@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* Same tokens as apps/api/src/platform/html.ts (see docs/DESIGN.md), under the names shadcn/ui components read. */
+:root {
+  color-scheme: light dark;
+  --background: #f3f4f6;
+  --card: #ffffff;
+  --muted: #eceef2;
+  --foreground: #141a26;
+  --muted-foreground: #4f5869;
+  --border: #e1e4ea;
+  --input: #a9afbb;
+  --ring: #1d4fa8;
+  --primary: #1d4fa8;
+  --primary-foreground: #ffffff;
+  --accent: #e6edf9;
+  --accent-foreground: #141a26;
+  --success: #146c45;
+  --success-soft: #e1f1e8;
+  --warning: #7a4100;
+  --warning-soft: #fff3dc;
+  --warning-line: #e9c27a;
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111419;
+    --card: #181c23;
+    --muted: #14171d;
+    --foreground: #e9ecf2;
+    --muted-foreground: #a6adbb;
+    --border: #252a33;
+    --input: #4b5465;
+    --ring: #93b4f2;
+    --primary: #93b4f2;
+    --primary-foreground: #0b1324;
+    --accent: #1c2638;
+    --accent-foreground: #e9ecf2;
+    --success: #72cf9e;
+    --success-soft: #13261c;
+    --warning: #ffd68a;
+    --warning-soft: #2c230e;
+    --warning-line: #5c4a1f;
+  }
+}
+
+@theme inline {
+  --font-sans:
+    "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --radius-sm: 6px;
+  --radius-md: var(--radius);
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+}
