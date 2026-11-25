@@ -41,6 +41,23 @@ create table if not exists review_events (
 alter table decks add column if not exists state text not null default 'ready'
   check (state in ('processing', 'ready', 'failed'));
 alter table decks add column if not exists error text;
+create table if not exists student_reports (
+  id serial primary key,
+  deck_id text not null references decks(id) on delete cascade,
+  element_id text not null references elements(id) on delete cascade,
+  profile text not null check (profile in ('screen-reader', 'simplified')),
+  reason text not null check (reason in ('wrong-number', 'missing-info', 'unclear-description', 'formatting', 'other')),
+  note text not null default '',
+  status text not null default 'open' check (status in ('open', 'resolved')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+create table if not exists profile_views (
+  id serial primary key,
+  deck_id text not null references decks(id) on delete cascade,
+  profile text not null check (profile in ('screen-reader', 'simplified')),
+  at timestamptz not null default now()
+);
 `;
 
 // jsonb values go in as objects: each driver serializes them (a pre-stringified value would land as a JSON string in Postgres).

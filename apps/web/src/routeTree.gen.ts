@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as MateriRouteImport } from './routes/materi'
 import { Route as DecksIdReviewRouteImport } from './routes/decks.$id.review'
 import { Route as DecksIdStudentRouteImport } from './routes/decks.$id.student'
@@ -17,6 +18,11 @@ import { Route as DecksIdStudentRouteImport } from './routes/decks.$id.student'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MateriRoute = MateriRouteImport.update({
@@ -37,12 +43,14 @@ const DecksIdStudentRoute = DecksIdStudentRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/materi': typeof MateriRoute
   '/decks/$id/review': typeof DecksIdReviewRoute
   '/decks/$id/student': typeof DecksIdStudentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/materi': typeof MateriRoute
   '/decks/$id/review': typeof DecksIdReviewRoute
   '/decks/$id/student': typeof DecksIdStudentRoute
@@ -50,20 +58,30 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/materi': typeof MateriRoute
   '/decks/$id/review': typeof DecksIdReviewRoute
   '/decks/$id/student': typeof DecksIdStudentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/materi' | '/decks/$id/review' | '/decks/$id/student'
+  fullPaths:
+    '/' | '/dashboard' | '/materi' | '/decks/$id/review' | '/decks/$id/student'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/materi' | '/decks/$id/review' | '/decks/$id/student'
-  id: '__root__' | '/' | '/materi' | '/decks/$id/review' | '/decks/$id/student'
+  to:
+    '/' | '/dashboard' | '/materi' | '/decks/$id/review' | '/decks/$id/student'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/materi'
+    | '/decks/$id/review'
+    | '/decks/$id/student'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   MateriRoute: typeof MateriRoute
   DecksIdReviewRoute: typeof DecksIdReviewRoute
   DecksIdStudentRoute: typeof DecksIdStudentRoute
@@ -76,6 +94,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/materi': {
@@ -104,6 +129,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   MateriRoute: MateriRoute,
   DecksIdReviewRoute: DecksIdReviewRoute,
   DecksIdStudentRoute: DecksIdStudentRoute,

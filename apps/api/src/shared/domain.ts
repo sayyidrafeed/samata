@@ -85,6 +85,40 @@ export type Profile = z.infer<typeof Profile>;
 
 export const PROFILES = Profile.options;
 
+export const ReportReason = z.enum([
+  "wrong-number",
+  "missing-info",
+  "unclear-description",
+  "formatting",
+  "other",
+]);
+
+export type ReportReason = z.infer<typeof ReportReason>;
+
+export const REPORT_REASONS = ReportReason.options;
+
+export const StudentReportInput = z.object({
+  profile: Profile,
+  reason: ReportReason,
+  note: z.string().trim().max(500).default(""),
+});
+
+export type StudentReportInput = z.infer<typeof StudentReportInput>;
+
+export type ReportStatus = "open" | "resolved";
+
+export type StudentReport = {
+  id: number;
+  deckId: string;
+  elementId: string;
+  profile: Profile;
+  reason: ReportReason;
+  note: string;
+  status: ReportStatus;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
 export const ReviewAction = z.enum(["accept", "reject", "edit"]);
 
 export type ReviewAction = z.infer<typeof ReviewAction>;

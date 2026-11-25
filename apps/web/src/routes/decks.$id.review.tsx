@@ -1,4 +1,4 @@
-import type { Content, Element } from "@samata/api/domain";
+import type { Content, Element, StudentReport } from "@samata/api/domain";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -121,9 +121,23 @@ function Unfinished({ deck }: { deck: Data["deck"] }) {
   );
 }
 
+function groupReports(reports: StudentReport[]) {
+  const byElement = new Map<string, StudentReport[]>();
+
+  for (const r of reports) {
+    const list = byElement.get(r.elementId);
+
+    if (list) list.push(r);
+    else byElement.set(r.elementId, [r]);
+  }
+
+  return byElement;
+}
+
 function Sheet({ data }: { data: Data }) {
   const { deck, stats } = data;
   const elements: Element[] = data.elements;
+  const reports: StudentReport[] = data.reports;
   const router = useRouter();
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [showDone, setShowDone] = useState(false);
@@ -132,11 +146,21 @@ function Sheet({ data }: { data: Data }) {
   const focusNext = useRef<string | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const numbers = sheetNumbers(elements);
+  const reportsByElement = groupReports(reports);
+
+  const reported = elements.filter(
+    (e) => e.status === "accepted" && (reportsByElement.get(e.id)?.length ?? 0) > 0,
+  );
 
   const queue = waiting(elements);
+  const activeQueue = [...reported, ...queue];
   const flagged = queue.filter((e) => e.checks.length > 0);
   const clean = queue.filter((e) => e.checks.length === 0);
-  const done = elements.filter((e) => e.status !== "draft");
+
+  const done = elements.filter(
+    (e) => e.status !== "draft" && (reportsByElement.get(e.id)?.length ?? 0) === 0,
+  );
+
   const released = elements.filter((e) => e.status === "accepted").length;
 
   // When the sheet appeared, so the time spent per item can be recorded.
@@ -153,7 +177,7 @@ function Sheet({ data }: { data: Data }) {
     focusNext.current = null;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [elements]);
+  }, [elements, reports]);
 
   const settle = async (el: Element, status: number, verb: string) => {
     if (status === 409) {
@@ -161,11 +185,13 @@ function Sheet({ data }: { data: Data }) {
         text: `${itemName(el)} was already decided; the sheet now shows its current state.`,
       });
     } else {
+      const remainingReported = reported.filter((e) => e.id !== el.id);
+
       const after = elements.map((e) =>
         e.id === el.id ? { ...e, status: "accepted" as const } : e,
       );
 
-      const next = nextAfter(elements, after, el.id);
+      const next = remainingReported[0]?.id ?? nextAfter(elements, after, el.id) ?? null;
 
       focusNext.current = next ?? "progress";
       setCurrentId(next);
@@ -187,11 +213,16 @@ function Sheet({ data }: { data: Data }) {
       return;
     }
 
-    await settle(
-      el,
-      res.status,
-      action === "accept" ? "accepted and released to students" : "rejected, hidden from students",
-    );
+    const hadReports = (reportsByElement.get(el.id)?.length ?? 0) > 0;
+
+    const verb =
+      action === "reject"
+        ? "rejected, hidden from students"
+        : hadReports
+          ? "kept as is and student report resolved"
+          : "accepted and released to students";
+
+    await settle(el, res.status, verb);
   };
 
   const save: Save = async (el, content: Content) => {
@@ -232,8 +263,8 @@ function Sheet({ data }: { data: Data }) {
     setNote({
       text: `${plural(accepted, "item")} that passed every check accepted and released to students.`,
     });
-    focusNext.current = flagged[0]?.id ?? "progress";
-    setCurrentId(flagged[0]?.id ?? null);
+    focusNext.current = reported[0]?.id ?? flagged[0]?.id ?? "progress";
+    setCurrentId(reported[0]?.id ?? flagged[0]?.id ?? null);
     setBulkBusy(false);
     await router.invalidate();
   };
@@ -241,7 +272,9 @@ function Sheet({ data }: { data: Data }) {
   const median = stats.median_seconds == null ? null : `${stats.median_seconds.toFixed(1)} s`;
 
   // The item to check next is lifted off the sheet; it starts as the first in the queue.
-  const current = queue.some((e) => e.id === currentId) ? currentId : (queue[0]?.id ?? null);
+  const current = activeQueue.some((e) => e.id === currentId)
+    ? currentId
+    : (activeQueue[0]?.id ?? null);
 
   const row = (el: Element) => (
     <ReviewItem
@@ -249,6 +282,7 @@ function Sheet({ data }: { data: Data }) {
       deckId={deck.id}
       el={el}
       no={numbers.get(el.id) ?? ""}
+      reports={reportsByElement.get(el.id) ?? []}
       current={el.id === current}
       onDecide={decide}
       onSave={save}
@@ -279,6 +313,7 @@ function Sheet({ data }: { data: Data }) {
             verified={done.length}
             total={elements.length}
             released={released}
+            reported={reports.length}
             flagged={flagged.length}
             clean={clean.length}
             median={median}
@@ -337,7 +372,7 @@ function Sheet({ data }: { data: Data }) {
                       className={cn("size-4 transition-transform", showDone && "rotate-90")}
                     />
                     Verified ({done.length}): {released} released to students,{" "}
-                    {done.length - released} rejected
+                    {elements.filter((e) => e.status === "rejected").length} rejected
                   </button>
                   <div id="done-list" hidden={!showDone}>
                     {done.map(row)}
@@ -354,7 +389,7 @@ function Sheet({ data }: { data: Data }) {
               </span>
             </div>
 
-            {queue.length === 0 ? (
+            {activeQueue.length === 0 ? (
               <div className="space-y-4 border-t border-rule px-5 py-8">
                 <p className="flex items-center gap-2 text-lg font-bold text-green">
                   <CircleCheck aria-hidden="true" className="size-5" />
@@ -372,6 +407,20 @@ function Sheet({ data }: { data: Data }) {
               </div>
             ) : (
               <>
+                {reported.length > 0 && (
+                  <Group
+                    id="reported-h"
+                    title={`Reported by students (${reported.length})`}
+                    count={reported.length}
+                    empty=""
+                  >
+                    <p className="px-5 pb-3 text-[0.9375rem]">
+                      Students reported an issue on these released items. Edit to fix and resolve,
+                      keep as is, or hide from students.
+                    </p>
+                    {reported.map(row)}
+                  </Group>
+                )}
                 <Group
                   id="flagged-h"
                   title={`Needs a closer look (${flagged.length})`}
@@ -436,11 +485,13 @@ function Tally(t: {
   verified: number;
   total: number;
   released: number;
+  reported: number;
   flagged: number;
   clean: number;
   median: string | null;
 }) {
   const red = t.flagged > 0 && "font-bold text-red";
+  const redReport = t.reported > 0 && "font-bold text-red";
 
   return (
     <div id="progress" tabIndex={-1} className="outline-none">
@@ -451,6 +502,12 @@ function Tally(t: {
       <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-dashed border-rule-strong py-3 text-[0.9375rem]">
         <dt>Released to students</dt>
         <dd className="text-right font-mono">{t.released}</dd>
+        {t.reported > 0 && (
+          <>
+            <dt className={cn(redReport)}>Student reports, open</dt>
+            <dd className={cn("text-right font-mono", redReport)}>{t.reported}</dd>
+          </>
+        )}
         <dt className={cn(red)}>Flagged, waiting</dt>
         <dd className={cn("text-right font-mono", red)}>{t.flagged}</dd>
         <dt>Passed checks, waiting</dt>

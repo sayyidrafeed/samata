@@ -50,6 +50,9 @@ export function LecturerShell({ children, here }: { children: React.ReactNode; h
             <Link to="/" className={navLink} activeOptions={{ exact: true }}>
               Decks
             </Link>
+            <Link to="/dashboard" className={navLink}>
+              Barrier overview
+            </Link>
             <Link to="/materi" search={{ profile: "screen-reader" }} className={navLink}>
               Student catalogue
             </Link>

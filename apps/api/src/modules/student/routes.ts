@@ -1,13 +1,19 @@
+import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
+import { z } from "zod";
 import type { Db } from "../../platform/db.ts";
 import type { BlobStore } from "../../platform/storage.ts";
+import { Profile, StudentReportInput } from "../../shared/domain.ts";
 import { blobKey } from "../conversion/pipeline.ts";
 import { deckElements, getDeck, getElement, releasedDecks } from "../decks/repository.ts";
+import { createStudentReport, recordProfileView } from "../review/repository.ts";
 import { releasedSlides } from "./gate.ts";
+
+const ProfileQuery = z.object({ profile: z.string().optional() });
 
 // Paths students open without the lecturer login, the web app's pages and assets included; the auth layer reads this.
 export const STUDENT_PATH =
-  /^\/(materi|decks\/\w+\/(student|crop\/[\w-]+\.png)|api\/(materi|student\/decks\/\w+)|assets\/[\w.-]+|favicon\.svg)$/;
+  /^\/(materi|decks\/\w+\/(student|crop\/[\w-]+\.png)|api\/(materi|student\/decks\/\w+(?:\/elements\/[\w-]+\/report)?)|assets\/[\w.-]+|favicon\.svg)$/;
 
 export function studentRoutes(db: Db, store: BlobStore) {
   return (
@@ -24,10 +30,16 @@ export function studentRoutes(db: Db, store: BlobStore) {
           200,
         ),
       )
-      .get("/api/student/decks/:id", async (c) => {
+      .get("/api/student/decks/:id", zValidator("query", ProfileQuery), async (c) => {
         const deck = await getDeck(db, c.req.param("id"));
 
         if (!deck) return c.json({ error: "not found" }, 404);
+
+        const profile = Profile.safeParse(c.req.valid("query").profile);
+
+        if (deck.state === "ready" && profile.success) {
+          await recordProfileView(db, deck.id, profile.data);
+        }
 
         const slides =
           deck.state === "ready" ? releasedSlides(deck, await deckElements(db, deck.id)) : [];
@@ -45,6 +57,23 @@ export function studentRoutes(db: Db, store: BlobStore) {
           200,
         );
       })
+      .post(
+        "/api/student/decks/:id/elements/:elementId/report",
+        zValidator("json", StudentReportInput),
+        async (c) => {
+          const deckId = c.req.param("id");
+          const el = await getElement(db, c.req.param("elementId"));
+
+          // Release gate: only accepted items can be reported, so held or rejected items cannot be probed.
+          if (!el || el.deckId !== deckId || el.status !== "accepted") {
+            return c.json({ error: "not found" }, 404);
+          }
+
+          const report = await createStudentReport(db, deckId, el.id, c.req.valid("json"));
+
+          return c.json({ report }, 201);
+        },
+      )
       // The same release gate as the student API, so a held item's image never leaks.
       .get("/decks/:id/crop/:file{[\\w-]+\\.png}", async (c) => {
         const el = await getElement(db, c.req.param("file").replace(/\.png$/, ""));

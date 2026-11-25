@@ -13,7 +13,7 @@ import type { BlobStore } from "./platform/storage.ts";
 // The web app (apps/web), built into dist. Its pages are client routes served from one index.html.
 const WEB_DIST = join(import.meta.dir, "../../web/dist");
 
-const PAGE = /^\/(|materi|decks\/\w+\/(review|student))$/;
+const PAGE = /^\/(|dashboard|materi|decks\/\w+\/(review|student))$/;
 
 async function webPage(status: 200 | 404) {
   const index = Bun.file(join(WEB_DIST, "index.html"));

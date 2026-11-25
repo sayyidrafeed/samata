@@ -70,20 +70,35 @@ export async function failInterruptedDecks(db: Db) {
   );
 }
 
-export type DeckProgress = { total: number; drafts: number; flagged: number; released: number };
+export type DeckProgress = {
+  total: number;
+  drafts: number;
+  flagged: number;
+  released: number;
+  openReports: number;
+};
 
 export async function listDecks(db: Db): Promise<(Deck & DeckProgress)[]> {
-  const rows = await db.rows<DeckRow & DeckProgress>(
+  const rows = await db.rows<
+    DeckRow & Omit<DeckProgress, "openReports"> & { open_reports: number }
+  >(
     `select d.*, count(e.id)::int as total,
   (count(e.id) filter (where e.status = 'draft'))::int as drafts,
   (count(e.id) filter (where e.status = 'draft' and jsonb_array_length(v.checks) > 0))::int as flagged,
-  (count(e.id) filter (where e.status = 'accepted'))::int as released
+  (count(e.id) filter (where e.status = 'accepted'))::int as released,
+  coalesce(r.open_reports, 0)::int as open_reports
 from decks d
 left join elements e on e.deck_id = d.id
 left join lateral (
   select checks from element_versions where element_id = e.id order by version desc limit 1
 ) v on true
-group by d.id
+left join (
+  select deck_id, count(*)::int as open_reports
+  from student_reports
+  where status = 'open'
+  group by deck_id
+) r on r.deck_id = d.id
+group by d.id, r.open_reports
 order by d.created_at desc`,
   );
 
@@ -93,6 +108,7 @@ order by d.created_at desc`,
     drafts: r.drafts,
     flagged: r.flagged,
     released: r.released,
+    openReports: r.open_reports,
   }));
 }
 
