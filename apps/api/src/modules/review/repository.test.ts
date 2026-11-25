@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { openDb } from "../../platform/db.ts";
+import { createDeck, finishDeck, getElement, listDecks } from "../decks/repository.ts";
+import {
+  barrierDashboard,
+  createStudentReport,
+  openReportsForDeck,
+  recordProfileView,
+  review,
+} from "./repository.ts";
+
+test("student reports reopen accepted items for review and feed the barrier dashboard", async () => {
+  const db = await openDb();
+
+  try {
+    await createDeck(db, {
+      id: "deck1",
+      title: "Penyajian Data",
+      course: "Statistika Dasar",
+      pageCount: 2,
+      mode: "fixture",
+      model: "demo",
+    });
+
+    await finishDeck(db, "deck1", [
+      {
+        id: "deck1-1-0",
+        page: 1,
+        ord: 0,
+        bbox: [100, 100, 300, 900],
+        content: { kind: "paragraph", text: "Jumlah mahasiswa adalah 381." },
+        checks: [{ code: "invented-number", message: "Not found on the source slide: 381." }],
+      },
+      {
+        id: "deck1-2-0",
+        page: 2,
+        ord: 0,
+        bbox: [200, 100, 400, 900],
+        content: { kind: "paragraph", text: "Ringkasan materi." },
+        checks: [],
+      },
+    ]);
+
+    const el = (await getElement(db, "deck1-1-0"))!;
+
+    await review(db, el, "accept", 8.5);
+    await recordProfileView(db, "deck1", "screen-reader");
+    await recordProfileView(db, "deck1", "simplified");
+    await recordProfileView(db, "deck1", "screen-reader");
+
+    await createStudentReport(db, "deck1", "deck1-1-0", {
+      profile: "screen-reader",
+      reason: "wrong-number",
+      note: "Di slide tertulis 301, bukan 381.",
+    });
+
+    const open = await openReportsForDeck(db, "deck1");
+
+    assert.equal(open.length, 1);
+    assert.equal(open[0]?.reason, "wrong-number");
+
+    const decks = await listDecks(db);
+
+    assert.equal(decks[0]?.openReports, 1);
+
+    const before = await barrierDashboard(db);
+
+    assert.equal(before.totals.openReports, 1);
+    assert.equal(before.totals.resolvedReports, 0);
+    assert.equal(before.totals.profileViews, 3);
+    assert.deepEqual(before.profileDemand, [
+      { profile: "screen-reader", views: 2 },
+      { profile: "simplified", views: 1 },
+    ]);
+    assert.deepEqual(before.checkBarriers, [{ code: "invented-number", count: 1 }]);
+    assert.equal(before.openReports.length, 1);
+
+    const updated = (await getElement(db, "deck1-1-0"))!;
+
+    await review(db, updated, "edit", 6.0, {
+      kind: "paragraph",
+      text: "Jumlah mahasiswa adalah 301.",
+    });
+
+    assert.equal((await openReportsForDeck(db, "deck1")).length, 0);
+
+    const after = await barrierDashboard(db);
+
+    assert.equal(after.totals.openReports, 0);
+    assert.equal(after.totals.resolvedReports, 1);
+    assert.deepEqual(after.reportReasons, [{ reason: "wrong-number", open: 0, resolved: 1 }]);
+  } finally {
+    await db.close();
+  }
+});

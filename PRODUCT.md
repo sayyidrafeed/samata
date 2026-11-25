@@ -34,17 +34,17 @@ Anthology Ally already drafts AI alt text per image and asks the instructor to a
 
 - Competition entry for STACK 2026 (GDG on Campus ITB), Case 1: Smarter Campus and Learning. Team Antek Antek Vitek. Semifinal proposal and 2-minute video due 30 November 2026; Top 10 announced 7 December; Final Day 16 December in Bandung. All submissions, video and pitch are in English.
 - Pilot scope: one course, Statistika Dasar, starting with PDF slide decks. Video captions are planned, not built.
-- Lecturer flow: upload PDF, background conversion, review queue (flagged items first), accept / edit / reject, release. Student flow: public catalogue at `/materi`, then the deck in a chosen reading profile.
-- Planned: Moodle integration via LTI 1.3 (Moodle was the most common LMS in the team survey), a student error-report loop back to the lecturer queue, keyboard-navigable charts.
+- Lecturer flow: upload PDF, background conversion, review queue (student reports and flagged items first, inline crop + full-slide inspector), accept / edit / reject, release, and an aggregate barrier overview (`/dashboard`) without student diagnoses. Student flow: public catalogue at `/materi`, reading the deck in a chosen profile, and anonymous error reporting on any released item back to the lecturer queue.
+- Planned: Moodle integration via LTI 1.3 (Moodle was the most common LMS in the team survey), keyboard-navigable charts (Olli-style tree), and video captions.
 
 ## Capabilities and Constraints
 
-- Stack: Bun, Hono, server-rendered HTML strings, Zod, Vercel AI SDK, poppler, Postgres (PGlite locally). No client framework, no build step. Every action is a real form or link.
+- Stack: Bun workspace monorepo with `apps/api` (Hono JSON API, Zod, Vercel AI SDK, poppler, Postgres / PGlite, disk or S3/R2 blobs) and `apps/web` (React, Vite, TanStack Router, Tailwind v4, shadcn/ui components restyled to `docs/DESIGN.md`).
 - Models: DeepSeek V4.1 Flash on NetraRuntime by default, Gemini optional. Without a key the app runs in demo mode on a hand-written fixture, and the UI must say so.
 - Lecturer pages sit behind a single shared demo login; there are no accounts or roles yet.
 - Number checks need a PDF text layer; slides without one are flagged as unchecked.
 - Competition rules bind the product: planned features must never be presented as finished, and simulated data or mockups must be labelled.
-- Open: whether students can report errors back (planned), and when LMS integration replaces the standalone upload page.
+- Open: when LMS integration replaces the standalone upload page and shared demo login.
 
 ## Brand Commitments
 

@@ -119,11 +119,27 @@ function deckStatus(d: Deck) {
 
   if (d.drafts > 0)
     return {
-      icon: d.flagged ? Flag : Presentation,
-      tone: d.flagged ? "text-red" : "text-green",
-      label: d.flagged ? `${d.flagged} flagged` : "Ready to verify",
-      detail: `${verified} of ${plural(d.total, "item")} verified. Students see ${d.released}.`,
+      icon: d.flagged || d.openReports ? Flag : Presentation,
+      tone: d.flagged || d.openReports ? "text-red" : "text-green",
+      label: d.flagged
+        ? `${d.flagged} flagged`
+        : d.openReports
+          ? plural(d.openReports, "student report")
+          : "Ready to verify",
+      detail: `${verified} of ${plural(d.total, "item")} verified. Students see ${d.released}.${
+        d.openReports ? ` ${plural(d.openReports, "student report")} open.` : ""
+      }`,
       action: verified ? "Continue review" : "Start review",
+      primary: true,
+    };
+
+  if (d.openReports > 0)
+    return {
+      icon: Flag,
+      tone: "text-red",
+      label: plural(d.openReports, "student report"),
+      detail: `All ${d.total} verified, ${d.released} released. ${plural(d.openReports, "item")} reported by students for re-checking.`,
+      action: "Review reports",
       primary: true,
     };
 

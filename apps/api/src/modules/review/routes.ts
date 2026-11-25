@@ -7,7 +7,13 @@ import { Content } from "../../shared/domain.ts";
 import { blobKey } from "../conversion/pipeline.ts";
 import { deckElements, getDeck, getElement } from "../decks/repository.ts";
 import { checkEdit } from "./edit.ts";
-import { review, reviewStats } from "./repository.ts";
+import {
+  barrierDashboard,
+  openReportCountForElement,
+  openReportsForDeck,
+  review,
+  reviewStats,
+} from "./repository.ts";
 
 // shownAt is when the item appeared on the lecturer's screen, so the time spent on it can be recorded.
 const Timed = z.object({ shownAt: z.number().optional() });
@@ -15,22 +21,43 @@ const Timed = z.object({ shownAt: z.number().optional() });
 const secondsSince = (shownAt?: number) =>
   shownAt && shownAt > 0 ? (Date.now() - shownAt) / 1000 : null;
 
+async function canDecide(db: Db, status: string, elementId: string) {
+  if (status === "draft") return true;
+
+  if (status === "accepted") return (await openReportCountForElement(db, elementId)) > 0;
+
+  return false;
+}
+
 export function reviewRoutes(db: Db, store: BlobStore) {
   return new Hono()
+    .get("/api/dashboard", async (c) => c.json(await barrierDashboard(db), 200))
     .get("/api/decks/:id/review", async (c) => {
       const deck = await getDeck(db, c.req.param("id"));
 
       if (!deck) return c.json({ error: "not found" }, 404);
 
-      return c.json(
-        { deck, elements: await deckElements(db, deck.id), stats: await reviewStats(db, deck.id) },
-        200,
-      );
+      const [elements, stats, reports] = await Promise.all([
+        deckElements(db, deck.id),
+        reviewStats(db, deck.id),
+        openReportsForDeck(db, deck.id),
+      ]);
+
+      return c.json({ deck, elements, stats, reports }, 200);
     })
     .get("/review/decks/:id{\\w+}/crop/:file{[\\w-]+\\.png}", async (c) => {
       const png = await store.get(
         blobKey.crop(c.req.param("id"), c.req.param("file").replace(/\.png$/, "")),
       );
+
+      return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
+    })
+    .get("/review/decks/:id{\\w+}/page/:file{\\d+\\.png}", async (c) => {
+      const page = Number(c.req.param("file").replace(/\.png$/, ""));
+
+      if (!Number.isInteger(page) || page < 1) return c.notFound();
+
+      const png = await store.get(blobKey.page(c.req.param("id"), page));
 
       return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
     })
@@ -54,8 +81,8 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
         if (!el) return c.json({ error: "not found" }, 404);
 
-        // A decision is made once. A repeated post (double click, two tabs) changes nothing.
-        if (el.status !== "draft") return c.json({ element: el }, 409);
+        // A decision is made once unless a student report reopened an accepted item.
+        if (!(await canDecide(db, el.status, el.id))) return c.json({ element: el }, 409);
 
         const { action, shownAt } = c.req.valid("json");
 
@@ -72,7 +99,7 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
         if (!el) return c.json({ error: "not found" }, 404);
 
-        if (el.status !== "draft") return c.json({ element: el }, 409);
+        if (!(await canDecide(db, el.status, el.id))) return c.json({ element: el }, 409);
 
         const { content, shownAt } = c.req.valid("json");
 

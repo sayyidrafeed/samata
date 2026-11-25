@@ -197,11 +197,29 @@ const chart = review.elements.find((e) => e.page === 4 && e.content.kind === "fi
 
 assert.equal((await asLecturer(`${base}/review/decks/${deckId}/crop/${table.id}.png`)).status, 200);
 
+assert.equal((await asLecturer(`${base}/review/decks/${deckId}/page/3.png`)).status, 200);
+
+assert.equal((await fetch(`${base}/review/decks/${deckId}/page/3.png`)).status, 401);
+
 assert.equal((await fetch(`${base}/decks/${deckId}/crop/${table.id}.png`)).status, 404);
+
+assert.equal(
+  (
+    await fetch(`${base}/api/student/decks/${deckId}/elements/${table.id}/report`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ profile: "screen-reader", reason: "wrong-number", note: "test" }),
+    })
+  ).status,
+  404,
+);
 
 assert.doesNotMatch(await studentJson("/api/materi"), new RegExp(deckId));
 
-ok("nothing released before review", "student API, image route and catalogue hold every item");
+ok(
+  "nothing released before review",
+  "student API, image route, report gate and catalogue hold every item",
+);
 
 assert.equal((await postJson(`/api/decks/${deckId}/accept-clean`)).status, 200);
 
@@ -374,6 +392,62 @@ const figureSrc = await (
 
 assert.equal((await fetch(base + figureSrc)).status, 200);
 
+// Student reports an issue on a verified item without logging in; it reaches the lecturer queue and dashboard.
+await studentTab.getByRole("button", { name: /Laporkan kesalahan pada Slide 3, tabel/ }).click();
+
+await studentTab.getByLabel("Catatan tambahan (opsional)").fill("Mohon cek ulang judul tabel.");
+
+await studentTab.getByRole("button", { name: "Kirim laporan" }).click();
+
+await studentTab.waitForSelector("text=Laporan terkirim ke dosen untuk diperiksa ulang");
+
+const dashBefore = z
+  .object({
+    totals: z.object({
+      openReports: z.number(),
+      profileViews: z.number(),
+    }),
+    checkBarriers: z.array(z.object({ code: z.string(), count: z.number() })),
+  })
+  .parse(await (await asLecturer(`${base}/api/dashboard`)).json());
+
+assert.equal(dashBefore.totals.openReports, 1);
+
+assert.ok(dashBefore.totals.profileViews >= 3, `profileViews ${dashBefore.totals.profileViews}`);
+
+assert.ok(dashBefore.checkBarriers.length > 0, "automated check barriers recorded");
+
+ok(
+  "student error report reaches the dashboard and review queue",
+  "anonymous report + aggregate profile views",
+);
+
+await open(tab, `/decks/${deckId}/review`);
+
+assert.match(await tab.locator("main").innerText(), /Reported by students \(1\)/);
+
+await tab
+  .getByRole("button", { name: /^Inspect slide/ })
+  .first()
+  .click();
+
+await tab.waitForSelector('dialog[open] img[alt^="Full slide"]');
+
+await tab.getByRole("button", { name: "Close" }).click();
+
+ok("full-slide inspect dialog opens and closes cleanly", "review page modal");
+
+await tab.getByRole("button", { name: /^Keep as is/ }).click();
+
+await tab.waitForSelector("text=kept as is and student report resolved");
+
+assert.equal(
+  (await postJson(`/api/elements/${table.id}/decide`, { action: "reject" })).status,
+  409,
+);
+
+ok("lecturer resolves student report and lock resumes", "report cleared, repeat returns 409");
+
 ok("students open their pages without a login", "catalogue, student page and released images");
 
 ok(
@@ -444,6 +518,7 @@ ok("a decision moves focus to the next item", "edit in the cell grid, then the f
 
 for (const path of [
   "/",
+  "/dashboard",
   "/materi",
   studentPath,
   `${studentPath}?profile=simplified`,
@@ -471,13 +546,14 @@ await tab.emulateMedia({ colorScheme: "dark" });
 for (const [page, path] of [
   [studentTab, studentPath],
   [tab, draftReviewPath],
+  [tab, "/dashboard"],
 ] as const) {
   const dark = await axe(await open(page, path), ["color-contrast"]);
 
   assert.deepEqual(dark, [], `dark mode contrast on ${path}`);
 }
 
-ok("axe-core contrast, dark mode", "student view and review page");
+ok("axe-core contrast, dark mode", "student view, review page and barrier overview");
 
 const brokenBucket: BlobStore = {
   ...disk,

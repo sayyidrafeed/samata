@@ -46,8 +46,8 @@ CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the 
 1. **Ingest.** poppler renders each page to PNG and reads its PDF text layer.
 2. **Convert once.** The model reads the page image plus text layer and returns a canonical list of elements (heading, paragraph, list, table, figure) with bounding boxes, following the NCAM/DIAGRAM Center rules for describing images: decide if decorative, a short description, a long description, the data behind any chart, and unreadable values listed instead of guessed.
 3. **Check.** A second, independent extraction (a different model when two providers are configured) reads the tables and charts again. Samata flags any number in the output that is not on the slide, any number on the slide that no element mentions, and any table cell where the two extractions disagree.
-4. **Verify.** The lecturer sees flagged items first, each beside a crop of the original slide region with the disputed cells highlighted. Accept, edit, or reject per item. Items that passed every check can be accepted in one action. Every decision is versioned and timed.
-5. **Release.** Students receive only accepted items. The same verified document renders as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout.
+4. **Verify.** The lecturer sees student-reported and flagged items first, each beside a readable crop of the original slide region (with an inline full-slide inspector) and disputed cells highlighted. Accept, edit, or reject per item. Items that passed every check can be accepted in one action. Every decision is versioned and timed.
+5. **Release & feedback.** Students receive only accepted items, rendered as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout. Students can anonymously report issues on any released item back to the lecturer's queue, and lecturers see an aggregate barrier overview (`/dashboard`) without student identities or diagnoses.
 
 The repo is a Bun workspace with two apps:
 

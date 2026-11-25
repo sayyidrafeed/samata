@@ -202,12 +202,12 @@ Square-shouldered and bold, labels always paired with an icon or alone, never ic
 - **Labels:** bold 0.9375rem ink. The edit form's "Caption" label is relied on by tests.
 
 ### Navigation
-- **Lecturer:** green header bar, brand mark and "Samata", then Decks and Student catalogue. Inactive links in on-header-soft; active link bold on a 12% white wash. The current deck title sits right-aligned from `md`.
+- **Lecturer:** green header bar, brand mark and "Samata", then Decks, Barrier overview and Student catalogue. Inactive links in on-header-soft; active link bold on a 12% white wash. The current deck title or view name sits right-aligned from `md`.
 - **Student:** sheet-coloured header with a hairline, the mark in green, "Ruang mahasiswa", and a segmented reading-profile switch (Pembaca layar / Sederhana) whose current option is filled green.
 - Both shells have a skip link and focus the new h1 after navigation.
 
 ### Review Item (signature)
-One row of the sheet, an `article` with: the gutter hole (open ring waiting, red ring flagged, green fill accepted, faded fill rejected); a mono bold sheet number and "Slide N, kind" label; the slide crop at a shared 0.45 scale with an "Open at full size" link; Samata's version with flag reasons in red above it; and Accept / Edit / Reject. Decided items collapse above the perforation behind a "Verified (n)" disclosure.
+One row of the sheet, an `article` with: the gutter hole (open ring waiting, red ring flagged or student-reported, green fill accepted, faded fill rejected); a mono bold sheet number and "Slide N, kind" label; a readable slide crop (0.85 scale with a 440px readable floor capped at natural size) with an inline **Inspect slide** dialog (full slide with bounding-box overlay or full-resolution crop) and an "Open crop" link; Samata's version with student reports or flag reasons in red above it; and Accept / Edit / Reject. Decided items without open student reports collapse above the perforation behind a "Verified (n)" disclosure.
 
 ### Data Table
 Caption bold and left; 2px ink rule under the header; hairline rows with green-bar banding; first column is a row header. Flagged cells get red-wash fill, bold red text, a 2px inset red outline, a `data-flag` attribute and a visually hidden "(flagged)".
