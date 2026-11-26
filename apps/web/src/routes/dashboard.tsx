@@ -69,7 +69,7 @@ function BarrierOverview() {
   usePage("Barrier overview — Samata", "en");
 
   return (
-    <LecturerShell here="Barrier overview">
+    <LecturerShell>
       <h1 className="text-[2rem] leading-tight font-bold">Barrier overview</h1>
       <p className="mt-2 max-w-[70ch] text-ink-soft">
         Aggregate view of slide accessibility barriers, reading profile usage and student error
@@ -143,6 +143,15 @@ function BarrierOverview() {
             <h2 id="open-reports-h" className="text-lg font-bold">
               Open student reports ({data.openReports.length})
             </h2>
+            {data.reportReasons.length > 0 && (
+              <p className="mt-1 text-sm text-ink-soft">
+                All-time report breakdown:{" "}
+                {data.reportReasons
+                  .map((r) => `${REASON_LABEL[r.reason]} (${r.open} open, ${r.resolved} resolved)`)
+                  .join(" · ")}
+                .
+              </p>
+            )}
             {data.openReports.length === 0 ? (
               <p className="mt-2 flex items-center gap-2 text-ink-soft">
                 <CircleCheck aria-hidden="true" className="size-4 text-green" />
@@ -153,16 +162,19 @@ function BarrierOverview() {
                 <table className="w-full border-collapse text-[0.9375rem]">
                   <thead>
                     <tr className="border-b-2 border-ink">
-                      <th scope="col" className="px-3 py-2 text-left font-bold">
+                      <th scope="col" className="px-2.5 py-2 text-left font-bold sm:px-3">
                         Deck &amp; item
                       </th>
-                      <th scope="col" className="px-3 py-2 text-left font-bold">
+                      <th scope="col" className="px-2.5 py-2 text-left font-bold sm:px-3">
                         Barrier reported
                       </th>
-                      <th scope="col" className="px-3 py-2 text-left font-bold">
+                      <th
+                        scope="col"
+                        className="hidden px-3 py-2 text-left font-bold sm:table-cell"
+                      >
                         Profile
                       </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
+                      <th scope="col" className="px-2.5 py-2 text-right font-bold sm:px-3">
                         Action
                       </th>
                     </tr>
@@ -170,27 +182,31 @@ function BarrierOverview() {
                   <tbody>
                     {data.openReports.map((r) => (
                       <tr key={r.id} className="border-b border-rule even:bg-band">
-                        <th scope="row" className="px-3 py-2.5 text-left font-normal">
+                        <th scope="row" className="px-2.5 py-2.5 text-left font-normal sm:px-3">
                           <span className="font-bold">{r.deckTitle}</span>
                           <span className="block text-sm text-ink-soft">
-                            {r.course} &middot; Slide {r.page}, {r.kind}
+                            {r.course} &middot; Slide <span className="font-mono">{r.page}</span>,{" "}
+                            {r.kind}
                           </span>
                         </th>
-                        <td className="px-3 py-2.5">
+                        <td className="px-2.5 py-2.5 sm:px-3">
                           <span className="flex items-center gap-1.5 font-bold text-red">
                             <Flag aria-hidden="true" className="size-3.5 shrink-0" />
                             {REASON_LABEL[r.reason]}
                           </span>
+                          <span className="block text-sm text-ink-soft sm:hidden">
+                            {PROFILE_LABEL[r.profile]}
+                          </span>
                           {r.note && <span className="mt-0.5 block text-sm">{r.note}</span>}
                         </td>
-                        <td className="px-3 py-2.5 text-sm text-ink-soft">
+                        <td className="hidden px-3 py-2.5 text-sm text-ink-soft sm:table-cell">
                           {PROFILE_LABEL[r.profile]}
                         </td>
-                        <td className="px-3 py-2.5 text-right">
+                        <td className="px-2.5 py-2.5 text-right sm:px-3">
                           <Link
                             to="/decks/$id/review"
                             params={{ id: r.deckId }}
-                            className="font-bold text-green"
+                            className="inline-flex min-h-9 items-center font-bold text-green"
                           >
                             Review
                           </Link>
@@ -302,49 +318,6 @@ function BarrierOverview() {
             )}
           </section>
 
-          {data.reportReasons.length > 0 && (
-            <section aria-labelledby="reasons-h" className="border-t border-rule px-5 py-5">
-              <h2 id="reasons-h" className="text-lg font-bold">
-                Student report categories
-              </h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full border-collapse text-[0.9375rem]">
-                  <thead>
-                    <tr className="border-b-2 border-ink">
-                      <th scope="col" className="px-3 py-2 text-left font-bold">
-                        Category
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
-                        Open
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
-                        Resolved
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.reportReasons.map((r) => (
-                      <tr key={r.reason} className="border-b border-rule even:bg-band">
-                        <th scope="row" className="px-3 py-2.5 text-left font-normal">
-                          {REASON_LABEL[r.reason]}
-                        </th>
-                        <td
-                          className={cn(
-                            "px-3 py-2.5 text-right font-mono",
-                            r.open > 0 && "font-bold text-red",
-                          )}
-                        >
-                          {r.open}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono">{r.resolved}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
           <section aria-labelledby="decks-readiness-h" className="border-t border-rule px-5 py-5">
             <h2 id="decks-readiness-h" className="text-lg font-bold">
               Deck accessibility readiness
@@ -356,49 +329,62 @@ function BarrierOverview() {
                 <table className="w-full border-collapse text-[0.9375rem]">
                   <thead>
                     <tr className="border-b-2 border-ink">
-                      <th scope="col" className="px-3 py-2 text-left font-bold">
+                      <th scope="col" className="px-2.5 py-2 text-left font-bold sm:px-3">
                         Deck
                       </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
+                      <th scope="col" className="px-2.5 py-2 text-right font-bold sm:px-3">
                         Released
                       </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
-                        Open reports
+                      <th scope="col" className="px-2.5 py-2 text-right font-bold sm:px-3">
+                        Reports
                       </th>
-                      <th scope="col" className="px-3 py-2 text-right font-bold">
-                        Student views
+                      <th
+                        scope="col"
+                        className="hidden px-3 py-2 text-right font-bold sm:table-cell"
+                      >
+                        Views
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.decks.map((d) => (
-                      <tr key={d.id} className="border-b border-rule even:bg-band">
-                        <th scope="row" className="px-3 py-2.5 text-left font-normal">
-                          <Link
-                            to="/decks/$id/review"
-                            params={{ id: d.id }}
-                            className="font-bold text-ink hover:text-green"
+                    {data.decks.map((d) => {
+                      const views = d.screenReaderViews + d.simplifiedViews;
+
+                      return (
+                        <tr key={d.id} className="border-b border-rule even:bg-band">
+                          <th scope="row" className="px-2.5 py-2.5 text-left font-normal sm:px-3">
+                            <Link
+                              to="/decks/$id/review"
+                              params={{ id: d.id }}
+                              className="inline-flex min-h-9 items-center font-bold text-ink hover:text-green"
+                            >
+                              {d.title}
+                            </Link>
+                            <span className="block text-sm text-ink-soft">
+                              {d.course} (#<span className="font-mono">{d.id}</span>)
+                              <span className="sm:hidden">
+                                {" "}
+                                &middot; <span className="font-mono">{views}</span> views
+                              </span>
+                            </span>
+                          </th>
+                          <td className="px-2.5 py-2.5 text-right font-mono sm:px-3">
+                            {d.released} / {d.total}
+                          </td>
+                          <td
+                            className={cn(
+                              "px-2.5 py-2.5 text-right font-mono sm:px-3",
+                              d.openReports > 0 && "font-bold text-red",
+                            )}
                           >
-                            {d.title}
-                          </Link>
-                          <span className="block text-sm text-ink-soft">{d.course}</span>
-                        </th>
-                        <td className="px-3 py-2.5 text-right font-mono">
-                          {d.released} / {d.total}
-                        </td>
-                        <td
-                          className={cn(
-                            "px-3 py-2.5 text-right font-mono",
-                            d.openReports > 0 && "font-bold text-red",
-                          )}
-                        >
-                          {d.openReports}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono">
-                          {d.screenReaderViews + d.simplifiedViews}
-                        </td>
-                      </tr>
-                    ))}
+                            {d.openReports}
+                          </td>
+                          <td className="hidden px-3 py-2.5 text-right font-mono sm:table-cell">
+                            {views}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

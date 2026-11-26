@@ -190,7 +190,9 @@ export function Editor({
       {fields}
       <div className="flex flex-wrap gap-2 pt-1">
         <Button type="submit" variant="primary" disabled={saving}>
-          {saving && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {saving && (
+            <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+          )}
           Save and accept
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>

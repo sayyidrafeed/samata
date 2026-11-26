@@ -9,7 +9,10 @@ import { deckElements, getDeck, getElement, releasedDecks } from "../decks/repos
 import { createStudentReport, recordProfileView } from "../review/repository.ts";
 import { releasedSlides } from "./gate.ts";
 
-const ProfileQuery = z.object({ profile: z.string().optional() });
+const ProfileQuery = z.object({
+  profile: z.string().optional(),
+  preview: z.string().optional(),
+});
 
 // Paths students open without the lecturer login, the web app's pages and assets included; the auth layer reads this.
 export const STUDENT_PATH =
@@ -35,9 +38,10 @@ export function studentRoutes(db: Db, store: BlobStore) {
 
         if (!deck) return c.json({ error: "not found" }, 404);
 
-        const profile = Profile.safeParse(c.req.valid("query").profile);
+        const query = c.req.valid("query");
+        const profile = Profile.safeParse(query.profile);
 
-        if (deck.state === "ready" && profile.success) {
+        if (deck.state === "ready" && profile.success && query.preview !== "1") {
           await recordProfileView(db, deck.id, profile.data);
         }
 
@@ -82,7 +86,12 @@ export function studentRoutes(db: Db, store: BlobStore) {
 
         const png = await store.get(blobKey.crop(el.deckId, el.id));
 
-        return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
+        return png
+          ? c.body(png, 200, {
+              "content-type": "image/png",
+              "cache-control": "private, max-age=3600",
+            })
+          : c.notFound();
       })
   );
 }

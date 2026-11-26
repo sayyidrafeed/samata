@@ -30,23 +30,23 @@ export function SkipLink({ children }: { children: React.ReactNode }) {
 }
 
 const navLink =
-  "rounded-sm px-3 py-2 text-[0.9375rem] text-on-header-soft no-underline hover:bg-white/10 hover:text-on-header aria-[current=page]:bg-white/12 aria-[current=page]:text-on-header aria-[current=page]:font-bold";
+  "inline-flex min-h-10 items-center rounded-sm px-3 py-1.5 text-[0.9375rem] text-on-header-soft no-underline hover:bg-header-hover hover:text-on-header aria-[current=page]:bg-header-active aria-[current=page]:text-on-header aria-[current=page]:font-bold";
 
-// The lecturer shell: a printer-green bar with the mark, the product name and two destinations.
+// The lecturer shell: a printer-green bar with the mark, the product name and navigation.
 export function LecturerShell({ children, here }: { children: React.ReactNode; here?: string }) {
   return (
     <>
       <SkipLink>Skip to content</SkipLink>
       <header className="bg-header text-on-header">
-        <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-6 px-4 sm:px-8">
+        <div className="mx-auto flex min-h-14 max-w-[90rem] flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 sm:px-8">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-lg font-bold text-on-header no-underline"
+            className="flex min-h-10 items-center gap-2.5 text-lg font-bold text-on-header no-underline"
           >
             <BrandMark />
             Samata
           </Link>
-          <nav aria-label="Lecturer" className="flex min-w-0 items-center gap-1">
+          <nav aria-label="Lecturer" className="flex min-w-0 flex-wrap items-center gap-1">
             <Link to="/" className={navLink} activeOptions={{ exact: true }}>
               Decks
             </Link>

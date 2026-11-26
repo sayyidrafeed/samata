@@ -47,7 +47,7 @@ function NotFoundPage() {
 
   return student ? (
     <StudentShell>
-      <h1 className="text-3xl font-bold">Halaman tidak ditemukan</h1>
+      <h1 className="text-[2rem] leading-tight font-bold">Halaman tidak ditemukan</h1>
       <p className="mt-3">Alamat ini tidak mengarah ke materi mana pun.</p>
       <p className="mt-6">
         <Link to="/materi" search={{ profile: "screen-reader" }} className="font-bold text-green">
@@ -57,7 +57,7 @@ function NotFoundPage() {
     </StudentShell>
   ) : (
     <LecturerShell>
-      <h1 className="text-3xl font-bold">Page not found</h1>
+      <h1 className="text-[2rem] leading-tight font-bold">Page not found</h1>
       <p className="mt-3">This address does not lead to a deck or page.</p>
       <p className="mt-6">
         <Link to="/" className="font-bold text-green">
@@ -75,12 +75,12 @@ function ErrorPage({ message }: { message: string }) {
 
   const body = student ? (
     <>
-      <h1 className="text-3xl font-bold">Terjadi kesalahan</h1>
+      <h1 className="text-[2rem] leading-tight font-bold">Terjadi kesalahan</h1>
       <p className="mt-3">Halaman ini gagal dimuat. Muat ulang halaman, atau coba lagi nanti.</p>
     </>
   ) : (
     <>
-      <h1 className="text-3xl font-bold">Something went wrong</h1>
+      <h1 className="text-[2rem] leading-tight font-bold">Something went wrong</h1>
       <p className="mt-3">This page could not load. Reload it, or try again in a minute.</p>
       <p className="mt-2 text-sm text-ink-soft">{message}</p>
     </>

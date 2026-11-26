@@ -54,24 +54,53 @@ function Home() {
           </p>
 
           <section aria-labelledby="how-h" className="mt-8">
-            <h2 id="how-h" className="sr-only">
-              How a deck reaches students
-            </h2>
-            <ol className="grid border-y border-rule sm:grid-cols-5">
-              {STEPS.map(([name, detail], i) => (
-                <li
-                  key={name}
-                  className="border-rule px-3 py-3 even:bg-band sm:border-r sm:last:border-r-0"
+            {decks.length === 0 ? (
+              <>
+                <h2 id="how-h" className="sr-only">
+                  How a deck reaches students
+                </h2>
+                <ol className="grid overflow-hidden rounded-md border border-rule bg-sheet sm:grid-cols-5">
+                  {STEPS.map(([name, detail], i) => (
+                    <li
+                      key={name}
+                      className="border-b border-rule px-3 py-3 last:border-b-0 even:bg-band sm:border-r sm:border-b-0 sm:last:border-r-0"
+                    >
+                      <span className="font-mono text-sm text-ink-soft">{i + 1}</span>
+                      <b className="mt-0.5 block">{name}</b>
+                      <span className="mt-1 block text-sm leading-snug text-ink-soft">
+                        {detail}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <details className="rounded-md border border-rule bg-sheet">
+                <summary
+                  id="how-h"
+                  className="cursor-pointer px-4 py-3 text-sm font-bold text-green"
                 >
-                  <span className="font-mono text-sm text-ink-soft">{i + 1}</span>
-                  <b className="mt-0.5 block">{name}</b>
-                  <span className="mt-1 block text-sm leading-snug text-ink-soft">{detail}</span>
-                </li>
-              ))}
-            </ol>
+                  How a deck reaches students (5 steps)
+                </summary>
+                <ol className="grid border-t border-rule sm:grid-cols-5">
+                  {STEPS.map(([name, detail], i) => (
+                    <li
+                      key={name}
+                      className="border-b border-rule px-3 py-3 last:border-b-0 even:bg-band sm:border-r sm:border-b-0 sm:last:border-r-0"
+                    >
+                      <span className="font-mono text-sm text-ink-soft">{i + 1}</span>
+                      <b className="mt-0.5 block">{name}</b>
+                      <span className="mt-1 block text-sm leading-snug text-ink-soft">
+                        {detail}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
           </section>
 
-          <section aria-labelledby="decks-h" className="mt-10">
+          <section aria-labelledby="decks-h" className="mt-8">
             <h2 id="decks-h" className="text-xl font-bold">
               Your decks
             </h2>
@@ -90,7 +119,7 @@ function Home() {
           </section>
         </div>
 
-        <AddDeck canUpload={canUpload} />
+        <AddDeck canUpload={canUpload} hasDecks={decks.length > 0} />
       </div>
     </LecturerShell>
   );
@@ -165,7 +194,10 @@ function DeckRow({ deck: d }: { deck: Deck }) {
           </Link>
         </h3>
         <p className="mt-0.5 text-ink-soft">
-          {d.course}, {plural(d.pageCount, "slide")}
+          {d.course}, {plural(d.pageCount, "slide")}{" "}
+          <span className="text-sm">
+            (#<span className="font-mono">{d.id}</span>)
+          </span>
         </p>
         <p className={cn("mt-2 flex items-center gap-1.5 font-bold", s.tone)}>
           <s.icon
@@ -195,7 +227,11 @@ function DeckRow({ deck: d }: { deck: Deck }) {
       </div>
       <div className="flex flex-wrap items-center gap-2 self-center">
         <Button asChild variant="ghost">
-          <Link to="/decks/$id/student" params={{ id: d.id }} search={{ profile: "screen-reader" }}>
+          <Link
+            to="/decks/$id/student"
+            params={{ id: d.id }}
+            search={{ profile: "screen-reader", preview: "1" }}
+          >
             Student view
           </Link>
         </Button>
@@ -209,7 +245,7 @@ function DeckRow({ deck: d }: { deck: Deck }) {
   );
 }
 
-function AddDeck({ canUpload }: { canUpload: boolean }) {
+function AddDeck({ canUpload, hasDecks }: { canUpload: boolean; hasDecks: boolean }) {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"sample" | "upload" | null>(null);
@@ -266,13 +302,13 @@ function AddDeck({ canUpload }: { canUpload: boolean }) {
           {canUpload ? "." : " that has two planted errors for the checks to catch."}
         </p>
         <Button
-          variant="primary"
+          variant={hasDecks ? "outline" : "primary"}
           className="h-auto min-h-10 w-full py-2 whitespace-normal"
           onClick={loadSample}
           disabled={busy !== null}
         >
           {busy === "sample" ? (
-            <LoaderCircle aria-hidden="true" className="animate-spin" />
+            <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
           ) : (
             <Presentation aria-hidden="true" />
           )}
@@ -287,8 +323,8 @@ function AddDeck({ canUpload }: { canUpload: boolean }) {
         <h3 className="font-bold">Upload your own PDF</h3>
         {!canUpload && (
           <p role="note" className="rounded-sm bg-band px-3 py-2.5 text-sm">
-            No model key is set (NETRA_API_KEY or GEMINI_API_KEY), so only the sample deck can be
-            converted.
+            Demo mode is active: live AI conversion is turned off on this server, so only the sample
+            deck above can be converted right now.
           </p>
         )}
         {error && (
@@ -302,36 +338,41 @@ function AddDeck({ canUpload }: { canUpload: boolean }) {
             {error}
           </p>
         )}
-        <div className="space-y-1.5">
-          <Label htmlFor="title">Title</Label>
-          <Input id="title" name="title" required maxLength={200} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="course">Course</Label>
-          <Input id="course" name="course" required maxLength={120} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="pdf">PDF file</Label>
-          <Input
-            id="pdf"
-            name="pdf"
-            type="file"
-            accept="application/pdf,.pdf"
-            required
-            aria-describedby="pdf-hint"
-          />
-          <p id="pdf-hint" className="text-sm text-ink-soft">
-            A PDF export of the slides, up to {MAX_PDF_MB} MB.
-          </p>
-        </div>
-        <Button type="submit" className="w-full" disabled={busy !== null}>
-          {busy === "upload" ? (
-            <LoaderCircle aria-hidden="true" className="animate-spin" />
-          ) : (
-            <FileUp aria-hidden="true" />
-          )}
-          Upload and convert
-        </Button>
+        <fieldset disabled={!canUpload || busy !== null} className="space-y-4 disabled:opacity-60">
+          <div className="space-y-1.5">
+            <Label htmlFor="title">Title</Label>
+            <Input id="title" name="title" required maxLength={200} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="course">Course</Label>
+            <Input id="course" name="course" required maxLength={120} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="pdf">PDF file</Label>
+            <Input
+              id="pdf"
+              name="pdf"
+              type="file"
+              accept="application/pdf,.pdf"
+              required
+              aria-describedby="pdf-hint"
+            />
+            <p id="pdf-hint" className="text-sm text-ink-soft">
+              A PDF export of the slides, up to {MAX_PDF_MB} MB.
+            </p>
+          </div>
+          <Button type="submit" className="w-full" disabled={!canUpload || busy !== null}>
+            {busy === "upload" ? (
+              <LoaderCircle
+                aria-hidden="true"
+                className="animate-spin motion-reduce:animate-none"
+              />
+            ) : (
+              <FileUp aria-hidden="true" />
+            )}
+            Upload and convert
+          </Button>
+        </fieldset>
       </form>
     </section>
   );

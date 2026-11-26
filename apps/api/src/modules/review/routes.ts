@@ -16,17 +16,27 @@ import {
 } from "./repository.ts";
 
 // shownAt is when the item appeared on the lecturer's screen, so the time spent on it can be recorded.
-const Timed = z.object({ shownAt: z.number().optional() });
+const Timed = z.object({ shownAt: z.number().optional(), revise: z.boolean().optional() });
 
 const secondsSince = (shownAt?: number) =>
   shownAt && shownAt > 0 ? (Date.now() - shownAt) / 1000 : null;
 
-async function canDecide(db: Db, status: string, elementId: string) {
+async function canDecide(
+  db: Db,
+  status: string,
+  elementId: string,
+  action: "accept" | "reject" | "edit",
+  revise?: boolean,
+) {
   if (status === "draft") return true;
 
-  if (status === "accepted") return (await openReportCountForElement(db, elementId)) > 0;
+  if (status === "accepted" && (await openReportCountForElement(db, elementId)) > 0) return true;
 
-  return false;
+  if (!revise) return false;
+
+  if (action === "edit") return true;
+
+  return action === "reject" ? status === "accepted" : status === "rejected";
 }
 
 export function reviewRoutes(db: Db, store: BlobStore) {
@@ -50,7 +60,12 @@ export function reviewRoutes(db: Db, store: BlobStore) {
         blobKey.crop(c.req.param("id"), c.req.param("file").replace(/\.png$/, "")),
       );
 
-      return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
+      return png
+        ? c.body(png, 200, {
+            "content-type": "image/png",
+            "cache-control": "private, max-age=3600",
+          })
+        : c.notFound();
     })
     .get("/review/decks/:id{\\w+}/page/:file{\\d+\\.png}", async (c) => {
       const page = Number(c.req.param("file").replace(/\.png$/, ""));
@@ -59,7 +74,12 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
       const png = await store.get(blobKey.page(c.req.param("id"), page));
 
-      return png ? c.body(png, 200, { "content-type": "image/png" }) : c.notFound();
+      return png
+        ? c.body(png, 200, {
+            "content-type": "image/png",
+            "cache-control": "private, max-age=3600",
+          })
+        : c.notFound();
     })
     .post("/api/decks/:id/accept-clean", async (c) => {
       let accepted = 0;
@@ -81,10 +101,11 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
         if (!el) return c.json({ error: "not found" }, 404);
 
-        // A decision is made once unless a student report reopened an accepted item.
-        if (!(await canDecide(db, el.status, el.id))) return c.json({ element: el }, 409);
+        const { action, shownAt, revise } = c.req.valid("json");
 
-        const { action, shownAt } = c.req.valid("json");
+        // Guard against accidental double-clicks unless a student report reopened the item or the lecturer explicitly revises.
+        if (!(await canDecide(db, el.status, el.id, action, revise)))
+          return c.json({ element: el }, 409);
 
         await review(db, el, action, secondsSince(shownAt));
 
@@ -99,9 +120,10 @@ export function reviewRoutes(db: Db, store: BlobStore) {
 
         if (!el) return c.json({ error: "not found" }, 404);
 
-        if (!(await canDecide(db, el.status, el.id))) return c.json({ element: el }, 409);
+        const { content, shownAt, revise } = c.req.valid("json");
 
-        const { content, shownAt } = c.req.valid("json");
+        if (!(await canDecide(db, el.status, el.id, "edit", revise)))
+          return c.json({ element: el }, 409);
 
         if (content.kind !== el.content.kind)
           return c.json({ field: "kind", message: `This item is a ${el.content.kind}.` }, 400);
