@@ -535,7 +535,12 @@ function Sheet({ data }: { data: Data }) {
               </Button>
             )}
           </div>
-          {activeQueue.length > 0 && <ShortcutHint />}
+          {/* Keyboard shortcuts mean nothing on a phone, and the list would push the queue further down. */}
+          {activeQueue.length > 0 && (
+            <div className="hidden lg:block">
+              <ShortcutHint />
+            </div>
+          )}
         </aside>
 
         <div className="min-w-0">
@@ -571,11 +576,17 @@ function Sheet({ data }: { data: Data }) {
               )}
             </section>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm font-bold text-green">
+            {/* Keyed on the count, so each item that crosses the line replays the pulse once. */}
+            <div
+              key={released}
+              className="release-line flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm font-bold text-green"
+            >
               <Scissors aria-hidden="true" className="size-4 shrink-0 -scale-x-100" />
               <span aria-hidden="true" className="perforation h-[2px] min-w-0 flex-1" />
               <span className="w-full text-right sm:w-auto">
-                Release line: students see only what is above it
+                Release line: students see{" "}
+                <span className="font-mono tabular-nums">{released}</span> of{" "}
+                <span className="font-mono tabular-nums">{elements.length}</span> items above it
               </span>
             </div>
 

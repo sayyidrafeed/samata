@@ -566,6 +566,36 @@ assert.match(await tab.locator("main").innerText(), /Needs a closer look \(2\)/)
 
 ok("review page shows the flags", "381 highlighted in its cell, demo mode labelled");
 
+const flaggedTable = tab.locator("article", { hasText: "Slide 3, table" });
+
+assert.match(await flaggedTable.innerText(), /The slide shows 301, but the draft says 381\./);
+
+// Releasing a flagged item takes a second step that restates the evidence; cancelling changes nothing.
+await flaggedTable.locator('[data-action="accept"]').click();
+
+assert.match(await flaggedTable.innerText(), /Release this item with its flag still open\?/);
+
+await flaggedTable.getByRole("button", { name: "Cancel" }).click();
+
+assert.equal(await flaggedTable.locator('[data-action="accept"]').count(), 1);
+
+// Keyboard focus on a shared Button must draw a visible ring (a key press first, so focus counts as keyboard focus).
+await tab.keyboard.press("Tab");
+
+await flaggedTable.locator('[data-action="edit"]').focus();
+
+assert.equal(
+  await flaggedTable
+    .locator('[data-action="edit"]')
+    .evaluate((b) => getComputedStyle(b).outlineStyle),
+  "solid",
+);
+
+ok(
+  "flag evidence reads as one comparison, and a flagged release needs confirming",
+  "slide 301 vs draft 381; Accept as is asks first; focus ring visible",
+);
+
 // Keyboard shortcut 'i' opens the full-slide inspector on the lifted queue item.
 await tab.keyboard.press("i");
 

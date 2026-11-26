@@ -155,6 +155,7 @@ export type BarrierDashboard = {
   totals: {
     decksReady: number;
     decksTotal: number;
+    decksDemo: number;
     elementsTotal: number;
     elementsReleased: number;
     elementsDraft: number;
@@ -194,22 +195,33 @@ export type BarrierDashboard = {
   }[];
 };
 
+type DeckCounts = { ready: number; total: number; demo: number };
+
+type ElementCounts = { total: number; released: number; drafts: number; flagged: number };
+
+type ReportCounts = { open: number; resolved: number };
+
 function buildTotals(
-  deckRow: { ready: number; total: number } | undefined,
-  elemRow: { total: number; released: number; drafts: number; flagged: number } | undefined,
-  reportRow: { open: number; resolved: number } | undefined,
+  deckRow: DeckCounts | undefined,
+  elemRow: ElementCounts | undefined,
+  reportRow: ReportCounts | undefined,
   timingRow: { median_seconds: number | null } | undefined,
   profileViews: number,
 ): BarrierDashboard["totals"] {
+  const decks = deckRow ?? { ready: 0, total: 0, demo: 0 };
+  const elements = elemRow ?? { total: 0, released: 0, drafts: 0, flagged: 0 };
+  const reports = reportRow ?? { open: 0, resolved: 0 };
+
   return {
-    decksReady: deckRow?.ready ?? 0,
-    decksTotal: deckRow?.total ?? 0,
-    elementsTotal: elemRow?.total ?? 0,
-    elementsReleased: elemRow?.released ?? 0,
-    elementsDraft: elemRow?.drafts ?? 0,
-    elementsFlagged: elemRow?.flagged ?? 0,
-    openReports: reportRow?.open ?? 0,
-    resolvedReports: reportRow?.resolved ?? 0,
+    decksReady: decks.ready,
+    decksTotal: decks.total,
+    decksDemo: decks.demo,
+    elementsTotal: elements.total,
+    elementsReleased: elements.released,
+    elementsDraft: elements.drafts,
+    elementsFlagged: elements.flagged,
+    openReports: reports.open,
+    resolvedReports: reports.resolved,
     profileViews,
     medianSeconds: timingRow?.median_seconds ?? null,
   };
@@ -227,9 +239,10 @@ export async function barrierDashboard(db: Db): Promise<BarrierDashboard> {
     openRows,
     deckRows,
   ] = await Promise.all([
-    db.rows<{ ready: number; total: number }>(
+    db.rows<{ ready: number; total: number; demo: number }>(
       `select count(*)::int as total,
-                (count(*) filter (where state = 'ready'))::int as ready
+                (count(*) filter (where state = 'ready'))::int as ready,
+                (count(*) filter (where mode = 'fixture'))::int as demo
          from decks`,
     ),
     db.rows<{ total: number; released: number; drafts: number; flagged: number }>(

@@ -1,6 +1,6 @@
 import type { CheckCode, Profile, ReportReason } from "@samata/api/domain";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CircleCheck, Flag, ShieldCheck } from "lucide-react";
+import { CircleCheck, Flag, Info, ShieldCheck } from "lucide-react";
 import { LecturerShell } from "@/components/brand.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { api, load } from "@/lib/api.ts";
@@ -85,6 +85,19 @@ function BarrierOverview() {
           disability diagnoses. Reading profile counts reflect anonymous page opens.
         </span>
       </p>
+      {totals.decksDemo > 0 && (
+        <p
+          role="note"
+          className="mt-3 flex max-w-[72ch] items-start gap-2 rounded-sm border border-dashed border-rule-strong bg-sheet px-4 py-3 text-sm"
+        >
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
+          <span>
+            <b>Includes demo data.</b> {totals.decksDemo} of {totals.decksTotal} decks are the demo
+            sample deck, whose AI draft and planted errors are hand-written. Their counts are not
+            real usage.
+          </span>
+        </p>
+      )}
 
       <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="space-y-5 self-start lg:sticky lg:top-6" aria-label="Aggregate summary">

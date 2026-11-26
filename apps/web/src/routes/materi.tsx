@@ -126,7 +126,14 @@ function Catalogue() {
                         search={{ profile }}
                         className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-3 py-4 no-underline hover:underline"
                       >
-                        <span className="text-lg font-bold text-green">{d.title}</span>
+                        <span className="text-lg font-bold text-green">
+                          {d.title}
+                          {d.demo && (
+                            <span className="ml-2 rounded-sm border border-dashed border-rule-strong px-1.5 py-0.5 align-middle text-xs font-normal text-ink-soft">
+                              Contoh demo
+                            </span>
+                          )}
+                        </span>
                         <span className="text-sm text-ink-soft">
                           {d.pageCount} slide, {d.released} bagian terverifikasi
                         </span>
