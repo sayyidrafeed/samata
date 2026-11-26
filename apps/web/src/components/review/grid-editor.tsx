@@ -1,10 +1,11 @@
 import type { DataTable } from "@samata/api/domain";
 import { Columns3, Rows3, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 
 const cellInput =
-  "h-9 w-full min-w-[6rem] bg-transparent px-2 text-[0.9375rem] text-ink outline-none focus-visible:bg-sheet focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-green";
+  "h-9 w-full min-w-[4.5rem] bg-transparent px-2 text-[0.9375rem] text-ink focus-visible:bg-sheet focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-green";
 
 const NUMBER = /^[-+]?[\d.,\s]+%?$/;
 
@@ -52,9 +53,21 @@ export function GridEditor({
       rows: table.rows.map((row) => row.filter((_, i) => i !== c)),
     });
 
+  const scroller = useRef<HTMLDivElement>(null);
+
+  // On a narrow screen the flagged cell can sit past the right edge; bring it into view when the grid opens.
+  useEffect(() => {
+    const box = scroller.current;
+    const cell = box?.querySelector<HTMLElement>("td[data-flagged]");
+
+    if (box && cell && cell.offsetLeft + cell.offsetWidth > box.clientWidth)
+      box.scrollLeft = cell.offsetLeft - box.clientWidth / 2 + cell.offsetWidth / 2;
+  }, []);
+
   return (
     <div className="space-y-2">
       <div
+        ref={scroller}
         id={id}
         role="group"
         aria-label="Table cells"
@@ -100,6 +113,7 @@ export function GridEditor({
                 {Array.from({ length: Math.max(width, row.length) }, (_, c) => (
                   <td
                     key={c}
+                    data-flagged={isFlagged(r + 1, c) || undefined}
                     className={cn(
                       "border-r border-rule p-0 last:border-r-0",
                       isFlagged(r + 1, c) && "bg-red-wash outline-2 -outline-offset-2 outline-red",

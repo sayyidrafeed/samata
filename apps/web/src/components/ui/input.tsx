@@ -2,7 +2,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils.ts";
 
 export const fieldClass =
-  "w-full min-w-0 rounded-sm border border-rule-strong bg-sheet px-3 text-base text-ink transition-[border-color,box-shadow] outline-none placeholder:text-ink-soft focus-visible:border-green focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green aria-invalid:border-red aria-invalid:outline-red disabled:opacity-55";
+  "w-full min-w-0 rounded-sm border border-rule-strong bg-sheet px-3 text-base text-ink transition-[border-color,box-shadow] placeholder:text-ink-soft focus-visible:border-green focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-green aria-invalid:border-red aria-invalid:outline-red disabled:opacity-55";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (

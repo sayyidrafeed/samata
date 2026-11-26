@@ -60,7 +60,14 @@ export type CheckCode =
   | "unreadable-value"
   | "no-text-layer";
 
-export type Check = { code: CheckCode; message: string; cells?: [number, number][] };
+// values holds the numbers a check is about, as written on the slide or in the draft, so the review can
+// state the comparison plainly. Checks stored before it existed have none.
+export type Check = {
+  code: CheckCode;
+  message: string;
+  cells?: [number, number][];
+  values?: string[];
+};
 
 export type Status = "draft" | "accepted" | "rejected";
 

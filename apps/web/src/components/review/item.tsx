@@ -1,5 +1,6 @@
 import type {
   BBox,
+  Check as CheckResult,
   Content,
   Element,
   ElementVersion,
@@ -247,6 +248,117 @@ function SlideCrop({
 
 export const itemName = (el: Element) => `Slide ${el.page}, ${el.content.kind}`;
 
+const valuesOf = (checks: CheckResult[], code: CheckResult["code"]) =>
+  checks.filter((c) => c.code === code).flatMap((c) => c.values ?? []);
+
+const list = (values: string[]) => values.join("; ");
+
+const isAre = (values: string[]) => (values.length === 1 ? "is" : "are");
+
+// The one comparison a lecturer needs before anything else: what the slide says against the draft.
+export function evidenceLine(checks: CheckResult[]) {
+  const invented = valuesOf(checks, "invented-number");
+  const missing = valuesOf(checks, "missing-numbers");
+  const has = (code: CheckResult["code"]) => checks.some((c) => c.code === code);
+
+  if (invented.length && missing.length)
+    return `The slide shows ${list(missing)}, but the draft says ${list(invented)}.`;
+
+  if (invented.length)
+    return `The draft has ${list(invented)}, which ${isAre(invented)} not on the slide.`;
+
+  if (missing.length) return `The slide has ${list(missing)}, which the draft leaves out.`;
+
+  if (has("unverifiable-numbers"))
+    return "These numbers could not be checked automatically. Compare every value with the slide.";
+
+  if (has("no-text-layer"))
+    return "This slide has no text layer, so its numbers were not checked. Compare them by eye.";
+
+  if (has("table-cell") || has("row-mismatch") || has("table-shape"))
+    return "A table cell may not match the slide. Compare the highlighted cell.";
+
+  if (has("unreadable-value")) return "The model could not read part of this figure.";
+
+  return checks[0]?.message ?? "";
+}
+
+function WhyFlagged({ checks, cells }: { checks: CheckResult[]; cells: number }) {
+  return (
+    <div className="space-y-2 rounded-sm bg-red-wash px-3.5 py-3 text-red">
+      <p className="flex items-start gap-1.5 font-bold">
+        <Flag aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>
+          <span className="sr-only">Flagged: </span>
+          {evidenceLine(checks)}
+        </span>
+      </p>
+      {cells > 0 && (
+        <p className="pl-6 text-sm">The highlighted cell is the value to compare with the slide.</p>
+      )}
+      <details className="pl-6 text-sm">
+        <summary className="cursor-pointer font-bold">All checks ({checks.length})</summary>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          {checks.map((c, i) => (
+            <li key={i}>{c.message}</li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
+// Releasing an item that still carries a flag takes a second, deliberate step that restates the evidence.
+function ConfirmRelease({
+  evidence,
+  busy,
+  onRelease,
+  onEdit,
+  onCancel,
+}: {
+  evidence: string;
+  busy: boolean;
+  onRelease: () => void;
+  onEdit: () => void;
+  onCancel: () => void;
+}) {
+  const message = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    message.current?.focus();
+  }, []);
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="space-y-3 rounded-md border-2 border-red bg-sheet p-4"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+    >
+      <p ref={message} id={id} tabIndex={-1} className="font-bold text-ink outline-none">
+        Release this item with its flag still open? {evidence} Students will get it exactly as
+        shown.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" onClick={onEdit} disabled={busy}>
+          <Pencil aria-hidden="true" />
+          Fix it first
+        </Button>
+        <Button variant="danger" onClick={onRelease} disabled={busy}>
+          <Check aria-hidden="true" />
+          Release anyway
+        </Button>
+        <Button variant="ghost" onClick={onCancel} disabled={busy}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function StudentReportsBox({ reports }: { reports: StudentReport[] }) {
   return (
     <div className="space-y-1.5 rounded-sm bg-red-wash px-3.5 py-3 text-red">
@@ -386,7 +498,7 @@ function VersionHistory({
 }
 
 function ItemActions({
-  no,
+  name,
   current,
   isFlagged,
   hasReports,
@@ -395,7 +507,7 @@ function ItemActions({
   onEdit,
   onReject,
 }: {
-  no: string;
+  name: string;
   current: boolean;
   isFlagged: boolean;
   hasReports: boolean;
@@ -416,7 +528,7 @@ function ItemActions({
       >
         <Check aria-hidden="true" />
         {hasReports ? "Keep as is" : isFlagged ? "Accept as is" : "Accept"}
-        <span className="sr-only"> {no}</span>
+        <span className="sr-only">, {name}</span>
       </Button>
       <Button
         data-action="edit"
@@ -426,12 +538,12 @@ function ItemActions({
       >
         <Pencil aria-hidden="true" />
         {hasReports ? "Edit & resolve" : "Edit"}
-        <span className="sr-only"> {no}</span>
+        <span className="sr-only">, {name}</span>
       </Button>
       <Button data-action="reject" variant="danger" onClick={onReject} disabled={busy}>
         <X aria-hidden="true" />
         {hasReports ? "Hide item" : "Reject"}
-        <span className="sr-only"> {no}</span>
+        <span className="sr-only">, {name}</span>
       </Button>
     </div>
   );
@@ -460,6 +572,8 @@ export function ReviewItem({
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const name = `${no}, ${itemName(el)}`;
   const flagged = el.checks.flatMap((c) => c.cells ?? []);
   const hasReports = reports.length > 0;
   const done = el.status !== "draft" && !hasReports;
@@ -488,12 +602,7 @@ export function ReviewItem({
       aria-labelledby={`${el.id}-h`}
       data-review-editing={editing || undefined}
       onFocus={() => onFocusItem?.(el.id)}
-      className={cn(
-        "relative grid scroll-mt-6 grid-cols-[minmax(0,1fr)] border-b border-rule even:bg-band sm:grid-cols-[2.5rem_minmax(0,1fr)]",
-        "transition-[box-shadow,background-color] duration-200 ease-out",
-        current &&
-          "z-10 bg-sheet shadow-lift outline-2 outline-solid -outline-offset-2 outline-green",
-      )}
+      className={rowClass(current)}
     >
       {/* Tractor hole: red ring flagged/reported, open waiting, filled once decided. Status is also given in text. */}
       <div
@@ -503,8 +612,14 @@ export function ReviewItem({
         <Hole el={el} reported={hasReports} />
       </div>
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 px-4 py-5 sm:px-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]">
-        <div className="min-w-0">
+      {/* Editing stacks the slide region above the editor so the grid gets the full width. */}
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 px-4 py-5 sm:px-5",
+          !editing && "xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]",
+        )}
+      >
+        <div className={cn("min-w-0", editing && "max-w-2xl")}>
           <h3 id={`${el.id}-h`} className="mb-2 flex items-center gap-2 text-sm text-ink-soft">
             <span aria-hidden="true" className="inline-flex sm:hidden">
               <Hole el={el} reported={hasReports} />
@@ -537,27 +652,19 @@ export function ReviewItem({
             <VersionHistory elementId={el.id} currentVersion={el.version} no={no} />
           )}
           {hasReports && <StudentReportsBox reports={reports} />}
-          {isFlagged && (
-            <div className="space-y-1 text-red">
-              <p className="flex items-center gap-1.5 font-bold">
-                <Flag aria-hidden="true" className="size-4" />
-                Why this was flagged
-              </p>
-              <ul className="space-y-0.5 pl-6 text-[0.9375rem]">
-                {el.checks.map((c, i) => (
-                  <li key={i}>{c.message}</li>
-                ))}
-              </ul>
-              {flagged.length > 0 && (
-                <p className="pl-6 text-sm">
-                  The highlighted cell is the value to compare with the slide.
-                </p>
-              )}
-            </div>
-          )}
+          {isFlagged && <WhyFlagged checks={el.checks} cells={flagged.length} />}
 
           {editing ? (
-            <div className="min-w-0 rounded-md border border-rule-strong bg-sheet p-4 sm:p-5">
+            <div
+              className="min-w-0 rounded-md border border-rule-strong bg-sheet p-4 sm:p-5"
+              onKeyDown={(e) => {
+                if (e.key !== "Escape") return;
+
+                setEditing(false);
+                setProblem(null);
+                document.getElementById(el.id)?.focus();
+              }}
+            >
               <Editor
                 id={el.id}
                 content={el.content}
@@ -582,50 +689,40 @@ export function ReviewItem({
                 />
               </div>
               {done && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3">
-                  <Decided el={el} />
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setEditing(true)}
-                      disabled={busy}
-                    >
-                      <Pencil aria-hidden="true" />
-                      Edit<span className="sr-only"> {no}</span>
-                    </Button>
-                    {el.status === "accepted" ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => void decide("reject", true)}
-                        disabled={busy}
-                      >
-                        <EyeOff aria-hidden="true" />
-                        Hide from students<span className="sr-only"> {no}</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => void decide("accept", true)}
-                        disabled={busy}
-                      >
-                        <Check aria-hidden="true" />
-                        Restore to students<span className="sr-only"> {no}</span>
-                      </Button>
-                    )}
-                  </div>
-                </div>
+                <DoneActions
+                  el={el}
+                  name={name}
+                  busy={busy}
+                  onEdit={() => setEditing(true)}
+                  onToggle={() => void decide(el.status === "accepted" ? "reject" : "accept", true)}
+                />
               )}
-              {!done && (
+              {!done && confirming && (
+                <ConfirmRelease
+                  evidence={evidenceLine(el.checks)}
+                  busy={busy}
+                  onRelease={() => {
+                    setConfirming(false);
+                    void decide("accept");
+                  }}
+                  onEdit={() => {
+                    setConfirming(false);
+                    setEditing(true);
+                  }}
+                  onCancel={() => {
+                    setConfirming(false);
+                    document.getElementById(el.id)?.focus();
+                  }}
+                />
+              )}
+              {!done && !confirming && (
                 <ItemActions
-                  no={no}
+                  name={name}
                   current={current}
                   isFlagged={isFlagged}
                   hasReports={hasReports}
                   busy={busy}
-                  onAccept={() => void decide("accept")}
+                  onAccept={() => (isFlagged ? setConfirming(true) : void decide("accept"))}
                   onEdit={() => setEditing(true)}
                   onReject={() => void decide("reject")}
                 />
@@ -637,6 +734,48 @@ export function ReviewItem({
     </article>
   );
 }
+
+// A decided item stays editable, and its release can be withdrawn or restored.
+function DoneActions({
+  el,
+  name,
+  busy,
+  onEdit,
+  onToggle,
+}: {
+  el: Element;
+  name: string;
+  busy: boolean;
+  onEdit: () => void;
+  onToggle: () => void;
+}) {
+  const accepted = el.status === "accepted";
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3">
+      <Decided el={el} />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button size="sm" variant="outline" onClick={onEdit} disabled={busy}>
+          <Pencil aria-hidden="true" />
+          Edit<span className="sr-only">, {name}</span>
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onToggle} disabled={busy}>
+          {accepted ? <EyeOff aria-hidden="true" /> : <Check aria-hidden="true" />}
+          {accepted ? "Hide from students" : "Restore to students"}
+          <span className="sr-only">, {name}</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// The item to check next is lifted off the sheet and outlined.
+const rowClass = (current: boolean) =>
+  cn(
+    "relative grid scroll-mt-6 grid-cols-[minmax(0,1fr)] border-b border-rule even:bg-band sm:grid-cols-[2.5rem_minmax(0,1fr)]",
+    "transition-[box-shadow,background-color] duration-200 ease-out",
+    current && "z-10 bg-sheet shadow-lift outline-2 outline-solid -outline-offset-2 outline-green",
+  );
 
 function Hole({ el, reported }: { el: Element; reported: boolean }) {
   const tone = reported

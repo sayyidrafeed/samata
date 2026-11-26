@@ -398,6 +398,15 @@ function StudentDeck() {
             <p className="mt-2 text-ink-soft">{deck.course}</p>
             <div className="mt-4 space-y-2">
               <Verified>Semua isi yang tampil di sini sudah diperiksa dosen.</Verified>
+              {deck.demo && (
+                <p
+                  role="note"
+                  className="rounded-sm border border-dashed border-rule-strong px-3 py-2 text-sm"
+                >
+                  <b>Contoh data demo.</b> Materi ini adalah dek contoh untuk demonstrasi Samata;
+                  angkanya fiktif.
+                </p>
+              )}
               <p className="text-ink-soft">{PROFILE_NOTE[profile]}</p>
             </div>
             {hasReleased && (

@@ -145,7 +145,9 @@ export function checkPage(
       } else if (invented.length > 0) {
         checks.push({
           code: "invented-number",
-          message: `Not found on the source slide: ${invented.join(", ")}.`,
+          // "; " keeps Indonesian decimal commas (74,3) readable in a list.
+          message: `Not found on the source slide: ${invented.join("; ")}.`,
+          values: invented,
         });
       }
     }
@@ -201,7 +203,8 @@ export function checkPage(
 
       perElement[target]!.push({
         code: "missing-numbers",
-        message: `Numbers on this slide that no converted element mentions: ${missing.join(", ")}.`,
+        message: `Numbers on this slide that no converted element mentions: ${missing.join("; ")}.`,
+        values: missing,
       });
     }
   }
