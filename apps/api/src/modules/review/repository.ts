@@ -1,8 +1,11 @@
 import type { Db } from "../../platform/db.ts";
 import type {
+  Author,
+  Check,
   CheckCode,
   Content,
   Element,
+  ElementVersion,
   Profile,
   ReportReason,
   ReportStatus,
@@ -116,6 +119,32 @@ export async function openReportCountForElement(db: Db, elementId: string): Prom
   );
 
   return rows[0]?.count ?? 0;
+}
+
+type VersionRow = {
+  version: number;
+  author: Author;
+  content: Content;
+  checks: Check[];
+  created_at: string | Date;
+};
+
+export async function elementVersions(db: Db, elementId: string): Promise<ElementVersion[]> {
+  const rows = await db.rows<VersionRow>(
+    `select version, author, content, checks, created_at
+     from element_versions
+     where element_id = $1
+     order by version desc`,
+    [elementId],
+  );
+
+  return rows.map((r) => ({
+    version: r.version,
+    author: r.author,
+    content: r.content,
+    checks: r.checks,
+    createdAt: toIso(r.created_at),
+  }));
 }
 
 export async function recordProfileView(db: Db, deckId: string, profile: Profile) {

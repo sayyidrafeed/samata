@@ -9,6 +9,7 @@ import { deckElements, getDeck, getElement } from "../decks/repository.ts";
 import { checkEdit } from "./edit.ts";
 import {
   barrierDashboard,
+  elementVersions,
   openReportCountForElement,
   openReportsForDeck,
   review,
@@ -92,6 +93,13 @@ export function reviewRoutes(db: Db, store: BlobStore) {
       }
 
       return c.json({ accepted }, 200);
+    })
+    .get("/api/elements/:id/versions", async (c) => {
+      const el = await getElement(db, c.req.param("id"));
+
+      if (!el) return c.json({ error: "not found" }, 404);
+
+      return c.json({ versions: await elementVersions(db, el.id) }, 200);
     })
     .post(
       "/api/elements/:id/decide",

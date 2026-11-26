@@ -10,7 +10,7 @@ import {
   LoaderCircle,
   Scissors,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LecturerShell } from "@/components/brand.tsx";
 import { ReviewItem, itemName, type Decide, type Save } from "@/components/review/item.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -149,6 +149,65 @@ function Unfinished({ deck }: { deck: Data["deck"] }) {
   );
 }
 
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+
+  const tag = target.tagName;
+
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+function focusElementById(id: string) {
+  const target = document.getElementById(id);
+
+  target?.focus({ preventScroll: true });
+
+  const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  target?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+}
+
+function shortcutAction(key: string) {
+  switch (key) {
+    case "a":
+      return "accept";
+    case "e":
+      return "edit";
+    case "r":
+      return "reject";
+    case "i":
+      return "inspect";
+    default:
+      return null;
+  }
+}
+
+function ShortcutHint() {
+  const keys = [
+    ["A", "accept"],
+    ["E", "edit"],
+    ["R", "reject"],
+    ["I", "inspect slide"],
+    ["J / K", "next / prev"],
+  ] as const;
+
+  return (
+    <div className="hidden border-t border-rule pt-4 text-sm text-ink-soft lg:block">
+      <p className="font-bold text-ink">Keyboard shortcuts</p>
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+        {keys.map(([key, label]) => (
+          <li key={key} className="inline-flex items-center gap-1">
+            <kbd className="rounded-sm border border-rule-strong bg-sheet px-1.5 py-0.5 font-mono text-xs text-ink">
+              {key}
+            </kbd>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function groupReports(reports: StudentReport[]) {
   const byElement = new Map<string, StudentReport[]>();
 
@@ -202,6 +261,67 @@ function Sheet({ data }: { data: Data }) {
   useEffect(() => {
     shownAt.current = Date.now();
   }, [current, elements]);
+
+  const activeIds = useMemo(() => {
+    const ids: string[] = [];
+
+    for (const el of elements) {
+      if (el.status === "accepted" && reports.some((r) => r.elementId === el.id)) ids.push(el.id);
+    }
+
+    for (const el of waiting(elements)) ids.push(el.id);
+
+    return ids;
+  }, [elements, reports]);
+
+  // Rapid triage shortcuts for the lifted item in the active queue.
+  useEffect(() => {
+    if (!current || activeIds.length === 0) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) return;
+
+      if (document.querySelector("dialog[open], article[data-review-editing='true']")) return;
+
+      const key = e.key.toLowerCase();
+
+      if (key === "j" || key === "k") {
+        const index = activeIds.indexOf(current);
+
+        if (index < 0) return;
+
+        const nextIndex =
+          key === "j" ? Math.min(index + 1, activeIds.length - 1) : Math.max(index - 1, 0);
+
+        const nextId = activeIds[nextIndex];
+
+        if (!nextId || nextId === current) return;
+
+        e.preventDefault();
+        setCurrentId(nextId);
+        focusElementById(nextId);
+
+        return;
+      }
+
+      const action = shortcutAction(key);
+
+      if (!action) return;
+
+      const button = document
+        .getElementById(current)
+        ?.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
+
+      if (!button || button.disabled) return;
+
+      e.preventDefault();
+      button.click();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIds, current]);
 
   // After a decision, move to the next item so a keyboard or screen-reader user carries on from there.
   useLayoutEffect(() => {
@@ -415,6 +535,7 @@ function Sheet({ data }: { data: Data }) {
               </Button>
             )}
           </div>
+          {activeQueue.length > 0 && <ShortcutHint />}
         </aside>
 
         <div className="min-w-0">

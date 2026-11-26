@@ -1,10 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openDb } from "../../platform/db.ts";
-import { createDeck, finishDeck, getElement, listDecks } from "../decks/repository.ts";
+import {
+  createDeck,
+  deleteDeck,
+  finishDeck,
+  getDeck,
+  getElement,
+  listDecks,
+} from "../decks/repository.ts";
 import {
   barrierDashboard,
   createStudentReport,
+  elementVersions,
   openReportsForDeck,
   recordProfileView,
   review,
@@ -106,15 +114,21 @@ test("student reports reopen accepted items for review and feed the barrier dash
     assert.equal(v3.version, 3);
     assert.equal(v3.author, "lecturer");
 
-    const versions = await db.rows<{ version: number }>(
-      "select version from element_versions where element_id = $1 order by version asc",
-      ["deck1-1-0"],
-    );
+    const versions = await elementVersions(db, "deck1-1-0");
 
     assert.deepEqual(
       versions.map((r) => r.version),
-      [1, 2, 3],
+      [3, 2, 1],
     );
+    assert.equal(versions[0]?.author, "lecturer");
+    assert.equal(versions[2]?.author, "ai");
+    assert.equal(versions[2]?.checks.length, 1);
+
+    // Deleting a deck cascades through elements, versions, reports and views.
+    assert.equal(await deleteDeck(db, "deck1"), true);
+    assert.equal(await deleteDeck(db, "deck1"), false);
+    assert.equal(await getDeck(db, "deck1"), null);
+    assert.equal(await getElement(db, "deck1-1-0"), null);
   } finally {
     await db.close();
   }
