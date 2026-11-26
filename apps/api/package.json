@@ -8,14 +8,14 @@
     "./gate": "./src/modules/student/gate.ts"
   },
   "scripts": {
-    "dev": "bun --watch src/server.ts",
-    "start": "bun src/server.ts",
+    "dev": "bun --env-file=../../.env --watch src/server.ts",
+    "start": "bun --env-file=../../.env src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test src evals",
     "e2e": "bun scripts/e2e.ts",
     "sample": "bun scripts/make-sample-deck.ts",
-    "eval": "bun evals/run.ts",
-    "verify:llm": "bun scripts/verify-llm.ts"
+    "eval": "bun --env-file=../../.env evals/run.ts",
+    "verify:llm": "bun --env-file=../../.env scripts/verify-llm.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.124",

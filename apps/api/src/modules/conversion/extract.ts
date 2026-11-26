@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { generateText } from "ai";
+import { z } from "zod";
 import { languageModel, type ModelRef } from "./llm.ts";
-import { PageExtraction, type ExtractedElement } from "../../shared/domain.ts";
+import { BBox, Content, PageExtraction, type ExtractedElement } from "../../shared/domain.ts";
 
 export type Pass = "primary" | "secondary";
 
@@ -34,12 +35,14 @@ Element kinds:
   5. Never guess a value. If you cannot read a label or value, list it in "unreadable" and leave it out of the description.
 Do not add facts, totals, averages or interpretations that are not on the slide.`;
 
-const SECONDARY_PROMPT = `Independently extract every table and chart on this lecture slide, in reading order, with bounding boxes as [ymin, xmin, ymax, xmax] scaled 0-1000.
+const SECONDARY_PROMPT = `Independently extract ONLY the tables and charts on this lecture slide, in reading order, with bounding boxes as [ymin, xmin, ymax, xmax] scaled 0-1000.
 For a table, give the full grid exactly as printed. For a chart, give its plotted values in "data". Copy every number exactly as written.
-Skip all other elements.`;
+Skip all headings, paragraphs, bullet lists, diagrams and photos.
+If this slide has no tables and no charts, reply with exactly {"elements": []}.`;
 
-const REPLY_FORMAT = `Reply with one JSON object and nothing else, shaped like this:
-{"elements": [ {"bbox": [ymin, xmin, ymax, xmax], "content": CONTENT}, ... ]}
+const PRIMARY_REPLY_FORMAT = `Reply with one JSON object and nothing else, shaped like this:
+{"elements": [ {"bbox": [120, 80, 480, 920], "content": CONTENT}, ... ]}
+Every element must have BOTH "bbox" (a flat array of 4 numbers 0-1000: [ymin, xmin, ymax, xmax]) and "content" (a JSON object with "kind").
 CONTENT is exactly one of:
 {"kind": "heading", "text": "..."}
 {"kind": "paragraph", "text": "..."}
@@ -48,6 +51,24 @@ CONTENT is exactly one of:
 {"kind": "figure", "figureType": "chart" | "diagram" | "photo" | "decorative", "alt": "...", "longDescription": "...", "data": {"header": [...], "rows": [[...]]} or null, "unreadable": []}
 List each element once. A table is one "table" element, never one paragraph per row.`;
 
+const SECONDARY_REPLY_FORMAT = `Reply with one JSON object and nothing else, shaped like this:
+{"elements": [ {"bbox": [120, 80, 480, 920], "content": CONTENT}, ... ]}
+Every element must have BOTH "bbox" (a flat array of 4 numbers 0-1000: [ymin, xmin, ymax, xmax]) and "content" (a JSON object with "kind").
+CONTENT is ONLY one of:
+{"kind": "table", "caption": "...", "table": {"header": ["...", "..."], "rows": [["...", "..."]]}}
+{"kind": "figure", "figureType": "chart", "alt": "...", "longDescription": "...", "data": {"header": ["...", "..."], "rows": [["...", "..."]]}, "unreadable": []}
+If there are no tables or charts on the slide, reply with {"elements": []}.`;
+
+// Some smaller vision models wrap a single bounding box in an extra array: [[y1, x1, y2, x2]].
+const RawPageExtraction = z.object({
+  elements: z.array(
+    z.object({
+      bbox: z.union([BBox, z.tuple([BBox]).transform(([box]) => box)]),
+      content: Content,
+    }),
+  ),
+});
+
 // Parses the model's reply at the boundary; models sometimes wrap the JSON in a code fence.
 export function parsePageReply(reply: string): ExtractedElement[] {
   const json = reply
@@ -55,7 +76,7 @@ export function parsePageReply(reply: string): ExtractedElement[] {
     .replace(/^```(?:json)?\s*/, "")
     .replace(/\s*```$/, "");
 
-  return PageExtraction.parse(JSON.parse(json)).elements;
+  return RawPageExtraction.parse(JSON.parse(json)).elements;
 }
 
 const ATTEMPTS = 2;
@@ -76,7 +97,12 @@ export function llmExtractor(models: { primary: ModelRef; check: ModelRef }, env
         : `${models.primary.label}, check ${models.check.label}`,
     async extract(page, pass) {
       const image = await readFile(page.png);
-      const prompt = `${pass === "primary" ? PRIMARY_PROMPT : SECONDARY_PROMPT}\n\n${REPLY_FORMAT}\n\nText layer of this slide:\n${page.text}`;
+
+      const prompt =
+        pass === "primary"
+          ? `${PRIMARY_PROMPT}\n\n${PRIMARY_REPLY_FORMAT}\n\nText layer of this slide:\n${page.text}`
+          : `${SECONDARY_PROMPT}\n\n${SECONDARY_REPLY_FORMAT}\n\nText layer of this slide:\n${page.text}`;
+
       let lastError: unknown;
 
       for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -84,6 +110,7 @@ export function llmExtractor(models: { primary: ModelRef; check: ModelRef }, env
           model: clients[pass],
           temperature: 0.2,
           maxOutputTokens: 4000,
+          maxRetries: 5,
           messages: [
             {
               role: "user",
