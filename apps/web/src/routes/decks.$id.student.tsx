@@ -1,7 +1,16 @@
-import type { Kind, ReportReason } from "@samata/api/domain";
+import type { Content, Kind, ReportReason } from "@samata/api/domain";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, Flag, Hourglass, LoaderCircle } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  ArrowLeft,
+  CircleAlert,
+  CircleCheck,
+  Flag,
+  Hourglass,
+  LoaderCircle,
+  Square,
+  Volume2,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ContentView } from "@/components/content.tsx";
 import {
   PROFILE_NOTE,
@@ -20,23 +29,27 @@ import { cn } from "@/lib/utils.ts";
 
 export const Route = createFileRoute("/decks/$id/student")({
   validateSearch: profileSearch,
-  loaderDeps: ({ search }) => ({ profile: search.profile }),
+  loaderDeps: ({ search }) => ({ profile: search.profile, preview: search.preview }),
   loader: async ({ params, deps }) =>
     load(
       await api.student.decks[":id"].$get({
         param: { id: params.id },
-        query: { profile: deps.profile },
+        query: { profile: deps.profile, preview: deps.preview },
       }),
     ),
   component: StudentDeck,
 });
 
+type SlideData = ReturnType<typeof Route.useLoaderData>["slides"][number];
+
+type ReportableItem = { id: string; content: Content };
+
 const KIND_ID: Record<Kind, string> = {
-  heading: "judul",
-  paragraph: "paragraf",
-  list: "daftar",
-  table: "tabel",
-  figure: "gambar atau grafik",
+  heading: "Judul",
+  paragraph: "Paragraf",
+  list: "Daftar",
+  table: "Tabel",
+  figure: "Gambar atau grafik",
 };
 
 const REASONS: { value: ReportReason; label: string }[] = [
@@ -47,29 +60,168 @@ const REASONS: { value: ReportReason; label: string }[] = [
   { value: "other", label: "Kendala lainnya" },
 ];
 
-function ReportControl({
+function itemPreviewLabel(item: ReportableItem) {
+  const c = item.content;
+  let snippet = "";
+
+  switch (c.kind) {
+    case "heading":
+    case "paragraph":
+      snippet = c.text;
+      break;
+    case "list":
+      snippet = c.items[0] ?? "";
+      break;
+    case "table":
+      snippet = c.caption;
+      break;
+    case "figure":
+      snippet = c.alt;
+      break;
+  }
+
+  const trimmed = snippet.length > 52 ? `${snippet.slice(0, 52)}…` : snippet;
+
+  return trimmed ? `${KIND_ID[c.kind]}: ${trimmed}` : KIND_ID[c.kind];
+}
+
+function slideSpeechText(slide: SlideData): string {
+  const parts: string[] = [
+    slide.title ? `Slide ${slide.page}. ${slide.title}.` : `Slide ${slide.page}.`,
+  ];
+
+  for (const item of slide.items) {
+    const c = item.content;
+
+    switch (c.kind) {
+      case "heading":
+      case "paragraph":
+        parts.push(c.text);
+        break;
+      case "list":
+        parts.push(c.items.join(". "));
+        break;
+      case "table": {
+        parts.push(`Tabel: ${c.caption}.`);
+
+        for (const row of c.table.rows) {
+          parts.push(
+            row.map((val: string, i: number) => `${c.table.header[i] ?? ""} ${val}`).join(", "),
+          );
+        }
+
+        break;
+      }
+
+      case "figure": {
+        if (c.figureType === "decorative") break;
+
+        parts.push(c.alt);
+
+        if (c.longDescription) parts.push(c.longDescription);
+
+        break;
+      }
+    }
+  }
+
+  return parts.join(" ");
+}
+
+function SlideReadAloud({ slide }: { slide: SlideData }) {
+  const supported = "speechSynthesis" in globalThis;
+  const [speaking, setSpeaking] = useState(false);
+
+  useEffect(
+    () => () => {
+      if ("speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
+    },
+    [],
+  );
+
+  if (!supported) return null;
+
+  const toggle = () => {
+    const synth = globalThis.speechSynthesis;
+
+    if (speaking) {
+      synth.cancel();
+      setSpeaking(false);
+
+      return;
+    }
+
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(slideSpeechText(slide));
+
+    utterance.lang = "id-ID";
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    synth.speak(utterance);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={speaking}
+      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-bold text-green hover:bg-band"
+    >
+      {speaking ? (
+        <>
+          <Square aria-hidden="true" className="size-3.5" />
+          Hentikan bacaan<span className="sr-only"> Slide {slide.page}</span>
+        </>
+      ) : (
+        <>
+          <Volume2 aria-hidden="true" className="size-4" />
+          Bacakan slide<span className="sr-only"> {slide.page}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+function SlideReportControl({
   deckId,
-  elementId,
   page,
-  kind,
+  items,
   profile,
 }: {
   deckId: string;
-  elementId: string;
   page: number;
-  kind: Kind;
+  items: ReportableItem[];
   profile: Profile;
 }) {
   const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(items[0]?.id ?? "");
   const [reason, setReason] = useState<ReportReason>("wrong-number");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const formId = `report-${elementId}`;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstFieldRef = useRef<HTMLSelectElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const formId = `report-slide-${page}`;
+  const itemSelectId = `${formId}-item`;
   const reasonId = `${formId}-reason`;
   const noteId = `${formId}-note`;
-  const contextLabel = `Slide ${page}, ${KIND_ID[kind]}`;
+  const elementId = items.some((i) => i.id === selectedId) ? selectedId : (items[0]?.id ?? "");
+
+  if (items.length === 0) return null;
+
+  const openForm = () => {
+    setOpen(true);
+    setSent(false);
+    requestAnimationFrame(() => firstFieldRef.current?.focus());
+  };
+
+  const closeForm = () => {
+    setOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -92,41 +244,44 @@ function ReportControl({
     setSent(true);
     setOpen(false);
     setNote("");
+    requestAnimationFrame(() => statusRef.current?.focus());
   };
 
-  if (sent) {
-    return (
-      <p role="status" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-green">
-        <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
-        Laporan terkirim ke dosen untuk diperiksa ulang. Terima kasih.
-      </p>
-    );
-  }
-
   return (
-    <div className="mt-2">
+    <div className="pt-2">
+      {sent && (
+        <p
+          ref={statusRef}
+          tabIndex={-1}
+          role="status"
+          className="mb-2 flex items-center gap-1.5 text-sm font-bold text-green outline-none"
+        >
+          <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+          Laporan untuk Slide {page} terkirim ke dosen untuk diperiksa ulang. Terima kasih.
+        </p>
+      )}
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls={formId}
-        onClick={() => setOpen(!open)}
-        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-sm text-ink-soft underline underline-offset-4 hover:text-green hover:no-underline"
+        onClick={() => (open ? closeForm() : openForm())}
+        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-sm text-ink-soft underline underline-offset-4 hover:text-green hover:no-underline"
       >
         <Flag aria-hidden="true" className="size-3.5" />
-        Laporkan kesalahan
-        <span className="sr-only"> pada {contextLabel}</span>
+        Laporkan kesalahan pada Slide {page}
       </button>
 
       {open && (
         <form
           id={formId}
           onSubmit={submit}
-          aria-label={`Laporkan kesalahan pada ${contextLabel}`}
-          className="mt-2 space-y-3 rounded-sm border border-rule bg-sheet p-4 text-base"
+          aria-label={`Laporkan kesalahan pada Slide ${page}`}
+          className="mt-3 space-y-3 rounded-sm border border-rule-strong bg-sheet p-4 text-base"
         >
           <p className="text-sm text-ink-soft">
-            Laporan bersifat anonim dan akan masuk ke antrean pemeriksaan dosen untuk{" "}
-            <span className="font-bold text-ink">{contextLabel}</span>.
+            Laporan bersifat anonim dan langsung masuk ke antrean pemeriksaan dosen untuk{" "}
+            <span className="font-bold text-ink">Slide {page}</span>.
           </p>
           {error && (
             <p role="alert" className="flex items-start gap-1.5 text-sm font-bold text-red">
@@ -134,9 +289,28 @@ function ReportControl({
               {error}
             </p>
           )}
+          {items.length > 1 && (
+            <div className="space-y-1.5">
+              <Label htmlFor={itemSelectId}>Bagian yang dilaporkan</Label>
+              <select
+                ref={firstFieldRef}
+                id={itemSelectId}
+                value={elementId}
+                onChange={(e) => setSelectedId(e.target.value)}
+                className={cn(fieldClass, "h-10 w-full pr-8")}
+              >
+                {items.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {itemPreviewLabel(item)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor={reasonId}>Jenis kendala</Label>
             <select
+              ref={items.length === 1 ? firstFieldRef : undefined}
               id={reasonId}
               value={reason}
               onChange={(e) => {
@@ -166,16 +340,15 @@ function ReportControl({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" variant="primary" disabled={busy}>
-              {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {busy && (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              )}
               Kirim laporan
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={busy}
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={closeForm}>
               Batal
             </Button>
           </div>
@@ -195,6 +368,16 @@ function StudentDeck() {
   return (
     <StudentShell profile={profile}>
       <article className={cn(simple && "text-[1.1875rem] leading-relaxed")}>
+        <p className="mb-4">
+          <Link
+            to="/materi"
+            search={{ profile }}
+            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-green"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Semua materi
+          </Link>
+        </p>
         <h1 className="text-[2rem] leading-tight font-bold">{deck.title}</h1>
         {deck.ready ? (
           <>
@@ -203,53 +386,81 @@ function StudentDeck() {
               <Verified>Semua isi yang tampil di sini sudah diperiksa dosen.</Verified>
               <p className="text-ink-soft">{PROFILE_NOTE[profile]}</p>
             </div>
-            {slides.map((slide) => (
-              <section
-                key={slide.page}
-                aria-labelledby={`s${slide.page}`}
-                className="mt-12 space-y-6"
-              >
-                <h2
-                  id={`s${slide.page}`}
-                  className="border-b-2 border-ink pb-2 text-[1.375rem] font-bold"
+            {slides.length > 1 && (
+              <details className="mt-6 rounded-sm border border-rule-strong bg-band/50">
+                <summary className="cursor-pointer px-4 py-2.5 text-base font-bold text-green">
+                  Daftar slide ({slides.length})
+                </summary>
+                <nav aria-label="Daftar slide" className="border-t border-rule px-4 py-3">
+                  <ol className="space-y-1.5 text-base">
+                    {slides.map((s) => (
+                      <li key={s.page}>
+                        <a
+                          href={`#s${s.page}`}
+                          className="inline-flex min-h-8 items-baseline gap-2 text-green"
+                        >
+                          <span className="text-ink-soft">
+                            Slide <span className="font-mono tabular-nums">{s.page}</span>
+                          </span>
+                          {s.title && <span>{s.title}</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </details>
+            )}
+            {slides.map((slide) => {
+              const reportable = slide.items.filter(
+                (item) =>
+                  !(item.content.kind === "figure" && item.content.figureType === "decorative"),
+              );
+
+              const displayTitle =
+                slide.page === 1 && slide.title === deck.title ? null : slide.title;
+
+              return (
+                <section
+                  key={slide.page}
+                  aria-labelledby={`s${slide.page}`}
+                  className="mt-12 space-y-5"
                 >
-                  <span className="mr-2 font-mono text-base font-normal text-ink-soft">
-                    Slide {slide.page}
-                    {slide.title && <span className="sr-only">:</span>}
-                  </span>
-                  {slide.title}
-                </h2>
-                {slide.items.map((item) => (
-                  <div key={item.id}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
+                    <h2 id={`s${slide.page}`} className="text-[1.375rem] font-bold">
+                      <span className="mr-2 text-base font-normal text-ink-soft">
+                        Slide <span className="font-mono tabular-nums">{slide.page}</span>
+                        {displayTitle && <span className="sr-only">:</span>}
+                      </span>
+                      {displayTitle}
+                    </h2>
+                    {slide.items.length > 0 && <SlideReadAloud slide={slide} />}
+                  </div>
+                  {slide.items.map((item) => (
                     <ContentView
+                      key={item.id}
                       content={item.content}
                       view={profile}
                       imageSrc={`/decks/${deck.id}/crop/${item.id}.png`}
                     />
-                    {!(
-                      item.content.kind === "figure" && item.content.figureType === "decorative"
-                    ) && (
-                      <ReportControl
-                        deckId={deck.id}
-                        elementId={item.id}
-                        page={slide.page}
-                        kind={item.content.kind}
-                        profile={profile}
-                      />
-                    )}
-                  </div>
-                ))}
-                {slide.held > 0 && (
-                  <p
-                    role="note"
-                    className="flex items-center gap-2 rounded-sm border border-dashed border-rule-strong px-4 py-3 text-ink-soft"
-                  >
-                    <Hourglass aria-hidden="true" className="size-4 shrink-0" />
-                    {slide.held} bagian di slide ini masih menunggu verifikasi dosen.
-                  </p>
-                )}
-              </section>
-            ))}
+                  ))}
+                  {slide.held > 0 && (
+                    <p
+                      role="note"
+                      className="flex items-center gap-2 rounded-sm border border-dashed border-rule-strong px-4 py-3 text-ink-soft"
+                    >
+                      <Hourglass aria-hidden="true" className="size-4 shrink-0" />
+                      {slide.held} bagian di slide ini masih menunggu verifikasi dosen.
+                    </p>
+                  )}
+                  <SlideReportControl
+                    deckId={deck.id}
+                    page={slide.page}
+                    items={reportable}
+                    profile={profile}
+                  />
+                </section>
+              );
+            })}
           </>
         ) : (
           <>

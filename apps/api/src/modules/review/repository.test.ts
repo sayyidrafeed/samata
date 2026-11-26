@@ -90,6 +90,31 @@ test("student reports reopen accepted items for review and feed the barrier dash
     assert.equal(after.totals.openReports, 0);
     assert.equal(after.totals.resolvedReports, 1);
     assert.deepEqual(after.reportReasons, [{ reason: "wrong-number", open: 0, resolved: 1 }]);
+
+    // Revising an already-verified item appends a new version and keeps full version history.
+    const v2 = (await getElement(db, "deck1-1-0"))!;
+
+    assert.equal(v2.version, 2);
+
+    await review(db, v2, "edit", null, {
+      kind: "paragraph",
+      text: "Jumlah mahasiswa adalah 301 (terverifikasi ulang).",
+    });
+
+    const v3 = (await getElement(db, "deck1-1-0"))!;
+
+    assert.equal(v3.version, 3);
+    assert.equal(v3.author, "lecturer");
+
+    const versions = await db.rows<{ version: number }>(
+      "select version from element_versions where element_id = $1 order by version asc",
+      ["deck1-1-0"],
+    );
+
+    assert.deepEqual(
+      versions.map((r) => r.version),
+      [1, 2, 3],
+    );
   } finally {
     await db.close();
   }

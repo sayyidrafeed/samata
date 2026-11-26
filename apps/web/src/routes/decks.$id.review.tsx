@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CircleAlert,
   CircleCheck,
+  Copy,
   Info,
   ListChecks,
   LoaderCircle,
@@ -37,14 +38,41 @@ function Review() {
     "en",
   );
 
-  // While the deck converts, check every two seconds and switch to the review once it is ready.
+  // While the deck converts, poll the lightweight state endpoint without overlapping requests.
   useEffect(() => {
     if (data.deck.state !== "processing") return;
 
-    const timer = setInterval(() => void router.invalidate(), 2000);
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    return () => clearInterval(timer);
-  }, [data.deck.state, router]);
+    const poll = async () => {
+      if (stopped) return;
+
+      if (!document.hidden) {
+        try {
+          const res = await api.decks[":id"].state.$get({ param: { id: data.deck.id } });
+
+          if (res.ok && (await res.json()).state !== "processing") {
+            await router.invalidate();
+
+            return;
+          }
+        } catch {
+          // Transient error; retry on the next tick.
+        }
+      }
+
+      if (!stopped) timer = setTimeout(() => void poll(), 2000);
+    };
+
+    timer = setTimeout(() => void poll(), 2000);
+
+    return () => {
+      stopped = true;
+
+      if (timer) clearTimeout(timer);
+    };
+  }, [data.deck.id, data.deck.state, router]);
 
   return (
     <LecturerShell here={data.deck.title}>
@@ -161,12 +189,19 @@ function Sheet({ data }: { data: Data }) {
     (e) => e.status !== "draft" && (reportsByElement.get(e.id)?.length ?? 0) === 0,
   );
 
+  const totalVerified = elements.filter((e) => e.status !== "draft").length;
   const released = elements.filter((e) => e.status === "accepted").length;
+  const rejected = elements.filter((e) => e.status === "rejected").length;
 
-  // When the sheet appeared, so the time spent per item can be recorded.
+  // The item to check next is lifted off the sheet; it starts as the first in the queue.
+  const current = activeQueue.some((e) => e.id === currentId)
+    ? currentId
+    : (activeQueue[0]?.id ?? null);
+
+  // Reset the item timer whenever the active item or deck state changes so each item's review duration stays accurate.
   useEffect(() => {
     shownAt.current = Date.now();
-  }, []);
+  }, [current, elements]);
 
   // After a decision, move to the next item so a keyboard or screen-reader user carries on from there.
   useLayoutEffect(() => {
@@ -176,14 +211,20 @@ function Sheet({ data }: { data: Data }) {
 
     focusNext.current = null;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+    const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    target?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
   }, [elements, reports]);
 
-  const settle = async (el: Element, status: number, verb: string) => {
+  const settle = async (el: Element, status: number, verb: string, revise?: boolean) => {
     if (status === 409) {
       setNote({
         text: `${itemName(el)} was already decided; the sheet now shows its current state.`,
       });
+    } else if (revise) {
+      focusNext.current = el.id;
+      setNote({ text: `${numbers.get(el.id)} ${itemName(el)} ${verb}.` });
     } else {
       const remainingReported = reported.filter((e) => e.id !== el.id);
 
@@ -201,10 +242,10 @@ function Sheet({ data }: { data: Data }) {
     await router.invalidate();
   };
 
-  const decide: Decide = async (el, action) => {
+  const decide: Decide = async (el, action, revise) => {
     const res = await api.elements[":id"].decide.$post({
       param: { id: el.id },
-      json: { action, shownAt: shownAt.current },
+      json: { action, shownAt: revise ? undefined : shownAt.current, revise },
     });
 
     if (!res.ok && res.status !== 409) {
@@ -215,20 +256,23 @@ function Sheet({ data }: { data: Data }) {
 
     const hadReports = (reportsByElement.get(el.id)?.length ?? 0) > 0;
 
-    const verb =
-      action === "reject"
+    const verb = revise
+      ? action === "reject"
+        ? "hidden from students"
+        : "restored to students"
+      : action === "reject"
         ? "rejected, hidden from students"
         : hadReports
           ? "kept as is and student report resolved"
           : "accepted and released to students";
 
-    await settle(el, res.status, verb);
+    await settle(el, res.status, verb, revise);
   };
 
-  const save: Save = async (el, content: Content) => {
+  const save: Save = async (el, content: Content, revise) => {
     const res = await api.elements[":id"].edit.$post({
       param: { id: el.id },
-      json: { content, shownAt: shownAt.current },
+      json: { content, shownAt: revise ? undefined : shownAt.current, revise },
     });
 
     if (res.status === 400) {
@@ -250,9 +294,27 @@ function Sheet({ data }: { data: Data }) {
       return null;
     }
 
-    await settle(el, res.status, "edited and released to students");
+    await settle(
+      el,
+      res.status,
+      revise
+        ? `updated to v${el.version + 1} and released to students`
+        : "edited and released to students",
+      revise,
+    );
 
     return null;
+  };
+
+  const copyStudentLink = async () => {
+    const url = `${window.location.origin}/decks/${deck.id}/student`;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote({ text: "Student link copied to clipboard." });
+    } catch {
+      setNote({ text: `Copy this student link: ${url}` });
+    }
   };
 
   const acceptClean = async () => {
@@ -271,11 +333,6 @@ function Sheet({ data }: { data: Data }) {
 
   const median = stats.median_seconds == null ? null : `${stats.median_seconds.toFixed(1)} s`;
 
-  // The item to check next is lifted off the sheet; it starts as the first in the queue.
-  const current = activeQueue.some((e) => e.id === currentId)
-    ? currentId
-    : (activeQueue[0]?.id ?? null);
-
   const row = (el: Element) => (
     <ReviewItem
       key={el.id}
@@ -284,6 +341,9 @@ function Sheet({ data }: { data: Data }) {
       no={numbers.get(el.id) ?? ""}
       reports={reportsByElement.get(el.id) ?? []}
       current={el.id === current}
+      onFocusItem={(id) => {
+        if (activeQueue.some((item) => item.id === id)) setCurrentId(id);
+      }}
       onDecide={decide}
       onSave={save}
     />
@@ -310,7 +370,7 @@ function Sheet({ data }: { data: Data }) {
           <DemoNote deck={deck} />
 
           <Tally
-            verified={done.length}
+            verified={totalVerified}
             total={elements.length}
             released={released}
             reported={reports.length}
@@ -322,28 +382,39 @@ function Sheet({ data }: { data: Data }) {
 
           {clean.length > 0 && (
             <Button
-              variant="primary"
+              variant={flagged.length === 0 && reported.length === 0 ? "primary" : "outline"}
               className="h-auto w-full py-2.5 whitespace-normal"
               onClick={acceptClean}
               disabled={bulkBusy}
             >
               {bulkBusy ? (
-                <LoaderCircle aria-hidden="true" className="animate-spin" />
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
               ) : (
                 <ListChecks aria-hidden="true" />
               )}
               Accept all {clean.length} items that passed every check
             </Button>
           )}
-          <Button asChild variant="ghost" className="w-full">
-            <Link
-              to="/decks/$id/student"
-              params={{ id: deck.id }}
-              search={{ profile: "screen-reader" }}
-            >
-              Open the student view
-            </Link>
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Button asChild variant="ghost" className="w-full">
+              <Link
+                to="/decks/$id/student"
+                params={{ id: deck.id }}
+                search={{ profile: "screen-reader", preview: "1" }}
+              >
+                Open the student view
+              </Link>
+            </Button>
+            {released > 0 && (
+              <Button type="button" variant="ghost" className="w-full" onClick={copyStudentLink}>
+                <Copy aria-hidden="true" />
+                Copy student link
+              </Button>
+            )}
+          </div>
         </aside>
 
         <div className="min-w-0">
@@ -351,7 +422,7 @@ function Sheet({ data }: { data: Data }) {
             {/* The stub above the perforation: everything here has been decided. */}
             <section aria-labelledby="done-h" className="bg-sheet">
               <h2 id="done-h" className="sr-only">
-                Verified ({done.length})
+                Verified ({totalVerified})
               </h2>
               {done.length === 0 ? (
                 <p className="px-5 py-4 text-[0.9375rem] text-ink-soft">
@@ -371,12 +442,10 @@ function Sheet({ data }: { data: Data }) {
                       aria-hidden="true"
                       className={cn("size-4 transition-transform", showDone && "rotate-90")}
                     />
-                    Verified ({done.length}): {released} released to students,{" "}
-                    {elements.filter((e) => e.status === "rejected").length} rejected
+                    Verified ({totalVerified}): {released} released to students, {rejected} rejected
+                    {reported.length > 0 && ` (${reported.length} reported below)`}
                   </button>
-                  <div id="done-list" hidden={!showDone}>
-                    {done.map(row)}
-                  </div>
+                  {showDone && <div id="done-list">{done.map(row)}</div>}
                 </>
               )}
             </section>
@@ -395,15 +464,21 @@ function Sheet({ data }: { data: Data }) {
                   <CircleCheck aria-hidden="true" className="size-5" />
                   Every item is verified. Students now see the {released} you accepted.
                 </p>
-                <Button asChild variant="primary">
-                  <Link
-                    to="/decks/$id/student"
-                    params={{ id: deck.id }}
-                    search={{ profile: "screen-reader" }}
-                  >
-                    Open the student view
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="primary">
+                    <Link
+                      to="/decks/$id/student"
+                      params={{ id: deck.id }}
+                      search={{ profile: "screen-reader", preview: "1" }}
+                    >
+                      Open the student view
+                    </Link>
+                  </Button>
+                  <Button type="button" variant="outline" onClick={copyStudentLink}>
+                    <Copy aria-hidden="true" />
+                    Copy student link
+                  </Button>
+                </div>
               </div>
             ) : (
               <>

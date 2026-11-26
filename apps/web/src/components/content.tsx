@@ -19,10 +19,12 @@ export function Table({
   table,
   caption,
   flagged = [],
+  compact = false,
 }: {
   table: DataTable;
   caption: string;
   flagged?: [number, number][];
+  compact?: boolean;
 }) {
   const captionId = useId();
   const isFlagged = (r: number, c: number) => flagged.some(([fr, fc]) => fr === r && fc === c);
@@ -32,8 +34,9 @@ export function Table({
 
   const cell = (r: number, c: number) =>
     cn(
-      "border-b border-rule px-3 py-2 align-top",
-      numeric(c) ? cn("text-right", r > 0 && "font-mono") : "text-left",
+      "border-b border-rule align-top",
+      compact ? "px-2.5 py-1.5" : "px-3 py-2",
+      numeric(c) ? cn("text-right", r > 0 && "font-mono tabular-nums") : "text-left",
       isFlagged(r, c) && "bg-red-wash font-bold text-red outline-2 -outline-offset-2 outline-red",
     );
 
@@ -44,8 +47,6 @@ export function Table({
         {caption}
       </p>
       <div
-        role="region"
-        aria-labelledby={captionId}
         tabIndex={0}
         className="overflow-x-auto rounded-sm focus-visible:outline-2 focus-visible:outline-green"
       >
@@ -56,7 +57,11 @@ export function Table({
                 <th
                   key={c}
                   scope="col"
-                  className={cn(cell(0, c), "border-b-0 font-bold sm:whitespace-nowrap")}
+                  className={cn(
+                    cell(0, c),
+                    "border-b-0 font-bold",
+                    !compact && "sm:whitespace-nowrap",
+                  )}
                   data-flag={isFlagged(0, c) || undefined}
                 >
                   {h}
@@ -105,12 +110,93 @@ function RowsAsList({ table }: { table: DataTable }) {
           {row.map((cell, c) => (
             <span key={c} className="block">
               {table.header[c] ?? ""}:{" "}
-              <span className={cn(NUMBER.test(cell) && "font-mono")}>{cell}</span>
+              <span className={cn(NUMBER.test(cell) && "font-mono tabular-nums")}>{cell}</span>
             </span>
           ))}
         </li>
       ))}
     </ul>
+  );
+}
+
+function FigureView({
+  content,
+  view,
+  imageSrc,
+  flagged,
+}: {
+  content: Extract<Content, { kind: "figure" }>;
+  view: View;
+  imageSrc?: string;
+  flagged: [number, number][];
+}) {
+  if (content.figureType === "decorative")
+    return view === "review" ? (
+      <p className="text-ink-soft">Decorative, hidden from screen readers.</p>
+    ) : null;
+
+  const figure = (
+    <figure className="space-y-2">
+      {imageSrc && (
+        <img
+          src={imageSrc}
+          alt={content.alt}
+          loading="lazy"
+          decoding="async"
+          className="max-w-full rounded-sm border border-rule bg-slide-paper"
+        />
+      )}
+      <figcaption className="max-w-[68ch]">{content.alt}</figcaption>
+    </figure>
+  );
+
+  if (view === "simplified")
+    return (
+      <div className="space-y-3">
+        {figure}
+        {content.longDescription.trim().length > 0 && (
+          <details className="group rounded-sm border border-rule-strong bg-sheet">
+            <summary className="cursor-pointer px-4 py-2.5 font-bold text-green">
+              Penjelasan lengkap gambar
+            </summary>
+            <div className="border-t border-rule px-4 py-3">
+              <ul className="space-y-2">
+                {sentences(content.longDescription).map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        )}
+        {content.data && <RowsAsList table={content.data} />}
+      </div>
+    );
+
+  return (
+    <div className="space-y-3">
+      {figure}
+      <details
+        open={view === "review"}
+        className="group rounded-sm border border-rule-strong bg-sheet"
+      >
+        <summary className="cursor-pointer px-4 py-2.5 font-bold text-green">
+          {view === "review" ? "Full description" : "Deskripsi lengkap"}
+        </summary>
+        <div className="space-y-4 border-t border-rule px-4 py-3">
+          <p className="max-w-[68ch] leading-relaxed">{content.longDescription}</p>
+          {content.data && (
+            <Table
+              table={content.data}
+              caption={
+                view === "review" ? `Chart data: ${content.alt}` : `Data grafik: ${content.alt}`
+              }
+              flagged={flagged}
+              compact={view === "review"}
+            />
+          )}
+        </div>
+      </details>
+    </div>
   );
 }
 
@@ -129,7 +215,11 @@ export function ContentView({
 
   switch (content.kind) {
     case "heading":
-      return <h3 className="text-xl font-bold">{content.text}</h3>;
+      return view === "review" ? (
+        <p className="text-xl font-bold">{content.text}</p>
+      ) : (
+        <h3 className="text-xl font-bold">{content.text}</h3>
+      );
     case "paragraph":
       return simple ? (
         <ul className="space-y-3">
@@ -159,60 +249,14 @@ export function ContentView({
           <RowsAsList table={content.table} />
         </div>
       ) : (
-        <Table table={content.table} caption={content.caption} flagged={flagged} />
+        <Table
+          table={content.table}
+          caption={content.caption}
+          flagged={flagged}
+          compact={view === "review"}
+        />
       );
-    case "figure": {
-      if (content.figureType === "decorative")
-        return view === "review" ? (
-          <p className="text-ink-soft">Decorative, hidden from screen readers.</p>
-        ) : null;
-
-      const figure = (
-        <figure className="space-y-2">
-          {imageSrc && (
-            <img
-              src={imageSrc}
-              alt={content.alt}
-              className="max-w-full rounded-sm border border-rule bg-white"
-            />
-          )}
-          <figcaption className="max-w-[68ch]">{content.alt}</figcaption>
-        </figure>
-      );
-
-      if (simple)
-        return (
-          <div className="space-y-3">
-            {figure}
-            {content.data && <RowsAsList table={content.data} />}
-          </div>
-        );
-
-      return (
-        <div className="space-y-3">
-          {figure}
-          <details
-            open={view === "review"}
-            className="group rounded-sm border border-rule bg-sheet"
-          >
-            <summary className="cursor-pointer px-4 py-2.5 font-bold text-green">
-              {view === "review" ? "Full description" : "Deskripsi lengkap"}
-            </summary>
-            <div className="space-y-4 border-t border-rule px-4 py-3">
-              <p className="max-w-[68ch] leading-relaxed">{content.longDescription}</p>
-              {content.data && (
-                <Table
-                  table={content.data}
-                  caption={
-                    view === "review" ? `Chart data: ${content.alt}` : `Data grafik: ${content.alt}`
-                  }
-                  flagged={flagged}
-                />
-              )}
-            </div>
-          </details>
-        </div>
-      );
-    }
+    case "figure":
+      return <FigureView content={content} view={view} imageSrc={imageSrc} flagged={flagged} />;
   }
 }

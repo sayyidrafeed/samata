@@ -10,15 +10,15 @@ import {
   Pencil,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ContentView } from "@/components/content.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Editor, type Problem } from "./editor.tsx";
 
-export type Decide = (el: Element, action: "accept" | "reject") => Promise<void>;
+export type Decide = (el: Element, action: "accept" | "reject", revise?: boolean) => Promise<void>;
 
-export type Save = (el: Element, content: Content) => Promise<Problem | null>;
+export type Save = (el: Element, content: Content, revise?: boolean) => Promise<Problem | null>;
 
 const REASON_LABEL: Record<ReportReason, string> = {
   "wrong-number": "Wrong number or data",
@@ -52,6 +52,7 @@ function SlideCrop({
   alt,
   title,
   highlighted,
+  compactHeight = false,
 }: {
   src: string;
   pageSrc: string;
@@ -59,11 +60,14 @@ function SlideCrop({
   alt: string;
   title: string;
   highlighted: boolean;
+  compactHeight?: boolean;
 }) {
   const [width, setWidth] = useState<number | undefined>();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"slide" | "crop">("slide");
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const node = dialog.current;
@@ -76,6 +80,11 @@ function SlideCrop({
       node.close();
     }
   }, [open]);
+
+  const closeDialog = () => {
+    setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  };
 
   const [ymin, xmin, ymax, xmax] = bbox;
 
@@ -91,12 +100,18 @@ function SlideCrop({
       <img
         src={src}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         onLoad={(e) => setWidth(readableCropWidth(e.currentTarget.naturalWidth))}
         style={{ width }}
-        className="h-auto max-w-full rounded-sm border border-rule bg-white"
+        className={cn(
+          "h-auto max-w-full rounded-sm border border-rule bg-slide-paper",
+          compactHeight && "max-h-24 w-auto object-contain",
+        )}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <button
+          ref={trigger}
           type="button"
           onClick={() => {
             setMode("slide");
@@ -122,17 +137,17 @@ function SlideCrop({
       {open && (
         <dialog
           ref={dialog}
-          aria-labelledby={`inspect-${title}`}
-          onClose={() => setOpen(false)}
+          aria-labelledby={titleId}
+          onClose={closeDialog}
           onClick={(e) => {
-            if (e.target === dialog.current) setOpen(false);
+            if (e.target === dialog.current) closeDialog();
           }}
-          className="m-auto w-[min(94vw,64rem)] max-w-none rounded-md border border-rule-strong bg-sheet p-0 text-ink shadow-lift backdrop:bg-black/55"
+          className="m-auto w-[min(94vw,64rem)] max-w-none rounded-md border border-rule-strong bg-sheet p-0 text-ink shadow-lift backdrop:bg-backdrop"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
-            <h4 id={`inspect-${title}`} className="text-lg font-bold">
+            <h2 id={titleId} className="text-lg font-bold">
               {title}
-            </h4>
+            </h2>
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="group"
@@ -162,7 +177,7 @@ function SlideCrop({
                   Cropped region
                 </button>
               </div>
-              <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
+              <Button type="button" size="sm" variant="outline" onClick={closeDialog}>
                 <X aria-hidden="true" />
                 Close
               </Button>
@@ -175,7 +190,8 @@ function SlideCrop({
                 <img
                   src={pageSrc}
                   alt={`Full slide for ${title}`}
-                  className="block max-h-[70vh] w-auto max-w-full rounded-sm border border-rule bg-white"
+                  decoding="async"
+                  className="block max-h-[70vh] w-auto max-w-full rounded-sm border border-rule bg-slide-paper"
                 />
                 <div
                   aria-hidden="true"
@@ -190,7 +206,8 @@ function SlideCrop({
               <img
                 src={src}
                 alt={alt}
-                className="mx-auto block max-h-[70vh] w-auto max-w-full rounded-sm border border-rule bg-white"
+                decoding="async"
+                className="mx-auto block max-h-[70vh] w-auto max-w-full rounded-sm border border-rule bg-slide-paper"
               />
             )}
           </div>
@@ -205,7 +222,7 @@ function SlideCrop({
               href={mode === "slide" ? pageSrc : src}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-green"
+              className="inline-flex min-h-8 items-center gap-1 font-bold text-green"
             >
               <ExternalLink aria-hidden="true" className="size-3.5" />
               Open image in new tab
@@ -261,7 +278,7 @@ function ItemActions({
   const needsAttention = isFlagged || hasReports;
 
   return (
-    <div className="flex flex-wrap content-start gap-2 xl:flex-col">
+    <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-3">
       <Button
         variant={current && !needsAttention ? "primary" : "outline"}
         onClick={onAccept}
@@ -297,6 +314,7 @@ export function ReviewItem({
   reports = [],
   onDecide,
   onSave,
+  onFocusItem,
   current,
 }: {
   deckId: string;
@@ -306,6 +324,7 @@ export function ReviewItem({
   current: boolean;
   onDecide: Decide;
   onSave: Save;
+  onFocusItem?: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -315,15 +334,15 @@ export function ReviewItem({
   const done = el.status !== "draft" && !hasReports;
   const isFlagged = el.checks.length > 0 && el.status === "draft";
 
-  const decide = async (action: "accept" | "reject") => {
+  const decide = async (action: "accept" | "reject", revise = false) => {
     setBusy(true);
-    await onDecide(el, action);
+    await onDecide(el, action, revise);
     setBusy(false);
   };
 
   const save = async (content: Content) => {
     setBusy(true);
-    const refused = await onSave(el, content);
+    const refused = await onSave(el, content, done);
 
     setProblem(refused);
     setBusy(false);
@@ -336,27 +355,29 @@ export function ReviewItem({
       id={el.id}
       tabIndex={-1}
       aria-labelledby={`${el.id}-h`}
+      onFocus={() => onFocusItem?.(el.id)}
       className={cn(
-        "relative grid scroll-mt-6 grid-cols-[2.5rem_minmax(0,1fr)] border-b border-rule even:bg-band",
+        "relative grid scroll-mt-6 grid-cols-[minmax(0,1fr)] border-b border-rule even:bg-band sm:grid-cols-[2.5rem_minmax(0,1fr)]",
         "transition-[box-shadow,background-color] duration-200 ease-out",
         current &&
           "z-10 bg-sheet shadow-lift outline-2 outline-solid -outline-offset-2 outline-green",
-        "focus-within:z-10 focus-within:bg-sheet focus-within:shadow-lift focus-within:outline-2 focus-within:outline-solid focus-within:-outline-offset-2 focus-within:outline-green",
-        "focus:z-10 focus:bg-sheet focus:shadow-lift focus:outline-2 focus:outline-solid focus:-outline-offset-2 focus:outline-green",
       )}
     >
       {/* Tractor hole: red ring flagged/reported, open waiting, filled once decided. Status is also given in text. */}
       <div
         aria-hidden="true"
-        className="flex justify-center border-r border-dashed border-rule-strong pt-6"
+        className="hidden justify-center border-r border-dashed border-rule-strong pt-6 sm:flex"
       >
         <Hole el={el} reported={hasReports} />
       </div>
 
-      <div className="grid gap-x-6 gap-y-4 px-5 py-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_11rem]">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 px-4 py-5 sm:px-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]">
         <div className="min-w-0">
-          <h3 id={`${el.id}-h`} className="mb-2 flex items-baseline gap-2 text-sm text-ink-soft">
-            <span className="font-mono font-bold text-ink">{no}</span>
+          <h3 id={`${el.id}-h`} className="mb-2 flex items-center gap-2 text-sm text-ink-soft">
+            <span aria-hidden="true" className="inline-flex sm:hidden">
+              <Hole el={el} reported={hasReports} />
+            </span>
+            <span className="font-mono font-bold tabular-nums text-ink">{no}</span>
             <span>{itemName(el)}, slide region</span>
           </h3>
           <SlideCrop
@@ -366,12 +387,19 @@ export function ReviewItem({
             alt={`Original ${el.content.kind} from slide ${el.page}`}
             title={`${no} ${itemName(el)}`}
             highlighted={isFlagged || hasReports}
+            compactHeight={el.content.kind === "heading"}
           />
         </div>
 
         <div className="min-w-0 space-y-3">
           <p className="text-sm text-ink-soft">
             Samata&rsquo;s version, {el.author === "lecturer" ? "edited by lecturer" : "AI draft"}
+            {el.version > 1 && (
+              <>
+                {" "}
+                (v<span className="font-mono tabular-nums">{el.version}</span>)
+              </>
+            )}
           </p>
           {hasReports && <StudentReportsBox reports={reports} />}
           {isFlagged && (
@@ -392,42 +420,84 @@ export function ReviewItem({
               )}
             </div>
           )}
-          <div className="rounded-sm bg-sheet/60">
-            <ContentView content={el.content} view="review" flagged={isFlagged ? flagged : []} />
-          </div>
-          {done && <Decided el={el} />}
+
+          {editing ? (
+            <div className="min-w-0 rounded-md border border-rule-strong bg-sheet p-4 sm:p-5">
+              <Editor
+                id={el.id}
+                content={el.content}
+                flagged={flagged}
+                problem={problem}
+                saving={busy}
+                onSave={save}
+                onCancel={() => {
+                  setEditing(false);
+                  setProblem(null);
+                  document.getElementById(el.id)?.focus();
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="min-w-0">
+                <ContentView
+                  content={el.content}
+                  view="review"
+                  flagged={isFlagged ? flagged : []}
+                />
+              </div>
+              {done && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3">
+                  <Decided el={el} />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditing(true)}
+                      disabled={busy}
+                    >
+                      <Pencil aria-hidden="true" />
+                      Edit<span className="sr-only"> {no}</span>
+                    </Button>
+                    {el.status === "accepted" ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void decide("reject", true)}
+                        disabled={busy}
+                      >
+                        <EyeOff aria-hidden="true" />
+                        Hide from students<span className="sr-only"> {no}</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void decide("accept", true)}
+                        disabled={busy}
+                      >
+                        <Check aria-hidden="true" />
+                        Restore to students<span className="sr-only"> {no}</span>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {!done && (
+                <ItemActions
+                  no={no}
+                  current={current}
+                  isFlagged={isFlagged}
+                  hasReports={hasReports}
+                  busy={busy}
+                  onAccept={() => void decide("accept")}
+                  onEdit={() => setEditing(true)}
+                  onReject={() => void decide("reject")}
+                />
+              )}
+            </>
+          )}
         </div>
-
-        {!done && !editing && (
-          <ItemActions
-            no={no}
-            current={current}
-            isFlagged={isFlagged}
-            hasReports={hasReports}
-            busy={busy}
-            onAccept={() => void decide("accept")}
-            onEdit={() => setEditing(true)}
-            onReject={() => void decide("reject")}
-          />
-        )}
-
-        {editing && (
-          <div className="rounded-md border border-rule-strong bg-sheet p-5 xl:col-span-3">
-            <Editor
-              id={el.id}
-              content={el.content}
-              flagged={flagged}
-              problem={problem}
-              saving={busy}
-              onSave={save}
-              onCancel={() => {
-                setEditing(false);
-                setProblem(null);
-                document.getElementById(el.id)?.focus();
-              }}
-            />
-          </div>
-        )}
       </div>
     </article>
   );

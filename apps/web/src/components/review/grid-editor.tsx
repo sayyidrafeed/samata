@@ -82,7 +82,7 @@ export function GridEditor({
                       <button
                         type="button"
                         onClick={() => removeColumn(c)}
-                        className="mr-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-sm text-ink-soft hover:bg-red-wash hover:text-red"
+                        className="mr-0.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-sm text-ink-soft hover:bg-red-wash hover:text-red"
                       >
                         <X aria-hidden="true" className="size-4" />
                         <span className="sr-only">Remove column {colName(c)}</span>
@@ -121,7 +121,7 @@ export function GridEditor({
                   <button
                     type="button"
                     onClick={() => removeRow(r)}
-                    className="grid size-7 cursor-pointer place-items-center rounded-sm text-ink-soft hover:bg-red-wash hover:text-red"
+                    className="grid size-9 cursor-pointer place-items-center rounded-sm text-ink-soft hover:bg-red-wash hover:text-red"
                   >
                     <X aria-hidden="true" className="size-4" />
                     <span className="sr-only">Remove row {r + 1}</span>

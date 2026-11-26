@@ -370,6 +370,8 @@ await open(studentTab, `${studentPath}?profile=simplified`);
 
 assert.match(await studentTab.locator("main").innerText(), /Perempuan: 301/);
 
+assert.equal(await studentTab.getByText("Penjelasan lengkap gambar").count(), 2);
+
 await open(studentTab, "/materi?profile=simplified");
 
 assert.equal(
@@ -393,13 +395,13 @@ const figureSrc = await (
 assert.equal((await fetch(base + figureSrc)).status, 200);
 
 // Student reports an issue on a verified item without logging in; it reaches the lecturer queue and dashboard.
-await studentTab.getByRole("button", { name: /Laporkan kesalahan pada Slide 3, tabel/ }).click();
+await studentTab.getByRole("button", { name: "Laporkan kesalahan pada Slide 3" }).click();
 
 await studentTab.getByLabel("Catatan tambahan (opsional)").fill("Mohon cek ulang judul tabel.");
 
 await studentTab.getByRole("button", { name: "Kirim laporan" }).click();
 
-await studentTab.waitForSelector("text=Laporan terkirim ke dosen untuk diperiksa ulang");
+await studentTab.waitForSelector("text=Laporan untuk Slide 3 terkirim ke dosen");
 
 const dashBefore = z
   .object({
@@ -417,9 +419,18 @@ assert.ok(dashBefore.totals.profileViews >= 3, `profileViews ${dashBefore.totals
 
 assert.ok(dashBefore.checkBarriers.length > 0, "automated check barriers recorded");
 
+// Lecturer previewing with ?preview=1 does not inflate student reading view counts.
+assert.equal((await fetch(`${base}${studentApi}?profile=screen-reader&preview=1`)).status, 200);
+
+const dashPreview = z
+  .object({ totals: z.object({ profileViews: z.number() }) })
+  .parse(await (await asLecturer(`${base}/api/dashboard`)).json());
+
+assert.equal(dashPreview.totals.profileViews, dashBefore.totals.profileViews);
+
 ok(
   "student error report reaches the dashboard and review queue",
-  "anonymous report + aggregate profile views",
+  "per-slide report + aggregate profile views (preview excluded)",
 );
 
 await open(tab, `/decks/${deckId}/review`);
@@ -440,6 +451,17 @@ ok("full-slide inspect dialog opens and closes cleanly", "review page modal");
 await tab.getByRole("button", { name: /^Keep as is/ }).click();
 
 await tab.waitForSelector("text=kept as is and student report resolved");
+
+// Explicit revision on a verified item works while unflagged accidental repeats still return 409.
+assert.equal(
+  (await postJson(`/api/elements/${table.id}/decide`, { action: "reject", revise: true })).status,
+  200,
+);
+
+assert.equal(
+  (await postJson(`/api/elements/${table.id}/decide`, { action: "accept", revise: true })).status,
+  200,
+);
 
 assert.equal(
   (await postJson(`/api/elements/${table.id}/decide`, { action: "reject" })).status,
