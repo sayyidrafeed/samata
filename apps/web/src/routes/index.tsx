@@ -1,5 +1,13 @@
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, Flag, FileUp, LoaderCircle, Presentation } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  FileUp,
+  Flag,
+  LoaderCircle,
+  Presentation,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { LecturerShell } from "@/components/brand.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -29,6 +37,7 @@ const STEPS = [
 function Home() {
   const { decks, canUpload } = Route.useLoaderData();
   const router = useRouter();
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
 
   usePage("Samata", "en");
 
@@ -42,6 +51,30 @@ function Home() {
 
     return () => clearInterval(timer);
   }, [converting, router]);
+
+  const removeDeck = async (deck: Deck) => {
+    setNotice(null);
+
+    const res = await api.decks[":id"].$delete({ param: { id: deck.id } });
+
+    if (!res.ok) {
+      const body = await res
+        .json()
+        .catch(() => ({ error: "Could not delete this deck. Try again." }));
+
+      setNotice({
+        text: "error" in body ? body.error : "Could not delete this deck. Try again.",
+        error: true,
+      });
+
+      return false;
+    }
+
+    setNotice({ text: `Deleted "${deck.title}".` });
+    await router.invalidate();
+
+    return true;
+  };
 
   return (
     <LecturerShell>
@@ -104,6 +137,22 @@ function Home() {
             <h2 id="decks-h" className="text-xl font-bold">
               Your decks
             </h2>
+            {notice && (
+              <p
+                role="status"
+                className={cn(
+                  "mt-3 flex items-center gap-1.5 text-sm font-bold",
+                  notice.error ? "text-red" : "text-green",
+                )}
+              >
+                {notice.error ? (
+                  <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+                ) : (
+                  <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                )}
+                {notice.text}
+              </p>
+            )}
             {decks.length === 0 ? (
               <p className="mt-4 rounded-md border border-dashed border-rule-strong bg-sheet px-5 py-6">
                 No decks yet. Load the sample deck to walk through the whole flow, or upload your
@@ -112,7 +161,7 @@ function Home() {
             ) : (
               <ul className="mt-4 overflow-hidden rounded-md border border-rule bg-sheet">
                 {decks.map((d) => (
-                  <DeckRow key={d.id} deck={d} />
+                  <DeckRow key={d.id} deck={d} onDelete={removeDeck} />
                 ))}
               </ul>
             )}
@@ -181,9 +230,27 @@ function deckStatus(d: Deck) {
   };
 }
 
-function DeckRow({ deck: d }: { deck: Deck }) {
+function DeckRow({
+  deck: d,
+  onDelete,
+}: {
+  deck: Deck;
+  onDelete: (deck: Deck) => Promise<boolean>;
+}) {
   const s = deckStatus(d);
   const verified = d.total - d.drafts;
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    const removed = await onDelete(d);
+
+    if (!removed) {
+      setDeleting(false);
+      setConfirming(false);
+    }
+  };
 
   return (
     <li className="grid gap-x-6 gap-y-3 border-b border-rule px-5 py-4 last:border-b-0 even:bg-band sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -226,20 +293,65 @@ function DeckRow({ deck: d }: { deck: Deck }) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2 self-center">
-        <Button asChild variant="ghost">
-          <Link
-            to="/decks/$id/student"
-            params={{ id: d.id }}
-            search={{ profile: "screen-reader", preview: "1" }}
-          >
-            Student view
-          </Link>
-        </Button>
-        <Button asChild variant={s.primary ? "primary" : "outline"}>
-          <Link to="/decks/$id/review" params={{ id: d.id }}>
-            {s.action}
-          </Link>
-        </Button>
+        {confirming ? (
+          <>
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              disabled={deleting}
+              onClick={() => void confirmDelete()}
+            >
+              {deleting ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <Trash2 aria-hidden="true" />
+              )}
+              Delete permanently<span className="sr-only"> {d.title}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={deleting}
+              onClick={() => setConfirming(false)}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button asChild variant="ghost">
+              <Link
+                to="/decks/$id/student"
+                params={{ id: d.id }}
+                search={{ profile: "screen-reader", preview: "1" }}
+              >
+                Student view
+              </Link>
+            </Button>
+            <Button asChild variant={s.primary ? "primary" : "outline"}>
+              <Link to="/decks/$id/review" params={{ id: d.id }}>
+                {s.action}
+              </Link>
+            </Button>
+            {d.state !== "processing" && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setConfirming(true)}
+                className="text-ink-soft hover:text-red"
+              >
+                <Trash2 aria-hidden="true" />
+                Delete<span className="sr-only"> {d.title}</span>
+              </Button>
+            )}
+          </>
+        )}
       </div>
     </li>
   );

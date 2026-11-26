@@ -216,9 +216,11 @@ assert.equal(
 
 assert.doesNotMatch(await studentJson("/api/materi"), new RegExp(deckId));
 
+assert.equal((await fetch(`${base}/api/student/decks/${deckId}/export?format=html`)).status, 404);
+
 ok(
   "nothing released before review",
-  "student API, image route, report gate and catalogue hold every item",
+  "student API, image route, report gate, export route and catalogue hold every item",
 );
 
 assert.equal((await postJson(`/api/decks/${deckId}/accept-clean`)).status, 200);
@@ -328,7 +330,28 @@ assert.match(student, /"held":0/);
 
 assert.match(await studentJson("/api/materi"), new RegExp(`"id":"${deckId}"`));
 
-ok("students get the verified version", "301 released, 381 and 74,3 never sent");
+const exportedHtml = await studentJson(
+  `/api/student/decks/${deckId}/export?format=html&profile=screen-reader`,
+);
+
+assert.match(exportedHtml, /<html lang="id">/);
+
+assert.match(exportedHtml, /301/);
+
+assert.doesNotMatch(exportedHtml, /381|74,3/);
+
+const exportedMd = await studentJson(
+  `/api/student/decks/${deckId}/export?format=md&profile=simplified`,
+);
+
+assert.match(exportedMd, /Perempuan: 301/);
+
+assert.doesNotMatch(exportedMd, /381|74,3/);
+
+ok(
+  "students get the verified version",
+  "301 released, 381 and 74,3 never sent (API + HTML/MD export)",
+);
 
 // The pages, rendered.
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
@@ -383,6 +406,19 @@ assert.equal(
 
 assert.equal(
   await studentTab.getByRole("heading", { level: 2, name: "Statistika Dasar" }).count(),
+  1,
+);
+
+await studentTab.getByLabel("Cari judul atau mata kuliah").fill("tidak-ada-materi");
+
+await studentTab.waitForSelector("text=Tidak ada materi yang cocok");
+
+await studentTab.getByRole("button", { name: "Reset pencarian" }).click();
+
+assert.equal(
+  await studentTab
+    .locator(`a[href="/decks/${deckId}/student?profile=simplified"]`, { hasText: "Penyajian Data" })
+    .count(),
   1,
 );
 
@@ -452,6 +488,33 @@ await tab.getByRole("button", { name: /^Keep as is/ }).click();
 
 await tab.waitForSelector("text=kept as is and student report resolved");
 
+// Edited items expose their full version history (lecturer v2 + original AI draft v1 with flags).
+const versionsRes = await asLecturer(`${base}/api/elements/${table.id}/versions`);
+
+assert.equal(versionsRes.status, 200);
+
+const versionsBody = z
+  .object({
+    versions: z.array(z.object({ version: z.number(), author: z.string() })),
+  })
+  .parse(await versionsRes.json());
+
+assert.deepEqual(
+  versionsBody.versions.map((v) => `${v.version}:${v.author}`),
+  ["2:lecturer", "1:ai"],
+);
+
+await tab.getByRole("button", { name: /^Verified \(/ }).click();
+
+await tab
+  .getByRole("button", { name: /^Version history/ })
+  .first()
+  .click();
+
+await tab.waitForSelector("text=AI draft");
+
+ok("version history shows lecturer edit alongside original AI draft", "v2 lecturer + v1 AI");
+
 // Explicit revision on a verified item works while unflagged accidental repeats still return 409.
 assert.equal(
   (await postJson(`/api/elements/${table.id}/decide`, { action: "reject", revise: true })).status,
@@ -502,6 +565,17 @@ assert.match(await tab.locator("main").innerText(), /Demo mode/);
 assert.match(await tab.locator("main").innerText(), /Needs a closer look \(2\)/);
 
 ok("review page shows the flags", "381 highlighted in its cell, demo mode labelled");
+
+// Keyboard shortcut 'i' opens the full-slide inspector on the lifted queue item.
+await tab.keyboard.press("i");
+
+await tab.waitForSelector('dialog[open] img[alt^="Full slide"]');
+
+await tab.keyboard.press("Escape");
+
+await tab.waitForSelector("dialog[open]", { state: "detached" });
+
+ok("keyboard shortcuts work on the active review item", "'i' opens inspector, Escape closes");
 
 // The lecturer fixes the table in the cell grid; a refused save keeps the typing and names the field.
 const row = tab.locator("article", { hasText: "Slide 3, table" });
@@ -595,6 +669,17 @@ assert.match(await studentJson(`/api/student/decks/${failedId}`), /"ready":false
 await broken.stop();
 
 ok("a conversion that throws ends as failed, not stuck", "bucket write rejected");
+
+assert.equal((await fetch(`${base}/api/decks/${failedId}`, { method: "DELETE" })).status, 401);
+
+assert.equal((await asLecturer(`${base}/api/decks/${failedId}`, { method: "DELETE" })).status, 200);
+
+assert.equal(await getDeck(db, failedId), null);
+
+ok(
+  "lecturer can delete a finished or failed deck",
+  "401 without login, 200 with login, DB cleaned",
+);
 
 await createDeck(db, {
   id: "interrupted",

@@ -201,3 +201,30 @@
   background-repeat: repeat-x;
   background-position: left center;
 }
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="high-contrast"] {
+    color-scheme: light;
+    --desk: #ffffff;
+    --sheet: #ffffff;
+    --band: #f3f6f2;
+    --rule: #c8cfc8;
+    --rule-strong: #6e7a6e;
+    --ink: #000000;
+    --ink-soft: #2e3630;
+    --green: #144028;
+    --red: #8c1b12;
+  }
+
+  html,
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  section {
+    break-inside: avoid;
+  }
+}

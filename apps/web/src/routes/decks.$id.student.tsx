@@ -4,9 +4,11 @@ import {
   ArrowLeft,
   CircleAlert,
   CircleCheck,
+  Download,
   Flag,
   Hourglass,
   LoaderCircle,
+  Printer,
   Square,
   Volume2,
 } from "lucide-react";
@@ -17,6 +19,7 @@ import {
   StudentShell,
   Verified,
   profileSearch,
+  useStudentPrefs,
   type Profile,
 } from "@/components/student-shell.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -128,16 +131,17 @@ function slideSpeechText(slide: SlideData): string {
   return parts.join(" ");
 }
 
-function SlideReadAloud({ slide }: { slide: SlideData }) {
+function SlideReadAloud({
+  slide,
+  speaking,
+  onSpeakingChange,
+}: {
+  slide: SlideData;
+  speaking: boolean;
+  onSpeakingChange: (page: number | null) => void;
+}) {
   const supported = "speechSynthesis" in globalThis;
-  const [speaking, setSpeaking] = useState(false);
-
-  useEffect(
-    () => () => {
-      if ("speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
-    },
-    [],
-  );
+  const { speechRate } = useStudentPrefs();
 
   if (!supported) return null;
 
@@ -146,7 +150,7 @@ function SlideReadAloud({ slide }: { slide: SlideData }) {
 
     if (speaking) {
       synth.cancel();
-      setSpeaking(false);
+      onSpeakingChange(null);
 
       return;
     }
@@ -155,9 +159,10 @@ function SlideReadAloud({ slide }: { slide: SlideData }) {
     const utterance = new SpeechSynthesisUtterance(slideSpeechText(slide));
 
     utterance.lang = "id-ID";
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    setSpeaking(true);
+    utterance.rate = speechRate;
+    utterance.onend = () => onSpeakingChange(null);
+    utterance.onerror = () => onSpeakingChange(null);
+    onSpeakingChange(slide.page);
     synth.speak(utterance);
   };
 
@@ -166,7 +171,7 @@ function SlideReadAloud({ slide }: { slide: SlideData }) {
       type="button"
       onClick={toggle}
       aria-pressed={speaking}
-      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-bold text-green hover:bg-band"
+      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-bold text-green hover:bg-band print:hidden"
     >
       {speaking ? (
         <>
@@ -248,7 +253,7 @@ function SlideReportControl({
   };
 
   return (
-    <div className="pt-2">
+    <div className="pt-2 print:hidden">
       {sent && (
         <p
           ref={statusRef}
@@ -361,14 +366,23 @@ function SlideReportControl({
 function StudentDeck() {
   const { deck, slides } = Route.useLoaderData();
   const { profile } = Route.useSearch();
+  const [speakingPage, setSpeakingPage] = useState<number | null>(null);
   const simple = profile === "simplified";
+  const hasReleased = slides.some((s) => s.title !== null || s.items.length > 0);
 
   usePage(deck.title, "id");
+
+  useEffect(
+    () => () => {
+      if ("speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
+    },
+    [],
+  );
 
   return (
     <StudentShell profile={profile}>
       <article className={cn(simple && "text-[1.1875rem] leading-relaxed")}>
-        <p className="mb-4">
+        <p className="mb-4 print:hidden">
           <Link
             to="/materi"
             search={{ profile }}
@@ -386,8 +400,39 @@ function StudentDeck() {
               <Verified>Semua isi yang tampil di sini sudah diperiksa dosen.</Verified>
               <p className="text-ink-soft">{PROFILE_NOTE[profile]}</p>
             </div>
+            {hasReleased && (
+              <div
+                aria-label="Simpan atau cetak materi"
+                className="mt-5 flex flex-wrap items-center gap-2 border-y border-rule py-3 text-sm print:hidden"
+              >
+                <a
+                  href={`/api/student/decks/${deck.id}/export?format=html&profile=${profile}`}
+                  download
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green no-underline hover:bg-band"
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  Unduh HTML (offline)
+                </a>
+                <a
+                  href={`/api/student/decks/${deck.id}/export?format=md&profile=${profile}`}
+                  download
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green no-underline hover:bg-band"
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  Unduh Markdown
+                </a>
+                <button
+                  type="button"
+                  onClick={() => globalThis.print?.()}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green hover:bg-band"
+                >
+                  <Printer aria-hidden="true" className="size-4" />
+                  Cetak / PDF
+                </button>
+              </div>
+            )}
             {slides.length > 1 && (
-              <details className="mt-6 rounded-sm border border-rule-strong bg-band/50">
+              <details className="mt-6 rounded-sm border border-rule-strong bg-band/50 print:hidden">
                 <summary className="cursor-pointer px-4 py-2.5 text-base font-bold text-green">
                   Daftar slide ({slides.length})
                 </summary>
@@ -433,7 +478,13 @@ function StudentDeck() {
                       </span>
                       {displayTitle}
                     </h2>
-                    {slide.items.length > 0 && <SlideReadAloud slide={slide} />}
+                    {slide.items.length > 0 && (
+                      <SlideReadAloud
+                        slide={slide}
+                        speaking={speakingPage === slide.page}
+                        onSpeakingChange={setSpeakingPage}
+                      />
+                    )}
                   </div>
                   {slide.items.map((item) => (
                     <ContentView

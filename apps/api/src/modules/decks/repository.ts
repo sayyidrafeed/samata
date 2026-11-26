@@ -131,6 +131,12 @@ export async function getDeck(db: Db, id: string): Promise<Deck | null> {
   return rows[0] ? toDeck(rows[0]) : null;
 }
 
+export async function deleteDeck(db: Db, id: string): Promise<boolean> {
+  const rows = await db.rows<{ id: string }>("delete from decks where id = $1 returning id", [id]);
+
+  return rows.length > 0;
+}
+
 type ElementRow = {
   id: string;
   deck_id: string;

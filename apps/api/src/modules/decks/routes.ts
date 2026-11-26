@@ -8,7 +8,7 @@ import type { BlobStore } from "../../platform/storage.ts";
 import { DeckUpload, MAX_PDF_MB } from "../../shared/domain.ts";
 import { sampleDeckPdf, type Extractor } from "../conversion/extract.ts";
 import { chooseExtractor, ingest, NO_MODEL } from "../conversion/pipeline.ts";
-import { getDeck, listDecks } from "./repository.ts";
+import { deleteDeck, getDeck, listDecks } from "./repository.ts";
 
 export function deckRoutes(db: Db, store: BlobStore, live: Extractor | null) {
   return new Hono()
@@ -87,5 +87,24 @@ export function deckRoutes(db: Db, store: BlobStore, live: Extractor | null) {
       const deck = await getDeck(db, c.req.param("id"));
 
       return deck ? c.json({ state: deck.state }, 200) : c.json({ error: "not found" }, 404);
+    })
+    .delete("/api/decks/:id", async (c) => {
+      const deck = await getDeck(db, c.req.param("id"));
+
+      if (!deck) return c.json({ error: "not found" }, 404);
+
+      if (deck.state === "processing") {
+        return c.json({ error: "Wait for conversion to finish before deleting this deck." }, 409);
+      }
+
+      await deleteDeck(db, deck.id);
+
+      try {
+        await store.removePrefix?.(`decks/${deck.id}`);
+      } catch (error) {
+        console.error(`blob cleanup failed for deck ${deck.id}:`, error);
+      }
+
+      return c.json({ deleted: true }, 200);
     });
 }

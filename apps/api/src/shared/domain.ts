@@ -79,6 +79,18 @@ export type Element = {
   checks: Check[];
 };
 
+export type ElementVersion = {
+  version: number;
+  author: Author;
+  content: Content;
+  checks: Check[];
+  createdAt: string;
+};
+
+export const ExportFormat = z.enum(["html", "md"]);
+
+export type ExportFormat = z.infer<typeof ExportFormat>;
+
 export const Profile = z.enum(["screen-reader", "simplified"]);
 
 export type Profile = z.infer<typeof Profile>;
