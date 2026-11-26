@@ -16,3 +16,11 @@ test("a truncated reply or an unknown element kind is refused, not half-used", (
     parsePageReply(JSON.stringify({ elements: [{ bbox: [0, 0, 1, 1], content: { kind: "x" } }] })),
   ).toThrow();
 });
+
+test("a single-element nested bbox array from smaller vision models is unwrapped cleanly", () => {
+  const nested = JSON.stringify({
+    elements: [{ bbox: [[70, 50, 150, 720]], content: { kind: "heading", text: "Judul" } }],
+  });
+
+  expect(parsePageReply(nested)).toEqual(parsePageReply(reply));
+});
