@@ -1,10 +1,19 @@
-import type { BBox, Content, Element, ReportReason, StudentReport } from "@samata/api/domain";
+import type {
+  BBox,
+  Content,
+  Element,
+  ElementVersion,
+  ReportReason,
+  StudentReport,
+} from "@samata/api/domain";
 import {
   Check,
   CircleCheck,
   ExternalLink,
   EyeOff,
   Flag,
+  History,
+  LoaderCircle,
   Maximize2,
   MessageSquareWarning,
   Pencil,
@@ -13,6 +22,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import { ContentView } from "@/components/content.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { api } from "@/lib/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { Editor, type Problem } from "./editor.tsx";
 
@@ -113,6 +123,7 @@ function SlideCrop({
         <button
           ref={trigger}
           type="button"
+          data-action="inspect"
           onClick={() => {
             setMode("slide");
             setOpen(true);
@@ -256,6 +267,124 @@ function StudentReportsBox({ reports }: { reports: StudentReport[] }) {
   );
 }
 
+function VersionHistory({
+  elementId,
+  currentVersion,
+  no,
+}: {
+  elementId: string;
+  currentVersion: number;
+  no: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<number | null>(null);
+  const [versions, setVersions] = useState<ElementVersion[]>([]);
+  const panelId = useId();
+
+  const toggle = async () => {
+    if (open) {
+      setOpen(false);
+
+      return;
+    }
+
+    setOpen(true);
+
+    if (loadedFor === currentVersion) return;
+
+    setLoading(true);
+    setError(false);
+
+    try {
+      const res = await api.elements[":id"].versions.$get({ param: { id: elementId } });
+
+      if (!res.ok) {
+        setError(true);
+      } else {
+        const body = await res.json();
+
+        setVersions(body.versions);
+        setLoadedFor(currentVersion);
+      }
+    } catch {
+      setError(true);
+    }
+
+    setLoading(false);
+  };
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => void toggle()}
+        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-sm font-bold text-green underline underline-offset-4 hover:no-underline"
+      >
+        <History aria-hidden="true" className="size-3.5" />
+        {open ? "Hide version history" : "Version history"}
+        <span className="sr-only">
+          {" "}
+          ({no}, {currentVersion} versions)
+        </span>
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          className="space-y-3 rounded-sm border border-rule bg-band/50 p-3.5 text-sm"
+        >
+          {loading ? (
+            <p role="status" className="flex items-center gap-1.5 text-ink-soft">
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+              Loading version history&hellip;
+            </p>
+          ) : error ? (
+            <p role="alert" className="font-bold text-red">
+              Could not load version history. Try closing and opening again.
+            </p>
+          ) : (
+            <ol className="space-y-3">
+              {versions.map((v) => (
+                <li
+                  key={v.version}
+                  className="space-y-2 border-b border-rule pb-3 last:border-b-0 last:pb-0"
+                >
+                  <p className="font-bold text-ink">
+                    v<span className="font-mono tabular-nums">{v.version}</span> &middot;{" "}
+                    {v.author === "lecturer" ? "Edited by lecturer" : "AI draft"}
+                    {v.checks.length > 0 && (
+                      <span className="ml-2 text-red">
+                        ({v.checks.length} {v.checks.length === 1 ? "flag" : "flags"})
+                      </span>
+                    )}
+                  </p>
+                  {v.checks.length > 0 && (
+                    <ul className="list-disc space-y-0.5 pl-5 text-red">
+                      {v.checks.map((c, i) => (
+                        <li key={i}>{c.message}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="rounded-sm border border-rule bg-sheet p-3 text-base">
+                    <ContentView content={v.content} view="review" />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ItemActions({
   no,
   current,
@@ -280,6 +409,7 @@ function ItemActions({
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-3">
       <Button
+        data-action="accept"
         variant={current && !needsAttention ? "primary" : "outline"}
         onClick={onAccept}
         disabled={busy}
@@ -289,6 +419,7 @@ function ItemActions({
         <span className="sr-only"> {no}</span>
       </Button>
       <Button
+        data-action="edit"
         variant={current && needsAttention ? "primary" : "outline"}
         onClick={onEdit}
         disabled={busy}
@@ -297,7 +428,7 @@ function ItemActions({
         {hasReports ? "Edit & resolve" : "Edit"}
         <span className="sr-only"> {no}</span>
       </Button>
-      <Button variant="danger" onClick={onReject} disabled={busy}>
+      <Button data-action="reject" variant="danger" onClick={onReject} disabled={busy}>
         <X aria-hidden="true" />
         {hasReports ? "Hide item" : "Reject"}
         <span className="sr-only"> {no}</span>
@@ -355,6 +486,7 @@ export function ReviewItem({
       id={el.id}
       tabIndex={-1}
       aria-labelledby={`${el.id}-h`}
+      data-review-editing={editing || undefined}
       onFocus={() => onFocusItem?.(el.id)}
       className={cn(
         "relative grid scroll-mt-6 grid-cols-[minmax(0,1fr)] border-b border-rule even:bg-band sm:grid-cols-[2.5rem_minmax(0,1fr)]",
@@ -401,6 +533,9 @@ export function ReviewItem({
               </>
             )}
           </p>
+          {el.version > 1 && (
+            <VersionHistory elementId={el.id} currentVersion={el.version} no={no} />
+          )}
           {hasReports && <StudentReportsBox reports={reports} />}
           {isFlagged && (
             <div className="space-y-1 text-red">

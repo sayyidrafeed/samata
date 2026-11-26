@@ -1,4 +1,5 @@
 import { S3Client } from "bun";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 
 // Blobs (source PDFs, page renders, element crops) by key. Private by design: the release gate in
@@ -7,6 +8,7 @@ export type BlobStore = {
   label: string;
   put(key: string, bytes: Uint8Array, type: string): Promise<void>;
   get(key: string): Promise<Uint8Array<ArrayBuffer> | null>;
+  removePrefix?(prefix: string): Promise<void>;
 };
 
 export function fsStore(root: string): BlobStore {
@@ -19,6 +21,11 @@ export function fsStore(root: string): BlobStore {
       const file = Bun.file(join(root, key));
 
       return (await file.exists()) ? file.bytes() : null;
+    },
+    async removePrefix(prefix) {
+      if (!prefix || prefix.includes("..")) return;
+
+      await rm(join(root, prefix), { recursive: true, force: true });
     },
   };
 }
@@ -34,6 +41,13 @@ export function s3Store(client: S3Client, bucket: string): BlobStore {
       const file = client.file(key);
 
       return (await file.exists()) ? file.bytes() : null;
+    },
+    async removePrefix(prefix) {
+      const listed = await client.list({ prefix });
+
+      for (const entry of listed.contents ?? []) {
+        await client.delete(entry.key);
+      }
     },
   };
 }
