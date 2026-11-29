@@ -172,12 +172,10 @@ Antek Antek Vitek, STACK 2026 Case 1: Smarter Campus and Learning.
 
 Members:
 
-- Daffa Aditya Putra Ellyas, team leader
-- Dara R. Aresti, [TEAM INPUT: role]
-- M. Sayyid Rafee' Djamil, [TEAM INPUT: role]
-- M. Hafizh Hanifuddin, [TEAM INPUT: role]
-
-[TEAM INPUT: confirm names, taken from the abstract]
+- Daffa Aditya Putra Ellyas, Team Leader
+- Dara R. Aresti, Product Manager
+- M. Sayyid Rafee' Djamil, AI Engineer
+- M. Hafizh Hanifuddin, Software Engineer
 
 ## Third-party resources and AI assistance
 
