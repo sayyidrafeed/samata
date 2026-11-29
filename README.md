@@ -17,9 +17,9 @@ The number of students with disabilities in Indonesian higher education grew 45.
 Samata holds every converted item until the lecturer accepts it. Students receive only accepted items.
 
 1. **Upload.** The lecturer uploads a slide deck as a PDF. poppler renders each page and reads its text layer.
-2. **Convert once.** A model turns every slide into structured elements (heading, paragraph, list, table, figure) with the slide region each came from. Images get descriptions written to the NCAM/DIAGRAM Center rules, and charts get their data as a table.
+2. **Convert once.** A model turns every slide into structured elements (heading, paragraph, list, table, figure) with the slide region each came from. Images get descriptions written to the NCAM/DIAGRAM Center image-description guidelines, and charts get their data as a table.
 3. **Check.** A second, independent extraction reads tables and charts again. Samata flags any number that is not on the slide, any number on the slide that went missing, and any table cell where the two extractions disagree.
-4. **Verify.** The lecturer sees flagged items first, each beside a crop of the original slide region, with the disputed cell highlighted. The lecturer accepts, edits or rejects each item, and can accept all items that passed every check in one action.
+4. **Verify.** The lecturer sees student-reported and flagged items first, each beside a crop of the original slide region, with the disputed cell highlighted. The lecturer accepts, edits or rejects each item, and can accept all items that passed every check in one action.
 5. **Release.** Students read only accepted items, as heading-structured HTML for screen readers or as a simplified one-idea-per-line layout. They can report a problem anonymously, which sends the item back to the lecturer's queue.
 
 Lecturer approval of AI alt text already exists (Anthology Ally does it per image). Samata converts the whole deck at once, shows the source region beside every item, and runs mechanical checks before the lecturer looks.
@@ -170,14 +170,14 @@ CI (`.github/workflows/ci.yml`) runs `bun run check`, then on `main` pushes the 
 
 Antek Antek Vitek, STACK 2026 Case 1: Smarter Campus and Learning.
 
-Members (from the abstract, confirm):
+Members:
 
 - Daffa Aditya Putra Ellyas, team leader
-- Dara R. Aresti
-- M. Sayyid Rafee' Djamil
-- M. Hafizh Hanifuddin
+- Dara R. Aresti, [TEAM INPUT: role]
+- M. Sayyid Rafee' Djamil, [TEAM INPUT: role]
+- M. Hafizh Hanifuddin, [TEAM INPUT: role]
 
-[TEAM INPUT: member names and roles]
+[TEAM INPUT: confirm names, taken from the abstract]
 
 ## Third-party resources and AI assistance
 
