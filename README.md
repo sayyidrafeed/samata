@@ -4,7 +4,9 @@
 
 Samata turns a lecture slide deck into one accessible document that a lecturer verifies before any student sees it. Students then read it in the profile they need: screen reader or simplified.
 
-**Demo video (2 min):** [VIDEO LINK: pending final video]
+**Demo video:** [Instagram reel](https://www.instagram.com/reel/DgX3G9Jyr7K/)
+
+**Live demo:** [samata.sayyidrafee.com](https://samata.sayyidrafee.com) (lecturer login `samata` / `samata`; student view at [/materi](https://samata.sayyidrafee.com/materi))
 
 STACK 2026, Case 1: Smarter Campus and Learning. Team Antek Antek Vitek.
 
