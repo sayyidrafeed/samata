@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Env (model keys, S3_*) comes from the host at runtime, never from the image.
 
-FROM oven/bun:1.4.4 AS manifests
+FROM oven/bun:1.4.5 AS manifests
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/
@@ -18,7 +18,7 @@ COPY apps/api apps/api
 COPY apps/web apps/web
 RUN bun run --filter @samata/web build
 
-FROM oven/bun:1.4.4-slim AS runner
+FROM oven/bun:1.4.5-slim AS runner
 # poppler renders pages and reads the PDF text layer.
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils \
     && rm -rf /var/lib/apt/lists/*
