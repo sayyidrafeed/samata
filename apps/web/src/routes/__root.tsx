@@ -50,7 +50,11 @@ function NotFoundPage() {
       <h1 className="text-[2rem] leading-tight font-bold">Halaman tidak ditemukan</h1>
       <p className="mt-3">Alamat ini tidak mengarah ke materi mana pun.</p>
       <p className="mt-6">
-        <Link to="/materi" search={{ profile: "screen-reader" }} className="font-bold text-green">
+        <Link
+          to="/materi"
+          search={{ profile: "screen-reader" }}
+          className="font-semibold text-green"
+        >
           Buka daftar materi
         </Link>
       </p>
@@ -60,7 +64,7 @@ function NotFoundPage() {
       <h1 className="text-[2rem] leading-tight font-bold">Page not found</h1>
       <p className="mt-3">This address does not lead to a deck or page.</p>
       <p className="mt-6">
-        <Link to="/" className="font-bold text-green">
+        <Link to="/" className="font-semibold text-green">
           Back to your decks
         </Link>
       </p>

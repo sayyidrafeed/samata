@@ -52,7 +52,7 @@ export function Table({
       >
         <table aria-labelledby={captionId} className="w-full border-collapse text-[0.9375rem]">
           <thead>
-            <tr className="border-b-2 border-ink">
+            <tr className="border-b border-rule-strong">
               {table.header.map((h, c) => (
                 <th
                   key={c}
@@ -156,7 +156,7 @@ function FigureView({
         {figure}
         {content.longDescription.trim().length > 0 && (
           <details className="group rounded-sm border border-rule-strong bg-sheet">
-            <summary className="cursor-pointer px-4 py-2.5 font-bold text-green">
+            <summary className="cursor-pointer px-4 py-2.5 font-semibold text-green">
               Penjelasan lengkap gambar
             </summary>
             <div className="border-t border-rule px-4 py-3">
@@ -179,7 +179,7 @@ function FigureView({
         open={view === "review"}
         className="group rounded-sm border border-rule-strong bg-sheet"
       >
-        <summary className="cursor-pointer px-4 py-2.5 font-bold text-green">
+        <summary className="cursor-pointer px-4 py-2.5 font-semibold text-green">
           {view === "review" ? "Full description" : "Deskripsi lengkap"}
         </summary>
         <div className="space-y-4 border-t border-rule px-4 py-3">

@@ -51,10 +51,7 @@ function Catalogue() {
         </p>
       </div>
       {decks.length === 0 ? (
-        <p
-          role="status"
-          className="mt-10 rounded-md border border-dashed border-rule-strong px-5 py-6"
-        >
+        <p role="status" className="mt-10 rounded-md border border-rule px-5 py-6">
           Belum ada materi yang sudah diverifikasi dosen.
         </p>
       ) : (
@@ -99,7 +96,7 @@ function Catalogue() {
             </p>
           )}
           {visible.length === 0 ? (
-            <div className="mt-6 space-y-3 rounded-md border border-dashed border-rule-strong px-5 py-6">
+            <div className="mt-6 space-y-3 rounded-md border border-rule px-5 py-6">
               <p>Tidak ada materi yang cocok dengan pencarian Anda.</p>
               <Button
                 type="button"
@@ -116,7 +113,7 @@ function Catalogue() {
           ) : (
             [...courses].map(([course, list]) => (
               <section key={course} className="mt-10">
-                <h2 className="border-b-2 border-ink pb-2 text-xl font-bold">{course}</h2>
+                <h2 className="border-b border-rule pb-3 text-lg font-bold">{course}</h2>
                 <ul>
                   {list.map((d) => (
                     <li key={d.id} className="border-b border-rule even:bg-band">
@@ -126,10 +123,10 @@ function Catalogue() {
                         search={{ profile }}
                         className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-3 py-4 no-underline hover:underline"
                       >
-                        <span className="text-lg font-bold text-green">
+                        <span className="text-lg font-semibold text-green">
                           {d.title}
                           {d.demo && (
-                            <span className="ml-2 rounded-sm border border-dashed border-rule-strong px-1.5 py-0.5 align-middle text-xs font-normal text-ink-soft">
+                            <span className="ml-2 rounded-sm border border-rule px-1.5 py-0.5 align-middle text-xs font-normal text-ink-soft">
                               Contoh demo
                             </span>
                           )}

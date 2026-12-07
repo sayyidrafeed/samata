@@ -22,7 +22,7 @@ export function SkipLink({ children }: { children: React.ReactNode }) {
   return (
     <a
       href="#main"
-      className="sr-only z-50 rounded-sm bg-sheet px-3 py-2 font-bold text-green focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      className="sr-only z-50 rounded-sm bg-sheet px-3 py-2 font-semibold text-green focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >
       {children}
     </a>
@@ -30,20 +30,20 @@ export function SkipLink({ children }: { children: React.ReactNode }) {
 }
 
 const navLink =
-  "inline-flex min-h-10 items-center rounded-sm px-3 py-1.5 text-[0.9375rem] text-on-header-soft no-underline hover:bg-header-hover hover:text-on-header aria-[current=page]:bg-header-active aria-[current=page]:text-on-header aria-[current=page]:font-bold";
+  "inline-flex min-h-9 items-center rounded-md px-3 text-[0.9375rem] text-on-header-soft no-underline hover:bg-header-hover hover:text-on-header aria-[current=page]:bg-header-active aria-[current=page]:text-on-header aria-[current=page]:font-semibold";
 
-// The lecturer shell: a printer-green bar with the mark, the product name and navigation.
+// The lecturer shell: a quiet top bar with the mark, the product name and navigation.
 export function LecturerShell({ children, here }: { children: React.ReactNode; here?: string }) {
   return (
     <>
       <SkipLink>Skip to content</SkipLink>
-      <header className="bg-header text-on-header">
-        <div className="mx-auto flex min-h-14 max-w-[90rem] flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-rule bg-header/90 text-on-header backdrop-blur supports-[backdrop-filter]:bg-header/80 print:static">
+        <div className="mx-auto flex min-h-16 max-w-[90rem] flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2 sm:px-8">
           <Link
             to="/"
-            className="flex min-h-10 items-center gap-2.5 text-lg font-bold text-on-header no-underline"
+            className="flex min-h-10 items-center gap-2.5 text-[1.0625rem] font-bold tracking-tight text-on-header no-underline"
           >
-            <BrandMark />
+            <BrandMark className="text-green" />
             Samata
           </Link>
           <nav aria-label="Lecturer" className="flex min-w-0 flex-wrap items-center gap-1">
@@ -67,7 +67,7 @@ export function LecturerShell({ children, here }: { children: React.ReactNode; h
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-[90rem] px-4 pt-8 pb-20 outline-none sm:px-8"
+        className="mx-auto max-w-[90rem] px-4 pt-10 pb-24 outline-none sm:px-8 sm:pt-14"
       >
         {children}
       </main>

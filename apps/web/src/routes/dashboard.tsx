@@ -77,7 +77,7 @@ function BarrierOverview() {
       </p>
       <p
         role="note"
-        className="mt-4 flex max-w-[72ch] items-start gap-2 rounded-sm border border-dashed border-rule-strong bg-sheet px-4 py-3 text-sm"
+        className="mt-4 flex max-w-[72ch] items-start gap-2 rounded-lg border border-rule bg-sheet px-4 py-3 text-sm"
       >
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
         <span>
@@ -88,7 +88,7 @@ function BarrierOverview() {
       {totals.decksDemo > 0 && (
         <p
           role="note"
-          className="mt-3 flex max-w-[72ch] items-start gap-2 rounded-sm border border-dashed border-rule-strong bg-sheet px-4 py-3 text-sm"
+          className="mt-3 flex max-w-[72ch] items-start gap-2 rounded-lg border border-rule bg-sheet px-4 py-3 text-sm"
         >
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
           <span>
@@ -100,10 +100,10 @@ function BarrierOverview() {
       )}
 
       <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="space-y-5 self-start lg:sticky lg:top-6" aria-label="Aggregate summary">
+        <aside className="space-y-5 self-start lg:sticky lg:top-24" aria-label="Aggregate summary">
           <div>
             <h2 className="font-bold">Across all decks</h2>
-            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-dashed border-rule-strong py-3 text-[0.9375rem]">
+            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-rule py-3 text-[0.9375rem]">
               <dt>Ready decks</dt>
               <dd className="text-right font-mono">
                 {totals.decksReady} / {totals.decksTotal}
@@ -151,7 +151,7 @@ function BarrierOverview() {
           </Button>
         </aside>
 
-        <div className="min-w-0 overflow-hidden rounded-md border border-rule bg-sheet">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-rule bg-sheet">
           <section aria-labelledby="open-reports-h" className="px-5 py-5">
             <h2 id="open-reports-h" className="text-lg font-bold">
               Open student reports ({data.openReports.length})
@@ -174,7 +174,7 @@ function BarrierOverview() {
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full border-collapse text-[0.9375rem]">
                   <thead>
-                    <tr className="border-b-2 border-ink">
+                    <tr className="border-b border-rule-strong">
                       <th scope="col" className="px-2.5 py-2 text-left font-bold sm:px-3">
                         Deck &amp; item
                       </th>
@@ -219,7 +219,7 @@ function BarrierOverview() {
                           <Link
                             to="/decks/$id/review"
                             params={{ id: r.deckId }}
-                            className="inline-flex min-h-9 items-center font-bold text-green"
+                            className="inline-flex min-h-9 items-center font-semibold text-green"
                           >
                             Review
                           </Link>
@@ -242,7 +242,7 @@ function BarrierOverview() {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full border-collapse text-[0.9375rem]">
                 <thead>
-                  <tr className="border-b-2 border-ink">
+                  <tr className="border-b border-rule-strong">
                     <th scope="col" className="px-3 py-2 text-left font-bold">
                       Reading profile
                     </th>
@@ -299,7 +299,7 @@ function BarrierOverview() {
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full border-collapse text-[0.9375rem]">
                   <thead>
-                    <tr className="border-b-2 border-ink">
+                    <tr className="border-b border-rule-strong">
                       <th scope="col" className="px-3 py-2 text-left font-bold">
                         Barrier type
                       </th>
@@ -341,7 +341,7 @@ function BarrierOverview() {
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full border-collapse text-[0.9375rem]">
                   <thead>
-                    <tr className="border-b-2 border-ink">
+                    <tr className="border-b border-rule-strong">
                       <th scope="col" className="px-2.5 py-2 text-left font-bold sm:px-3">
                         Deck
                       </th>

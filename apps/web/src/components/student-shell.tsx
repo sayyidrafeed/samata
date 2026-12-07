@@ -102,8 +102,8 @@ function OptionGroup<T extends string>({
 }) {
   return (
     <div role="group" aria-label={ariaLabel} className="flex flex-wrap items-center gap-2">
-      <span className="font-bold text-ink">{label}</span>
-      <span className="inline-flex flex-wrap rounded-md border border-rule-strong bg-sheet p-0.5">
+      <span className="font-semibold text-ink">{label}</span>
+      <span className="inline-flex flex-wrap rounded-md border border-rule bg-desk p-0.5">
         {options.map((opt) => (
           <button
             key={opt.id}
@@ -111,8 +111,10 @@ function OptionGroup<T extends string>({
             aria-pressed={value === opt.id}
             onClick={() => onChange(opt.id)}
             className={cn(
-              "min-h-9 cursor-pointer rounded-sm px-2.5 font-bold",
-              value === opt.id ? "bg-green text-on-green" : "text-green hover:bg-band",
+              "min-h-9 cursor-pointer rounded-sm px-2.5 font-semibold",
+              value === opt.id
+                ? "bg-sheet text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-rule-strong/60"
+                : "text-ink-soft hover:text-ink",
             )}
           >
             {opt.label}
@@ -145,8 +147,8 @@ function ReadingPrefs({
   const speechSupported = "speechSynthesis" in globalThis;
 
   return (
-    <details className="border-b border-rule bg-band/60 print:hidden">
-      <summary className="mx-auto flex max-w-3xl cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-bold text-green sm:px-6">
+    <details className="border-b border-rule bg-sheet print:hidden">
+      <summary className="mx-auto flex max-w-3xl cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink-soft hover:text-ink sm:px-6">
         <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
         Pengaturan bacaan (ukuran teks, jarak baris, kontras
         {speechSupported ? " & kecepatan suara" : ""})
@@ -246,11 +248,13 @@ export function StudentShell({ children, profile }: { children: ReactNode; profi
           <Link
             to="/materi"
             search={{ profile: profile ?? "screen-reader" }}
-            className="flex min-h-10 items-center gap-2.5 text-lg font-bold text-ink no-underline"
+            className="flex min-h-10 items-center gap-2.5 text-[1.0625rem] font-bold tracking-tight text-ink no-underline"
           >
             <BrandMark className="text-green" />
             Samata
-            <span className="font-normal text-ink-soft">Ruang mahasiswa</span>
+            <span className="border-l border-rule pl-2.5 font-normal text-ink-soft">
+              Ruang mahasiswa
+            </span>
           </Link>
           {profile && (
             <nav
@@ -260,7 +264,7 @@ export function StudentShell({ children, profile }: { children: ReactNode; profi
               <span aria-hidden="true" className="text-sm text-ink-soft">
                 Tampilan
               </span>
-              <span className="flex flex-wrap rounded-md border border-rule-strong p-0.5">
+              <span className="flex flex-wrap rounded-md border border-rule bg-desk p-0.5">
                 {PROFILES.map((p) => {
                   const Icon = PROFILE_ICON[p];
 
@@ -271,10 +275,10 @@ export function StudentShell({ children, profile }: { children: ReactNode; profi
                       search={{ profile: p }}
                       aria-current={p === profile ? "page" : undefined}
                       className={cn(
-                        "flex min-h-10 items-center gap-1.5 rounded-sm px-3 text-[0.9375rem] no-underline",
+                        "flex min-h-9 items-center gap-1.5 rounded-sm px-3 text-[0.9375rem] no-underline",
                         p === profile
-                          ? "bg-green font-bold text-on-green"
-                          : "text-green hover:bg-band",
+                          ? "bg-sheet font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-rule-strong/60"
+                          : "text-ink-soft hover:text-ink",
                       )}
                     >
                       <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -311,12 +315,12 @@ export function StudentShell({ children, profile }: { children: ReactNode; profi
           }}
         />
       )}
-      <div className="mx-auto max-w-3xl px-0 pt-0 pb-16 sm:px-6 sm:pt-8 print:max-w-none print:p-0">
+      <div className="mx-auto max-w-3xl px-0 pt-0 pb-20 sm:px-6 sm:pt-10 print:max-w-none print:p-0">
         <main
           id="main"
           tabIndex={-1}
           className={cn(
-            "min-h-[70vh] border-b border-rule bg-sheet px-5 py-8 outline-none sm:rounded-md sm:border sm:px-9 sm:py-10 print:min-h-0 print:border-0 print:p-0",
+            "min-h-[70vh] border-b border-rule bg-sheet px-5 py-8 outline-none sm:rounded-xl sm:border sm:px-12 sm:py-12 sm:shadow-lift print:min-h-0 print:border-0 print:p-0",
             scaleClass,
             spacingClass,
           )}
@@ -337,7 +341,7 @@ export const PROFILE_NOTE: Record<Profile, string> = {
 
 export function Verified({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 font-bold text-green">
+    <p className="flex items-start gap-2 font-semibold text-green">
       <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
       <span>{children}</span>
     </p>

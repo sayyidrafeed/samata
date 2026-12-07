@@ -92,11 +92,11 @@ function Home() {
                 <h2 id="how-h" className="sr-only">
                   How a deck reaches students
                 </h2>
-                <ol className="grid overflow-hidden rounded-md border border-rule bg-sheet sm:grid-cols-5">
+                <ol className="grid overflow-hidden rounded-xl border border-rule bg-sheet sm:grid-cols-5">
                   {STEPS.map(([name, detail], i) => (
                     <li
                       key={name}
-                      className="border-b border-rule px-3 py-3 last:border-b-0 even:bg-band sm:border-r sm:border-b-0 sm:last:border-r-0"
+                      className="border-b border-rule px-3 py-3 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0"
                     >
                       <span className="font-mono text-sm text-ink-soft">{i + 1}</span>
                       <b className="mt-0.5 block">{name}</b>
@@ -108,10 +108,10 @@ function Home() {
                 </ol>
               </>
             ) : (
-              <details className="rounded-md border border-rule bg-sheet">
+              <details className="rounded-xl border border-rule bg-sheet">
                 <summary
                   id="how-h"
-                  className="cursor-pointer px-4 py-3 text-sm font-bold text-green"
+                  className="cursor-pointer px-4 py-3 text-sm font-semibold text-green"
                 >
                   How a deck reaches students (5 steps)
                 </summary>
@@ -119,7 +119,7 @@ function Home() {
                   {STEPS.map(([name, detail], i) => (
                     <li
                       key={name}
-                      className="border-b border-rule px-3 py-3 last:border-b-0 even:bg-band sm:border-r sm:border-b-0 sm:last:border-r-0"
+                      className="border-b border-rule px-3 py-3 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0"
                     >
                       <span className="font-mono text-sm text-ink-soft">{i + 1}</span>
                       <b className="mt-0.5 block">{name}</b>
@@ -133,8 +133,8 @@ function Home() {
             )}
           </section>
 
-          <section aria-labelledby="decks-h" className="mt-8">
-            <h2 id="decks-h" className="text-xl font-bold">
+          <section aria-labelledby="decks-h" className="mt-12">
+            <h2 id="decks-h" className="text-lg font-bold">
               Your decks
             </h2>
             {notice && (
@@ -154,12 +154,12 @@ function Home() {
               </p>
             )}
             {decks.length === 0 ? (
-              <p className="mt-4 rounded-md border border-dashed border-rule-strong bg-sheet px-5 py-6">
+              <p className="mt-4 rounded-xl border border-rule bg-sheet px-5 py-6">
                 No decks yet. Load the sample deck to walk through the whole flow, or upload your
                 own PDF.
               </p>
             ) : (
-              <ul className="mt-4 overflow-hidden rounded-md border border-rule bg-sheet">
+              <ul className="mt-4 overflow-hidden rounded-xl border border-rule bg-sheet">
                 {decks.map((d) => (
                   <DeckRow key={d.id} deck={d} onDelete={removeDeck} />
                 ))}
@@ -253,7 +253,7 @@ function DeckRow({
   };
 
   return (
-    <li className="grid gap-x-6 gap-y-3 border-b border-rule px-5 py-4 last:border-b-0 even:bg-band sm:grid-cols-[minmax(0,1fr)_auto]">
+    <li className="grid gap-x-6 gap-y-3 border-b border-rule px-6 py-5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0">
         <h3 className="text-lg font-bold">
           <Link to="/decks/$id/review" params={{ id: d.id }} className="text-ink hover:text-green">
@@ -266,7 +266,7 @@ function DeckRow({
             (#<span className="font-mono">{d.id}</span>)
           </span>
         </p>
-        <p className={cn("mt-2 flex items-center gap-1.5 font-bold", s.tone)}>
+        <p className={cn("mt-3 flex items-center gap-1.5 text-[0.9375rem] font-semibold", s.tone)}>
           <s.icon
             aria-hidden="true"
             className={cn(
@@ -276,19 +276,17 @@ function DeckRow({
           />
           {s.label}
         </p>
-        <p className="mt-1 text-[0.9375rem]">{s.detail}</p>
+        <p className="mt-1 text-[0.9375rem] text-ink-soft">{s.detail}</p>
         {d.state === "ready" && d.total > 0 && (
-          // Tractor holes: one per item, filled once the item is verified.
-          <div aria-hidden="true" className="mt-3 flex flex-wrap gap-1.5">
-            {Array.from({ length: d.total }, (_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  "size-2.5 rounded-full border-[1.5px]",
-                  i < verified ? "border-green bg-green" : "border-rule-strong",
-                )}
-              />
-            ))}
+          // Share of items verified; the same figure is in the text above.
+          <div
+            aria-hidden="true"
+            className="mt-3 h-1.5 max-w-xs overflow-hidden rounded-full bg-rule"
+          >
+            <div
+              className="h-full rounded-full bg-green"
+              style={{ width: `${(verified / d.total) * 100}%` }}
+            />
           </div>
         )}
       </div>
@@ -403,12 +401,12 @@ function AddDeck({ canUpload, hasDecks }: { canUpload: boolean; hasDecks: boolea
   return (
     <section
       aria-labelledby="add-h"
-      className="self-start rounded-md border border-rule bg-sheet lg:sticky lg:top-6"
+      className="self-start rounded-xl border border-rule bg-sheet lg:sticky lg:top-24"
     >
-      <h2 id="add-h" className="border-b border-rule px-5 py-4 text-xl font-bold">
+      <h2 id="add-h" className="border-b border-rule px-6 py-4 text-lg font-bold">
         Add a deck
       </h2>
-      <div className="space-y-3 border-b border-dashed border-rule-strong px-5 py-5">
+      <div className="space-y-3 border-b border-rule px-6 py-5">
         <p className="text-[0.9375rem]">
           See the whole flow with a six-slide statistics deck
           {canUpload ? "." : " that has two planted errors for the checks to catch."}
@@ -429,12 +427,15 @@ function AddDeck({ canUpload, hasDecks }: { canUpload: boolean; hasDecks: boolea
       </div>
       <form
         onSubmit={upload}
-        className="space-y-4 px-5 py-5"
+        className="space-y-4 px-6 py-5"
         aria-describedby={error ? "upload-err" : undefined}
       >
         <h3 className="font-bold">Upload your own PDF</h3>
         {!canUpload && (
-          <p role="note" className="rounded-sm bg-band px-3 py-2.5 text-sm">
+          <p
+            role="note"
+            className="rounded-lg border border-rule bg-desk px-3 py-2.5 text-sm text-ink-soft"
+          >
             Demo mode is active: live AI conversion is turned off on this server, so only the sample
             deck above can be converted right now.
           </p>

@@ -81,7 +81,7 @@ export function GridEditor({
       >
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b-2 border-ink">
+            <tr className="border-b border-rule-strong">
               {table.header.map((h, c) => (
                 <th key={c} scope="col" className="border-r border-rule p-0 last:border-r-0">
                   <div className="flex items-center">

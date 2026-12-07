@@ -1,83 +1,81 @@
 @import "tailwindcss";
 
 /*
-  Continuous Form: a deck is one sheet of green-bar printout.
-  Desk under the sheet, pale green bands for row tracking, printer green for the shell and primary actions,
-  and a two-colour ribbon: carbon ink for normal and verified text, ribbon red for flags and errors.
-  See docs/DESIGN.md.
+  Quiet paper: neutral surfaces with hairline rules, one deep green for actions and verified status,
+  and red reserved for flags and errors. See docs/DESIGN.md.
 */
 :root {
   color-scheme: light;
-  --desk: #e7ece6;
-  --sheet: #fbfcfa;
-  --band: #e3efde;
-  --rule: #cbd7c7;
-  --rule-strong: #6d8a68;
-  --ink: #17201a;
-  --ink-soft: #46544b;
-  --green: #1f5a3a;
-  --green-hover: #174a2f;
-  --on-green: #f5faf4;
-  --header: #17472d;
-  --header-hover: rgb(255 255 255 / 0.1);
-  --header-active: rgb(255 255 255 / 0.14);
-  --on-header: #f2f8f1;
-  --on-header-soft: #c4dcc6;
+  --desk: #f6f6f3;
+  --sheet: #ffffff;
+  --band: #f0f4ef;
+  --rule: #e3e6e1;
+  --rule-strong: #858c86;
+  --ink: #171a18;
+  --ink-soft: #565d58;
+  --green: #1c5a3b;
+  --green-hover: #154830;
+  --on-green: #ffffff;
+  --header: #ffffff;
+  --header-hover: rgb(23 26 24 / 0.05);
+  --header-active: rgb(23 26 24 / 0.07);
+  --on-header: #171a18;
+  --on-header-soft: #565d58;
   --red: #b42318;
-  --red-wash: #fdebe7;
+  --red-wash: #fdf1ef;
   --slide-paper: #ffffff;
-  --backdrop: rgb(16 28 20 / 0.55);
-  --lift: 0 10px 28px -12px rgb(16 40 26 / 0.35), 0 2px 6px -2px rgb(16 40 26 / 0.18);
+  --backdrop: rgb(17 20 18 / 0.45);
+  --lift: 0 1px 2px rgb(17 20 18 / 0.04), 0 12px 32px -16px rgb(17 20 18 / 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="high-contrast"]) {
     color-scheme: dark;
-    --desk: #0e1310;
-    --sheet: #151b17;
-    --band: #1b2820;
-    --rule: #2a372e;
-    --rule-strong: #6f8d77;
-    --ink: #e5ece6;
-    --ink-soft: #a7b6ab;
-    --green: #86d1a3;
-    --green-hover: #a2dfb8;
+    --desk: #0f1110;
+    --sheet: #161917;
+    --band: #1c221e;
+    --rule: #282d2a;
+    --rule-strong: #737b75;
+    --ink: #e8ebe9;
+    --ink-soft: #a6ada8;
+    --green: #8fd4aa;
+    --green-hover: #a8e0bd;
     --on-green: #0a1a10;
-    --header: #10241a;
-    --header-hover: rgb(255 255 255 / 0.1);
-    --header-active: rgb(255 255 255 / 0.14);
-    --on-header: #e2efe4;
-    --on-header-soft: #a9c4ae;
+    --header: #161917;
+    --header-hover: rgb(255 255 255 / 0.06);
+    --header-active: rgb(255 255 255 / 0.09);
+    --on-header: #e8ebe9;
+    --on-header-soft: #a6ada8;
     --red: #ff9384;
-    --red-wash: #3a1b17;
+    --red-wash: #33201d;
     --slide-paper: #f7f8f7;
-    --backdrop: rgb(0 0 0 / 0.68);
-    --lift: 0 8px 24px -12px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+    --backdrop: rgb(0 0 0 / 0.62);
+    --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --desk: #0e1310;
-  --sheet: #151b17;
-  --band: #1b2820;
-  --rule: #2a372e;
-  --rule-strong: #6f8d77;
-  --ink: #e5ece6;
-  --ink-soft: #a7b6ab;
-  --green: #86d1a3;
-  --green-hover: #a2dfb8;
+  --desk: #0f1110;
+  --sheet: #161917;
+  --band: #1c221e;
+  --rule: #282d2a;
+  --rule-strong: #737b75;
+  --ink: #e8ebe9;
+  --ink-soft: #a6ada8;
+  --green: #8fd4aa;
+  --green-hover: #a8e0bd;
   --on-green: #0a1a10;
-  --header: #10241a;
-  --header-hover: rgb(255 255 255 / 0.1);
-  --header-active: rgb(255 255 255 / 0.14);
-  --on-header: #e2efe4;
-  --on-header-soft: #a9c4ae;
+  --header: #161917;
+  --header-hover: rgb(255 255 255 / 0.06);
+  --header-active: rgb(255 255 255 / 0.09);
+  --on-header: #e8ebe9;
+  --on-header-soft: #a6ada8;
   --red: #ff9384;
-  --red-wash: #3a1b17;
+  --red-wash: #33201d;
   --slide-paper: #f7f8f7;
-  --backdrop: rgb(0 0 0 / 0.68);
-  --lift: 0 8px 24px -12px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --backdrop: rgb(0 0 0 / 0.62);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
 }
 
 :root[data-theme="high-contrast"] {
@@ -128,8 +126,8 @@
   --color-slide-paper: var(--slide-paper);
   --color-backdrop: var(--backdrop);
   --shadow-lift: var(--lift);
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
 }
 
 @layer base {
@@ -140,6 +138,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--rule-strong) var(--desk);
+    scroll-padding-top: 5.5rem;
     caret-color: var(--green);
   }
 
@@ -162,6 +161,7 @@
   h2,
   h3 {
     text-wrap: balance;
+    letter-spacing: -0.012em;
   }
 
   /* One icon weight everywhere: Lucide at 1.75. */

@@ -129,7 +129,7 @@ function SlideCrop({
             setMode("slide");
             setOpen(true);
           }}
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-bold text-green underline underline-offset-4 hover:no-underline"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-semibold text-green underline underline-offset-4 hover:no-underline"
         >
           <Maximize2 aria-hidden="true" className="size-3.5" />
           Inspect slide
@@ -234,7 +234,7 @@ function SlideCrop({
               href={mode === "slide" ? pageSrc : src}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-8 items-center gap-1 font-bold text-green"
+              className="inline-flex min-h-8 items-center gap-1 font-semibold text-green"
             >
               <ExternalLink aria-hidden="true" className="size-3.5" />
               Open image in new tab
@@ -434,7 +434,7 @@ function VersionHistory({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => void toggle()}
-        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-sm font-bold text-green underline underline-offset-4 hover:no-underline"
+        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-sm font-semibold text-green underline underline-offset-4 hover:no-underline"
       >
         <History aria-hidden="true" className="size-3.5" />
         {open ? "Hide version history" : "Version history"}
@@ -484,7 +484,7 @@ function VersionHistory({
                       ))}
                     </ul>
                   )}
-                  <div className="rounded-sm border border-rule bg-sheet p-3 text-base">
+                  <div className="rounded-lg border border-rule bg-sheet p-3 text-base">
                     <ContentView content={v.content} view="review" />
                   </div>
                 </li>
@@ -605,17 +605,14 @@ export function ReviewItem({
       className={rowClass(current)}
     >
       {/* Tractor hole: red ring flagged/reported, open waiting, filled once decided. Status is also given in text. */}
-      <div
-        aria-hidden="true"
-        className="hidden justify-center border-r border-dashed border-rule-strong pt-6 sm:flex"
-      >
+      <div aria-hidden="true" className="hidden justify-center pt-6 sm:flex">
         <Hole el={el} reported={hasReports} />
       </div>
 
       {/* Editing stacks the slide region above the editor so the grid gets the full width. */}
       <div
         className={cn(
-          "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 px-4 py-5 sm:px-5",
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 px-4 py-6 sm:pr-6 sm:pl-2",
           !editing && "xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]",
         )}
       >
@@ -624,7 +621,7 @@ export function ReviewItem({
             <span aria-hidden="true" className="inline-flex sm:hidden">
               <Hole el={el} reported={hasReports} />
             </span>
-            <span className="font-mono font-bold tabular-nums text-ink">{no}</span>
+            <span className="font-mono font-semibold tabular-nums text-ink">{no}</span>
             <span>{itemName(el)}, slide region</span>
           </h3>
           <SlideCrop
@@ -772,9 +769,9 @@ function DoneActions({
 // The item to check next is lifted off the sheet and outlined.
 const rowClass = (current: boolean) =>
   cn(
-    "relative grid scroll-mt-6 grid-cols-[minmax(0,1fr)] border-b border-rule even:bg-band sm:grid-cols-[2.5rem_minmax(0,1fr)]",
+    "relative grid scroll-mt-24 grid-cols-[minmax(0,1fr)] border-b border-rule bg-sheet sm:grid-cols-[2.5rem_minmax(0,1fr)]",
     "transition-[box-shadow,background-color] duration-200 ease-out",
-    current && "z-10 bg-sheet shadow-lift outline-2 outline-solid -outline-offset-2 outline-green",
+    current && "z-10 shadow-[inset_3px_0_0_var(--green)] bg-band/40",
   );
 
 function Hole({ el, reported }: { el: Element; reported: boolean }) {

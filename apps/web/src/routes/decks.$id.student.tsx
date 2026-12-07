@@ -171,7 +171,7 @@ function SlideReadAloud({
       type="button"
       onClick={toggle}
       aria-pressed={speaking}
-      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-bold text-green hover:bg-band print:hidden"
+      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-semibold text-green hover:bg-band print:hidden"
     >
       {speaking ? (
         <>
@@ -259,7 +259,7 @@ function SlideReportControl({
           ref={statusRef}
           tabIndex={-1}
           role="status"
-          className="mb-2 flex items-center gap-1.5 text-sm font-bold text-green outline-none"
+          className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-green outline-none"
         >
           <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
           Laporan untuk Slide {page} terkirim ke dosen untuk diperiksa ulang. Terima kasih.
@@ -386,7 +386,7 @@ function StudentDeck() {
           <Link
             to="/materi"
             search={{ profile }}
-            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-green"
+            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-green"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Semua materi
@@ -399,10 +399,7 @@ function StudentDeck() {
             <div className="mt-4 space-y-2">
               <Verified>Semua isi yang tampil di sini sudah diperiksa dosen.</Verified>
               {deck.demo && (
-                <p
-                  role="note"
-                  className="rounded-sm border border-dashed border-rule-strong px-3 py-2 text-sm"
-                >
+                <p role="note" className="rounded-sm border border-rule px-3 py-2 text-sm">
                   <b>Contoh data demo.</b> Materi ini adalah dek contoh untuk demonstrasi Samata;
                   angkanya fiktif.
                 </p>
@@ -410,39 +407,44 @@ function StudentDeck() {
               <p className="text-ink-soft">{PROFILE_NOTE[profile]}</p>
             </div>
             {hasReleased && (
-              <div
-                aria-label="Simpan atau cetak materi"
-                className="mt-5 flex flex-wrap items-center gap-2 border-y border-rule py-3 text-sm print:hidden"
-              >
-                <a
-                  href={`/api/student/decks/${deck.id}/export?format=html&profile=${profile}`}
-                  download
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green no-underline hover:bg-band"
-                >
-                  <Download aria-hidden="true" className="size-4" />
-                  Unduh HTML (offline)
-                </a>
-                <a
-                  href={`/api/student/decks/${deck.id}/export?format=md&profile=${profile}`}
-                  download
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green no-underline hover:bg-band"
-                >
-                  <Download aria-hidden="true" className="size-4" />
-                  Unduh Markdown
-                </a>
-                <button
-                  type="button"
-                  onClick={() => globalThis.print?.()}
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 font-bold text-green hover:bg-band"
-                >
-                  <Printer aria-hidden="true" className="size-4" />
-                  Cetak / PDF
-                </button>
-              </div>
+              <details className="mt-5 border-y border-rule text-sm print:hidden">
+                <summary className="min-h-11 cursor-pointer py-3 font-semibold text-green">
+                  Unduh atau cetak materi
+                </summary>
+                <div className="flex flex-wrap items-center gap-2 pb-3">
+                  <a
+                    href={`/api/student/decks/${deck.id}/export?format=html&profile=${profile}`}
+                    download
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule-strong/70 bg-sheet px-3 font-semibold text-ink no-underline hover:bg-band"
+                  >
+                    <Download aria-hidden="true" className="size-4" />
+                    Unduh HTML (offline)
+                  </a>
+                  <a
+                    href={`/api/student/decks/${deck.id}/export?format=md&profile=${profile}`}
+                    download
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule-strong/70 bg-sheet px-3 font-semibold text-ink no-underline hover:bg-band"
+                  >
+                    <Download aria-hidden="true" className="size-4" />
+                    Unduh Markdown
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => globalThis.print?.()}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rule-strong/70 bg-sheet px-3 font-semibold text-ink hover:bg-band"
+                  >
+                    <Printer aria-hidden="true" className="size-4" />
+                    Cetak / PDF
+                  </button>
+                </div>
+              </details>
             )}
             {slides.length > 1 && (
-              <details className="mt-6 rounded-sm border border-rule-strong bg-band/50 print:hidden">
-                <summary className="cursor-pointer px-4 py-2.5 text-base font-bold text-green">
+              <details className="mt-6 rounded-lg border border-rule bg-desk/60 print:hidden">
+                <summary
+                  id="slide-list"
+                  className="scroll-mt-4 cursor-pointer px-4 py-2.5 text-base font-semibold text-green"
+                >
                   Daftar slide ({slides.length})
                 </summary>
                 <nav aria-label="Daftar slide" className="border-t border-rule px-4 py-3">
@@ -479,8 +481,12 @@ function StudentDeck() {
                   aria-labelledby={`s${slide.page}`}
                   className="mt-12 space-y-5"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
-                    <h2 id={`s${slide.page}`} className="text-[1.375rem] font-bold">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+                    <h2
+                      id={`s${slide.page}`}
+                      tabIndex={-1}
+                      className="scroll-mt-4 text-[1.375rem] font-bold"
+                    >
                       <span className="mr-2 text-base font-normal text-ink-soft">
                         Slide <span className="font-mono tabular-nums">{slide.page}</span>
                         {displayTitle && <span className="sr-only">:</span>}
@@ -506,7 +512,7 @@ function StudentDeck() {
                   {slide.held > 0 && (
                     <p
                       role="note"
-                      className="flex items-center gap-2 rounded-sm border border-dashed border-rule-strong px-4 py-3 text-ink-soft"
+                      className="flex items-center gap-2 rounded-sm border border-rule px-4 py-3 text-ink-soft"
                     >
                       <Hourglass aria-hidden="true" className="size-4 shrink-0" />
                       {slide.held} bagian di slide ini masih menunggu verifikasi dosen.
@@ -518,20 +524,25 @@ function StudentDeck() {
                     items={reportable}
                     profile={profile}
                   />
+                  {slides.length > 1 && (
+                    <a
+                      href="#slide-list"
+                      className="inline-flex min-h-11 items-center text-sm print:hidden"
+                    >
+                      Kembali ke daftar slide
+                    </a>
+                  )}
                 </section>
               );
             })}
           </>
         ) : (
           <>
-            <p
-              role="status"
-              className="mt-6 rounded-md border border-dashed border-rule-strong px-5 py-6"
-            >
+            <p role="status" className="mt-6 rounded-md border border-rule px-5 py-6">
               Materi ini belum siap. Dosen masih menyiapkannya.
             </p>
             <p className="mt-6">
-              <Link to="/materi" search={{ profile }} className="font-bold text-green">
+              <Link to="/materi" search={{ profile }} className="font-semibold text-green">
                 Lihat materi lain yang sudah siap
               </Link>
             </p>

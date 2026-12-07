@@ -2,21 +2,21 @@
 name: Samata
 description: Slide decks turned into verified accessible material, reviewed on one continuous sheet.
 colors:
-  green: "#1f5a3a"
-  green-hover: "#174a2f"
-  on-green: "#f5faf4"
-  header: "#17472d"
-  on-header: "#f2f8f1"
-  on-header-soft: "#c4dcc6"
+  green: "#1c5a3b"
+  green-hover: "#154830"
+  on-green: "#ffffff"
+  header: "#ffffff"
+  on-header: "#171a18"
+  on-header-soft: "#565d58"
   red: "#b42318"
-  red-wash: "#fdebe7"
-  ink: "#17201a"
-  ink-soft: "#46544b"
-  desk: "#e7ece6"
-  sheet: "#fbfcfa"
-  band: "#e3efde"
-  rule: "#cbd7c7"
-  rule-strong: "#6d8a68"
+  red-wash: "#fdf1ef"
+  ink: "#171a18"
+  ink-soft: "#565d58"
+  desk: "#f6f6f3"
+  sheet: "#ffffff"
+  band: "#f0f4ef"
+  rule: "#e3e6e1"
+  rule-strong: "#858c86"
 typography:
   headline:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
@@ -55,8 +55,8 @@ typography:
     fontWeight: 400
     fontFeature: "tnum"
 rounded:
-  sm: "4px"
-  md: "6px"
+  sm: "6px"
+  md: "8px"
 spacing:
   row-x: "20px"
   row-y: "20px"

@@ -85,7 +85,7 @@ function DemoNote({ deck }: { deck: Data["deck"] }) {
   return deck.mode === "fixture" ? (
     <p
       role="note"
-      className="flex gap-2 rounded-sm border border-dashed border-rule-strong bg-sheet px-3 py-3 text-sm leading-snug"
+      className="flex gap-2 rounded-lg border border-rule bg-sheet px-3 py-3 text-sm leading-snug"
     >
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
       <span>
@@ -478,11 +478,11 @@ function Sheet({ data }: { data: Data }) {
         </p>
       </div>
       <p className="mt-2 max-w-[70ch] text-ink-soft">
-        Each item puts the slide region beside Samata&rsquo;s accessible version. Students only ever
-        receive items you accept.
+        Compare Samata&rsquo;s accessible version with the original slide. Accepting an item makes
+        it available to students immediately.
       </p>
       <div className="grid gap-x-10 mt-8 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="space-y-5 self-start lg:sticky lg:top-6" aria-label="Deck">
+        <aside className="space-y-5 self-start lg:sticky lg:top-24" aria-label="Deck">
           <div>
             <p className="text-xl leading-snug font-bold">{deck.title}</p>
             <p className="mt-1 text-ink-soft">{deck.course}</p>
@@ -515,7 +515,7 @@ function Sheet({ data }: { data: Data }) {
               ) : (
                 <ListChecks aria-hidden="true" />
               )}
-              Accept all {clean.length} items that passed every check
+              Accept and release {clean.length} items
             </Button>
           )}
           <div className="flex flex-col gap-2">
@@ -544,16 +544,15 @@ function Sheet({ data }: { data: Data }) {
         </aside>
 
         <div className="min-w-0">
-          <div className="overflow-hidden rounded-t-md border border-b-0 border-rule bg-sheet">
+          <div className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
             {/* The stub above the perforation: everything here has been decided. */}
             <section aria-labelledby="done-h" className="bg-sheet">
               <h2 id="done-h" className="sr-only">
-                Verified ({totalVerified})
+                Reviewed ({totalVerified})
               </h2>
               {done.length === 0 ? (
                 <p className="px-5 py-4 text-[0.9375rem] text-ink-soft">
-                  Nothing verified yet. Items move above the release line as you accept or reject
-                  them.
+                  No items reviewed yet. Accepted and rejected items appear here.
                 </p>
               ) : (
                 <>
@@ -562,13 +561,13 @@ function Sheet({ data }: { data: Data }) {
                     aria-expanded={showDone}
                     aria-controls="done-list"
                     onClick={() => setShowDone(!showDone)}
-                    className="flex w-full cursor-pointer items-center gap-2 px-5 py-4 text-left font-bold text-green hover:bg-band"
+                    className="flex w-full cursor-pointer items-center gap-2 px-5 py-4 text-left font-semibold text-ink hover:bg-band sm:px-6"
                   >
                     <ChevronRight
                       aria-hidden="true"
                       className={cn("size-4 transition-transform", showDone && "rotate-90")}
                     />
-                    Verified ({totalVerified}): {released} released to students, {rejected} rejected
+                    Reviewed ({totalVerified}): {released} released to students, {rejected} rejected
                     {reported.length > 0 && ` (${reported.length} reported below)`}
                   </button>
                   {showDone && <div id="done-list">{done.map(row)}</div>}
@@ -579,22 +578,21 @@ function Sheet({ data }: { data: Data }) {
             {/* Keyed on the count, so each item that crosses the line replays the pulse once. */}
             <div
               key={released}
-              className="release-line flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-sm font-bold text-green"
+              className="release-line flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-rule bg-desk/60 px-5 py-2 text-sm font-semibold text-green sm:px-6"
             >
               <Scissors aria-hidden="true" className="size-4 shrink-0 -scale-x-100" />
               <span aria-hidden="true" className="perforation h-[2px] min-w-0 flex-1" />
               <span className="w-full text-right sm:w-auto">
-                Release line: students see{" "}
-                <span className="font-mono tabular-nums">{released}</span> of{" "}
-                <span className="font-mono tabular-nums">{elements.length}</span> items above it
+                Available to students: <span className="font-mono tabular-nums">{released}</span> of{" "}
+                <span className="font-mono tabular-nums">{elements.length}</span> items
               </span>
             </div>
 
             {activeQueue.length === 0 ? (
               <div className="space-y-4 border-t border-rule px-5 py-8">
-                <p className="flex items-center gap-2 text-lg font-bold text-green">
+                <p className="flex items-center gap-2 text-lg font-semibold text-green">
                   <CircleCheck aria-hidden="true" className="size-5" />
-                  Every item is verified. Students now see the {released} you accepted.
+                  Review complete. {plural(released, "item")} available to students.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="primary">
@@ -605,10 +603,6 @@ function Sheet({ data }: { data: Data }) {
                     >
                       Open the student view
                     </Link>
-                  </Button>
-                  <Button type="button" variant="outline" onClick={copyStudentLink}>
-                    <Copy aria-hidden="true" />
-                    Copy student link
                   </Button>
                 </div>
               </div>
@@ -636,22 +630,22 @@ function Sheet({ data }: { data: Data }) {
                 >
                   {flagged.length > 0 && (
                     <p className="px-5 pb-3 text-[0.9375rem]">
-                      A check found something in these items that does not match the slide. Compare,
-                      then fix and accept, or reject.
+                      A check found a possible mismatch or could not verify part of the item.
+                      Compare with the slide before deciding.
                     </p>
                   )}
                   {flagged.map(row)}
                 </Group>
                 <Group
                   id="clean-h"
-                  title={`Passed every check (${clean.length})`}
+                  title={`Passed automated checks (${clean.length})`}
                   count={clean.length}
-                  empty="No unchecked items are waiting."
+                  empty="No items that passed automated checks are waiting."
                 >
                   {clean.length > 0 && (
                     <p className="px-5 pb-3 text-[0.9375rem]">
-                      Every number and table cell in these items matches the slide. Skim them, then
-                      accept them together or one by one.
+                      Automated checks found no issues. Review the items before accepting them
+                      together or one by one.
                     </p>
                   )}
                   {clean.map(row)}
@@ -680,7 +674,7 @@ function Group({
 }) {
   return (
     <section aria-labelledby={id} className="border-t border-rule">
-      <h2 id={id} className="px-5 pt-5 pb-2 text-lg font-bold">
+      <h2 id={id} tabIndex={-1} className="scroll-mt-24 px-5 pt-7 pb-3 text-lg font-bold sm:px-6">
         {title}
       </h2>
       {count ? children : <p className="px-5 pb-5 text-ink-soft">{empty}</p>}
@@ -704,20 +698,26 @@ function Tally(t: {
     <div id="progress" tabIndex={-1} className="outline-none">
       <h2 className="sr-only">Progress</h2>
       <p className="font-bold">
-        {t.verified} of {plural(t.total, "item")} verified
+        {t.verified} of {plural(t.total, "item")} reviewed
       </p>
-      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-dashed border-rule-strong py-3 text-[0.9375rem]">
+      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-2 border-y border-rule py-3 text-[0.9375rem]">
         <dt>Released to students</dt>
         <dd className="text-right font-mono">{t.released}</dd>
         {t.reported > 0 && (
           <>
-            <dt className={cn(redReport)}>Student reports, open</dt>
+            <dt className={cn(redReport)}>
+              <a href="#reported-h">Student reports, open</a>
+            </dt>
             <dd className={cn("text-right font-mono", redReport)}>{t.reported}</dd>
           </>
         )}
-        <dt className={cn(red)}>Flagged, waiting</dt>
+        <dt className={cn(red)}>
+          {t.flagged > 0 ? <a href="#flagged-h">Flagged, waiting</a> : "Flagged, waiting"}
+        </dt>
         <dd className={cn("text-right font-mono", red)}>{t.flagged}</dd>
-        <dt>Passed checks, waiting</dt>
+        <dt>
+          {t.clean > 0 ? <a href="#clean-h">Passed checks, waiting</a> : "Passed checks, waiting"}
+        </dt>
         <dd className="text-right font-mono">{t.clean}</dd>
         {t.median && (
           <>

@@ -389,6 +389,22 @@ assert.equal(await studentTab.locator('th[scope="col"]', { hasText: "Laki-laki" 
 
 assert.equal(await studentTab.evaluate(() => document.documentElement.lang), "id");
 
+const slideList = studentTab.getByText(/^Daftar slide \(/);
+
+await slideList.press("Enter");
+
+await studentTab
+  .getByRole("navigation", { name: "Daftar slide" })
+  .getByRole("link")
+  .first()
+  .press("Enter");
+
+assert.equal(await studentTab.locator("h2:focus").count(), 1);
+
+await studentTab.getByRole("link", { name: "Kembali ke daftar slide" }).first().press("Enter");
+
+assert.equal(await studentTab.locator("#slide-list:focus").count(), 1);
+
 await open(studentTab, `${studentPath}?profile=simplified`);
 
 assert.match(await studentTab.locator("main").innerText(), /Perempuan: 301/);
@@ -504,7 +520,7 @@ assert.deepEqual(
   ["2:lecturer", "1:ai"],
 );
 
-await tab.getByRole("button", { name: /^Verified \(/ }).click();
+await tab.getByRole("button", { name: /^Reviewed \(/ }).click();
 
 await tab
   .getByRole("button", { name: /^Version history/ })
@@ -563,6 +579,10 @@ assert.equal(await tab.locator('td[data-flag="true"]', { hasText: "381" }).count
 assert.match(await tab.locator("main").innerText(), /Demo mode/);
 
 assert.match(await tab.locator("main").innerText(), /Needs a closer look \(2\)/);
+
+await tab.getByRole("link", { name: "Flagged, waiting" }).press("Enter");
+
+assert.equal(await tab.locator("#flagged-h:focus").count(), 1);
 
 ok("review page shows the flags", "381 highlighted in its cell, demo mode labelled");
 
