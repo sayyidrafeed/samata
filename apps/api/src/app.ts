@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
-import { serveStatic } from "hono/bun";
+import { serveStatic } from "@hono/bun";
 import { HTTPException } from "hono/http-exception";
 import type { Extractor } from "./modules/conversion/extract.ts";
 import { deckRoutes } from "./modules/decks/routes.ts";
