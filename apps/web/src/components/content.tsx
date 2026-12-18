@@ -15,7 +15,7 @@ const sentences = (text: string) =>
     .filter(Boolean);
 
 // flagged holds [row, col] with row 0 as the header, as the checks produce them.
-export function Table({
+function Table({
   table,
   caption,
   flagged = [],

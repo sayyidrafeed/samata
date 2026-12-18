@@ -23,7 +23,7 @@ export const METRICS: readonly (keyof PageScore)[] = [
 ];
 
 // A prediction counts as the same element when its box overlaps the gold box this much.
-export const MATCH_IOU = 0.3;
+const MATCH_IOU = 0.3;
 
 export function iou(a: BBox, b: BBox): number {
   const [ay0 = 0, ax0 = 0, ay1 = 0, ax1 = 0] = a;
@@ -37,7 +37,7 @@ export function iou(a: BBox, b: BBox): number {
 }
 
 // Greedy one-to-one matching on box overlap, best pairs first.
-export function matchElements(gold: ExtractedElement[], predicted: ExtractedElement[]) {
+function matchElements(gold: ExtractedElement[], predicted: ExtractedElement[]) {
   const pairs = gold
     .flatMap((g, gi) => predicted.map((p, pi) => ({ gi, pi, overlap: iou(g.bbox, p.bbox) })))
     .filter((pair) => pair.overlap >= MATCH_IOU)

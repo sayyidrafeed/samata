@@ -6,7 +6,7 @@ import { z } from "zod";
 import { languageModel, type ModelRef } from "./llm.ts";
 import { BBox, Content, PageExtraction, type ExtractedElement } from "../../shared/domain.ts";
 
-export type Pass = "primary" | "secondary";
+type Pass = "primary" | "secondary";
 
 type Env = Record<string, string | undefined>;
 
