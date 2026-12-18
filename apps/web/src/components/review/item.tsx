@@ -256,7 +256,7 @@ const list = (values: string[]) => values.join("; ");
 const isAre = (values: string[]) => (values.length === 1 ? "is" : "are");
 
 // The one comparison a lecturer needs before anything else: what the slide says against the draft.
-export function evidenceLine(checks: CheckResult[]) {
+function evidenceLine(checks: CheckResult[]) {
   const invented = valuesOf(checks, "invented-number");
   const missing = valuesOf(checks, "missing-numbers");
   const has = (code: CheckResult["code"]) => checks.some((c) => c.code === code);

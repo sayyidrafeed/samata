@@ -31,7 +31,7 @@ export function fsStore(root: string): BlobStore {
 }
 
 // Any S3-compatible bucket: Cloudflare R2, Google Cloud Storage (interop), MinIO, AWS S3.
-export function s3Store(client: S3Client, bucket: string): BlobStore {
+function s3Store(client: S3Client, bucket: string): BlobStore {
   return {
     label: `bucket ${bucket}`,
     async put(key, bytes, type) {

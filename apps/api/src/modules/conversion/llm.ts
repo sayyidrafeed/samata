@@ -4,9 +4,9 @@ import type { LanguageModel } from "ai";
 import { z } from "zod";
 
 // The only module that knows which LLM providers exist. Everything else gets a ModelRef.
-export const Provider = z.enum(["netra", "gemini"]);
+const Provider = z.enum(["netra", "gemini"]);
 
-export type Provider = z.infer<typeof Provider>;
+type Provider = z.infer<typeof Provider>;
 
 const PROVIDERS = Provider.options;
 
