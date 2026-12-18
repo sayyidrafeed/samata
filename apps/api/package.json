@@ -18,12 +18,12 @@
     "verify:llm": "bun --env-file=../../.env scripts/verify-llm.ts"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.141",
-    "@ai-sdk/openai-compatible": "^3.0.106",
+    "@ai-sdk/google": "^4.0.145",
+    "@ai-sdk/openai-compatible": "^3.0.109",
     "@electric-sql/pglite": "^0.6.3",
     "@hono/bun": "^1.0.2",
     "@hono/zod-validator": "^0.9.1",
-    "ai": "^7.1.7",
+    "ai": "^7.1.14",
     "hono": "^5.0.3",
     "zod": "^4.6.7"
   },

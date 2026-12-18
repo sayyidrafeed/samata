@@ -33,7 +33,7 @@ export function textOf(c: Content): string {
 
 const normCell = (s: string) => s.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
 
-export function diffTables(a: DataTable, b: DataTable): Check | null {
+function diffTables(a: DataTable, b: DataTable): Check | null {
   const gridA = [a.header, ...a.rows];
   const gridB = [b.header, ...b.rows];
   const rowLengthsA = gridA.map((r) => r.length).join(",");
@@ -65,7 +65,7 @@ export function diffTables(a: DataTable, b: DataTable): Check | null {
 
 // The text layer keeps a table row on one line, so a cell whose number is not on the line that
 // holds the rest of its row is wrong even when that number appears elsewhere on the slide.
-export function rowMismatches(table: DataTable, sourceText: string): Check | null {
+function rowMismatches(table: DataTable, sourceText: string): Check | null {
   const lines = sourceText.split("\n").map(numbersIn);
   const mismatched: [number, number][] = [];
 

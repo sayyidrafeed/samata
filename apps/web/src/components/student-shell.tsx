@@ -5,7 +5,7 @@ import { z } from "zod";
 import { cn } from "@/lib/utils.ts";
 import { BrandMark, SkipLink } from "./brand.tsx";
 
-export const PROFILES = ["screen-reader", "simplified"] as const;
+const PROFILES = ["screen-reader", "simplified"] as const;
 
 export type Profile = (typeof PROFILES)[number];
 
