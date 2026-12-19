@@ -6,7 +6,7 @@ import { z } from "zod";
 // The only module that knows which LLM providers exist. Everything else gets a ModelRef.
 const Provider = z.enum(["netra", "gemini"]);
 
-type Provider = z.infer<typeof Provider>;
+export type Provider = z.infer<typeof Provider>;
 
 const PROVIDERS = Provider.options;
 
