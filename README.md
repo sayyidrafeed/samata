@@ -130,7 +130,7 @@ Tests sit next to the code they cover (`*.test.ts`); `apps/api/scripts/e2e.ts` d
 
 ## Run it
 
-Needs [Bun](https://bun.sh) 1.4 or later and poppler (`brew install poppler`, or `apt install poppler-utils`).
+Needs [Bun](https://bun.sh) 1.5 or later and poppler (`brew install poppler`, or `apt install poppler-utils`).
 
 ```sh
 bun install          # also installs the git hooks
